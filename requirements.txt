@@ -1,0 +1,2 @@
+# Only for live mode. See README for the offline path.
+openai>=2.0
