@@ -25,7 +25,7 @@ The second command runs two more workers entirely from fictional observations, w
 | [store_check](docs/store_check.md) | Verify source-backed iOS and Play listing fields and return a private file map. | Fastlane, metaproof, Appeeky and Marketing Skills |
 | [community](docs/community.md) | Prepare [Reddit or Discord placements](docs/rooms.md), check room rules, screen public requests and draft replies. | FOG first-users-hunter, Agency Agents, Social Media Skills and platform guidance |
 | [creators](docs/creators.md) | Compare candidate work, recent views, prices and usage rights. Prepare terms, an inquiry, a brief and a test. | InfluenceX and Marketing Skills |
-| [paid](docs/paid.md) | Check delivery and first-use costs if available. Prepare an ad, settings, spend checkpoints and rollback. | LangChain Paid Media Agent and OpenMarketing |
+| [paid](docs/paid.md) | Compare performance at a fixed traffic mix. Prepare an ad, settings, spend checkpoints and rollback. | LangChain Paid Media Agent and OpenMarketing |
 | [patterns](docs/patterns.md) | Compare repeat performance within a placement, account and age. Hand a test to a writer. | UtilLayer and yt-competitor-outlier-pipeline methods |
 | [seo](docs/seo.md) | Check page eligibility, rank supplied search observations and propose a page edit and trial link. | Claude SEO and Search Console report fields |
 | [social](docs/social.md) | Write and review a post, check its links and provide production and distribution instructions. | LangChain Social Media Agent and Agency Agents |
@@ -69,7 +69,7 @@ For other jobs, direct assignments can use the same open-ended specialist as the
 }
 ```
 
-The [blind comparison guide](docs/comparisons.md) covers comparing finished work against the current worker and a generalist before adopting a new method.
+The [professional work samples](docs/standard.md) describe how to evaluate each specialist. The [blind comparison guide](docs/comparisons.md) covers comparing finished work against the current worker and a generalist before adopting a new method.
 
 ## Let the lead delegate
 

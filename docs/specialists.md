@@ -2,6 +2,8 @@
 
 The founder chooses the strategy. A specialist can prepare a test, ask for the minimum missing information or challenge an assumption. Use `python3 crew.py work` with a [private brief](../examples/brief.json) to go directly to the team. The optional lead does not have to approve or assign this work.
 
+See the [professional work samples](standard.md) for what remains to be proven in each job.
+
 ## Who handles each job
 
 | Specialist | Assignment | What comes back |
@@ -15,7 +17,7 @@ The founder chooses the strategy. A specialist can prepare a test, ask for the m
 | 7. Partnerships | `partnerships` | Compare three approaches anonymously, including whether the opportunity is worth pursuing. |
 | 8. Competitor ad research | [ad_research](ad_research.md) | Check for independent advertiser and creative examples. Preserve unknown results. |
 | 9. Ad concepts | `ad_analysis` | Turn competitor observations into an original concept and comparison. |
-| 10. Paid acquisition | [paid](paid.md) | Ad, setup, tracking and a capped proposal. Existing campaigns need comparable, mature evidence for a proposed increase. |
+| 10. Paid acquisition | [paid](paid.md) | [Check for a shift in traffic mix](paid.md#traffic-mix) or prepare a campaign and a capped proposal. |
 | 11. Search analysis | [seo](seo.md) | Prioritize eligible pages. Flag ranking and intent problems before a title change. |
 | 12. Search writing | `search_copy` | Draft the title, opening answer and next step for a searcher. |
 | 13. AI search | `ai_search` | Compare three proposals for checking and correcting claims found in saved answers. |

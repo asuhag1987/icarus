@@ -49,6 +49,22 @@ class PaidMix(TestCase):
             with self.subTest(change=invalid), self.assertRaises(Stop):
                 compare(dict(case, **invalid))
 
+    def test_round_half_up_and_show_positive_subcent_costs(self):
+        old = dict(A=dict(starts=2,spend_usd=5.35))
+        new = dict(A=dict(starts=9,spend_usd=0.01))
+        answer = compare(dict(metric="cost_per_start", before=old, after=new,
+                              complete=True, comparable=True))
+        self.assertIn("USD 2.68 to under USD 0.01",answer["finding"])
+
+    def test_change_entirely_from_mix_shows_no_underlying_gain(self):
+        case = dict(metric="cost_per_start", complete=True, comparable=True,
+                    before=dict(A=dict(starts=2,spend_usd=4),B=dict(starts=4,spend_usd=4)),
+                    after=dict(A=dict(starts=1,spend_usd=2),B=dict(starts=6,spend_usd=6)))
+        result = compare(case)
+        self.assertIn("improvement disappears",result["finding"])
+        # The existing expansion policy permits stable performance.
+        self.assertTrue(result["mix_check_passed"])
+
     def test_all_zero_starts_have_no_invented_price(self):
         rows = dict(A=dict(starts=0, spend_usd=3))
         result = compare(dict(metric="cost_per_start", before=rows, after=rows,

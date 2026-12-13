@@ -58,7 +58,14 @@ def compare(data, windows=None):
     if cost:
         # Rates are starts per cent. Invert only after weighting.
         def show(rate):
-            return f"USD {float(1/(100*rate)):.2f}" if rate else "undefined (zero starts)"
+            if not rate:
+                return "undefined (zero starts)"
+            cents = 1 / rate
+            if cents < 1:
+                return "under USD 0.01"
+            whole, remainder = divmod(cents.numerator, cents.denominator)
+            rounded = whole + int(2 * remainder >= cents.denominator)
+            return f"USD {rounded // 100}.{rounded % 100:02d}"
         def change(rate):
             return _change(1/rate, 1/base) if base and rate else "undefined"
     else:
