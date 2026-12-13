@@ -29,6 +29,16 @@ class Stores(TestCase):
             return operators.perform("store_check", dict(sources=sources, question="Check before release"),
                                      dict(listings=list(rows)), lambda **_: self.fail("Unexpected model call"))
 
+    def test_word_warnings_are_local_and_preserve_original_copy(self):
+        a = dict(IOS,keywords="Ｐulse Desk,beat loop,beat timer")
+        b = dict(IOS,locale="en-GB",source_ids=["S2"],keywords="pulsewave,beat timer")
+        out = self.check(a,b)
+        self.assertFalse(out["challenge"])
+        notes, original, other, _ = out["artifacts"]
+        self.assertIn("beat, desk, pulse",notes["body"])
+        self.assertNotIn("repeated words",other["body"])
+        self.assertEqual(json.loads(original["body"])["keywords.txt"],a["keywords"])
+
     def test_localized_filename_maps_and_no_mutation(self):
         out = self.check(IOS, PLAY)
         self.assertFalse(out["challenge"])

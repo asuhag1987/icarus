@@ -59,6 +59,13 @@ class Rooms(TestCase):
         result = operators.perform("community",brief,j["data"],self.ask)
         self.assertEqual(result["artifacts"],self.run_all()[1]["artifacts"])
 
+    def test_a_placement_cannot_bypass_reply_exclusions(self):
+        j = self.spec["jobs"][0]
+        j["data"].update(posts=[dict(source="S2",rules="S1",author="forum:x")],exclude=["forum:x"])
+        self.spec["jobs"].append(dict(operator="listening",question="Check audience"))
+        with self.assertRaises(Stop):
+            work.prepare(self.spec)
+
     def test_unknown_terms_access_dates_and_exclusions(self):
         self.spec["jobs"] = self.spec["jobs"][:1]
         job = self.spec["jobs"][0]
@@ -113,6 +120,15 @@ class Rooms(TestCase):
         self.assertEqual(work.Work(self.root, app.run).advance(),[])
         result = _load(app.folder/"report.json")
         self.assertEqual([r["challenge"] for r in result["results"]],[False,False,True,True])
+
+    def test_disallowed_reply_rules_do_not_go_to_writer_early(self):
+        spec = read(EX/"brief.json")
+        spec["jobs"] = spec["jobs"][:1]
+        for post in spec["jobs"][0]["data"]["posts"]:
+            ix = int(post["rules"][1:])-1
+            spec["sources"][ix]["published"] = "2027-01-01"
+        out, = work.run_jobs(work.prepare(spec), self.today, Mock(side_effect=AssertionError("Future rules")))
+        self.assertTrue(out["challenge"])
 
     def test_scout_never_infers_access(self):
         result = dict(sources=self.spec["sources"][:2],gaps="Account eligibility unverified.")

@@ -28,6 +28,14 @@ class Search(unittest.TestCase):
         self.assertIn("first completed trial", result["artifacts"][0]["body"])
         self.assertIn("400 without a click", result["artifacts"][1]["body"])
 
+    def test_position_and_overlap_inform_the_edit(self):
+        for pos in (None,80):
+            page = dict(PAGE,queries=[dict(ROW,position=pos)])
+            out = self.perform(dict(DATA,pages=[page]))
+            self.assertNotIn("<title>",out["work"])
+        other = dict(PAGE,url="https://example.org/second")
+        self.assertIn("Other pages", self.perform(dict(DATA,pages=[PAGE,other]))["work"])
+
     def test_withheld_and_blocked_pages(self):
         for flag in (None, False, 1, "yes"):
             private = dict(PAGE, public=flag, url="https://private.example.org/secret")

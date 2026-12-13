@@ -19,6 +19,18 @@ class Social(TestCase):
                           source_ids=["S1"])
         self.pass_review = dict(approved=True, reason="The reader can use the named demo.")
 
+    def test_repair_video_link_before_editor_instead_of_at_export(self):
+        for platform in ("Instagram Reels","TikTok","YouTube Shorts"):
+            bad = dict(self.draft,platform=platform)
+            fixed = dict(bad,post="Find the three stars. Tap the profile link.",path=self.url)
+            ask = Mock(side_effect=[bad,fixed,self.pass_review])
+            out = social.run(self.brief,dict(self.data,platform=platform),ask)
+            self.assertFalse(out["challenge"])
+            self.assertEqual([c.kwargs["stage"] for c in ask.call_args_list],
+                             ["social_draft","social_draft","social_review"])
+            self.assertIn("link-free",ask.call_args_list[1].kwargs["payload"]["correction"])
+            self.assertNotIn(self.url,out["artifacts"][0]["body"])
+
     def test_feedback_is_job_local_and_separate_review_edits_once(self):
         ask = Mock(side_effect=[self.draft, dict(approved=False, reason="Be specific."),
                                 self.draft, self.pass_review])

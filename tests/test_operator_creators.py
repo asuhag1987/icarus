@@ -72,6 +72,20 @@ class CreatorTests(unittest.TestCase):
             self.assertIn(phrase, result["artifacts"][0]["body"])
             self.assertIn("USD per 1k historical views unknown", result["artifacts"][0]["body"])
 
+    def test_asset_is_not_distribution_and_unknown_price_basis_holds(self):
+        asset = dict(self.row, distribution=False, rights="Content only")
+        self.assertTrue(self.call(asset)["challenge"])
+        self.ask.assert_not_called()
+        unknown = dict(self.row)
+        del unknown["distribution"]
+        result = self.call(unknown)
+        self.assertTrue(result["challenge"])
+        self.assertIn("creator's account",result["work"])
+        self.assertIsNone(self.ask.call_args.kwargs["payload"]["candidates"][0]["scenario_usd_per_1k"])
+        asset.update(name="Viral Photos",source_id="S2",contact="Other agency",views=[1500000])
+        self.assertFalse(self.call(self.row,asset)["challenge"])
+        self.assertNotIn("Viral Photos",str(self.ask.call_args))
+
     def test_decline_needs_reason_but_no_test_or_outreach(self):
         self.ask.return_value = dict(self.reply, pick="", test="", reason="No distribution rights.")
         result = self.call(self.row)

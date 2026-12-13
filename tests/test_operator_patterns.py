@@ -41,6 +41,17 @@ class Patterns(TestCase):
         self.job["posts"].reverse()
         self.assertEqual(out, self.check())
 
+    def test_reuploads_do_not_establish_a_repeated_format(self):
+        self.job["posts"][-2]["asset_id"] = "Clip-01"
+        self.job["posts"][-1]["asset_id"] = "clip-01"
+        out = self.check()
+        self.assertTrue(out["challenge"])
+        self.assertIn("Reused media held out", str(out["artifacts"]))
+        self.job["posts"].reverse()
+        self.assertEqual(out, self.check())
+        self.job["posts"][0]["asset_id"] = "clip-02"
+        self.assertFalse(self.check()["challenge"])
+
     def test_no_pooling_across_cohorts_or_missing_counts(self):
         last = self.job["posts"][-1]
         for key, value in (("platform", "Sky"), ("account", "south"), ("surface", "live"),

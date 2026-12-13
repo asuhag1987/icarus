@@ -23,6 +23,25 @@ class Methods(TestCase):
         self.root = Path(tmp.name)
         self.spec = read(EXAMPLES/"selection.json")
 
+    def test_each_writing_job_gets_only_its_own_selected_evidence_and_scope(self):
+        brief = dict(goal="Free adult music practice.",question="Review evidence",
+                     deliverable="A private proposal",as_of="2026-12-13",remaining=dict(minutes=10,cash=0),
+                     sources=[dict(id="S1",url="https://music.example/one",claim="Tempo practice"),
+                              dict(id="S2",url="https://music.example/two",claim="Unrelated job")])
+        for job, purpose in methods.ROLES.items():
+            def answer(stage, payload, **_):
+                self.assertEqual(payload["job"], purpose)
+                self.assertEqual(payload["as_of"], brief["as_of"])
+                self.assertNotIn("Unrelated job",str(payload))
+                self.assertNotIn("method_documents",payload)
+                return reply("Try a verified tempo example.")
+            out = operators.perform(job,brief,{"source_ids":["S1"]},answer,writer="standard")
+            self.assertEqual(out["source_ids"],["S1"])
+            with self.assertRaises(Stop):
+                operators.perform(job,brief,{"source_ids":["S3"]},answer,writer="standard")
+        with self.assertRaises(Stop):
+            operators.perform("listening",brief,{"source_ids":["S2"]},lambda **_:reply("Wrong evidence"))
+
     def test_selections_follow_both_reviewers(self):
         self.assertTrue(methods.ROLES.keys() <= operators.TEAM.keys())
         for job, report in methods.ROUTES.items():

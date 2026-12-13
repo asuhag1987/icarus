@@ -99,6 +99,24 @@ class Paid(unittest.TestCase):
         res = paid.run(BRIEF, dict(SETUP,daily=rows()), lambda **_:HOLD)
         self.assertIn("existing daily cap",res["work"])
 
+    def test_predeclared_evidence_and_explicit_maximum_for_increase(self):
+        policy = dict(min_weekly_starts=7, comparable=True, mature=True, max_daily_usd=10)
+        setup = dict(SETUP, daily=rows(), daily_cap_usd=8)
+        sparse = [dict(r,starts=int(i in (0,7))) for i,r in enumerate(rows())]
+        for change in ({},dict(expansion=dict(policy,comparable=False)),
+                       dict(expansion=dict(policy,mature=False)),dict(expansion=policy,daily=sparse)):
+            terms = paid._terms(dict(setup,**change),BRIEF)
+            self.assertFalse(terms["expansion_candidate"])
+            self.assertEqual(terms["max_daily_cents"],800)
+        self.assertEqual(paid._terms(dict(setup,expansion=policy), BRIEF)["max_daily_cents"],1000)
+        self.assertEqual(paid._terms(setup,BRIEF,edition=1)["max_daily_cents"],4000)
+
+    def test_stop_fields_cannot_conflict_with_calculated_gate(self):
+        row = paid.run(BRIEF,SETUP,lambda **_:DRAFT)
+        settings = row["artifacts"][1]["body"]
+        self.assertIn("end of day 2",settings)
+        self.assertNotIn("Check after day 4",settings)
+
     def test_bad_inputs_never_reach_model(self):
         for invalid in (dict(currency="EUR"),dict(destination="http://example.org"),
                         dict(daily=rows()[:1]*2),dict(daily=[dict(rows()[0],starts=-3)]),

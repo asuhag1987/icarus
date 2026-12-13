@@ -47,8 +47,13 @@ def suppressed_sources(data, sources):
     seen, denied = set(), set()
     for row in posts:
         need(isinstance(row, dict) and row.keys() <= {*_LABELS, "source_id", "age_hours",
-                                                      "views", "opted_out"}
+                                                      "views", "opted_out", "asset_id"}
              and type(row.get("opted_out", False)) is bool, "Check the snapshot fields.")
+        if "asset_id" in row:
+            asset = row["asset_id"]
+            need(nonempty(asset) and asset.isprintable() and len(asset) <= 128 and
+                 norm_text(asset) not in {"unknown","none","n/a",""},
+                 "Use a media hash or reviewed asset ID, or omit it if unknown.")
         sid = row.get("source_id")
         need(nonempty(sid) and sid in ids and pages[sid] not in seen,
              "Use one distinct, cited page per post.")
@@ -92,6 +97,11 @@ def _compare(rows, label):
 def run(brief, data, ask):
     blocked = suppressed_sources(data, brief["sources"])
     cohorts, missing = defaultdict(list), []
+    assets = {}
+    for row in data.get("posts", []):
+        if row["source_id"] not in blocked and "asset_id" in row:
+            assets[row["source_id"]] = norm_text(row["asset_id"])
+    reused = []
     for row in data.get("posts", []):
         sid = row["source_id"]
         if sid in blocked:
@@ -102,10 +112,27 @@ def run(brief, data, ask):
         key = (_identity(row), norm_text(row["surface"]), row["age_hours"])
         cohorts[key].append((norm_text(row["format"]), row["views"], sid))
 
+    # Match within the same account, surface and age. Quarantine every copy
+    # instead of keeping the highest-view upload or averaging non-independent views.
+    for key, rows in cohorts.items():
+        by_asset = defaultdict(list)
+        for _, _, sid in rows:
+            if sid in assets:
+                by_asset[assets[sid]].append(sid)
+        dup = {sid for group in by_asset.values() if len(group) > 1 for sid in group}
+        if dup:
+            cohorts[key] = [r for r in rows if r[2] not in dup]
+            reused.extend(dup)
+
     notes, refs, picks = [], sorted(missing), []
     if missing:
         notes.append("Missing age or views · " + ", ".join(refs))
+    if reused:
+        refs.extend(sorted(reused))
+        notes.append("Reused media held out · " + ", ".join(sorted(reused)))
     for (account, surface, age), rows in sorted(cohorts.items()):
+        if not rows:
+            continue
         context = f"{account} · {surface} · {age}h"
         notes.append(context)
         for label in sorted({fmt for fmt, _, _ in rows}):

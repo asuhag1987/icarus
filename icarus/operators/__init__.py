@@ -48,6 +48,10 @@ def protect(sources, assignments, goal=""):
                 groups.union(row["source_id"], patterns._identity(row))
                 handle = community.fog.norm_text(row["account"]).lstrip("@")
                 accounts.setdefault(handle, set()).add(row["source_id"])
+        if key == "community" and "platform" in data:
+            need(data["platform"] in ("reddit","discord") and
+                 not ({"posts","exclude","max_age_days"} & data.keys()),
+                 "Keep original placements and reply screening in separate assignments.")
         if key == "community" and "platform" not in data:
             blocked.update(community.suppressed_sources(data, sources))
             posts.extend(data.get("posts", []))
