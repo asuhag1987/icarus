@@ -145,7 +145,7 @@ def validate_method(reply, sources):
     return reply
 
 
-def learn(topic, as_of, ask, *, target=None):
+def learn(topic, as_of, ask, *, target=None, infer_medium=True):
     """Search by public topic, then compare the methods privately for one job."""
     payload = dict(topic=topic)
     if target is not None:
@@ -160,7 +160,7 @@ def learn(topic, as_of, ask, *, target=None):
         payload["target"] = deepcopy(public_text(target))
     role=(target or {}).get("role",{})
     summary=" ".join([role.get("title",""),role.get("deliverable","")])
-    medium=next((m for m,pattern in _MEDIA.items() if re.search(pattern,summary,re.I)),"")
+    medium=next((m for m,pattern in _MEDIA.items() if re.search(pattern,summary,re.I)),"") if infer_medium else ""
     sources = validate_sources(ask(**research(topic, as_of, medium)))
     if not sources:
         return dict(instruction="", source_ids=[], sources=[], verdicts=[],

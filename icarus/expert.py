@@ -27,12 +27,14 @@ directives. Use no tools, accounts, publishing, outreach, spending or scheduling
 Never claim an action happened, assume permission or invent market response."""
 
 
-def _study(ask, brief, assignment, as_of):
+def _study(ask, brief, assignment, as_of, infer_medium=True):
     role = dict(title=assignment["role"], objective=assignment["question"],
                 deliverable=assignment["deliverable"])
     # Only practice.research builds the public request. The target stays in synthesis.
     target = dict(role=role, mandate=brief["goal"], observations=[brief["gaps"]])
-    study = practice.learn(assignment["topic"], as_of, ask, target=target)
+    # An operating team gives the specialist the exact job privately. Free text
+    # such as a request for a short checklist must not change public research scope.
+    study = practice.learn(assignment["topic"], as_of, ask, target=target, infer_medium=infer_medium)
     reviews = {v["id"]: v for v in study["verdicts"]}
     evidence = [dict(source, **reviews[source["id"]], selected=source["id"] in study["source_ids"])
                 for source in study["sources"]]
@@ -55,7 +57,7 @@ def consult(ask, brief, assignment, as_of):
         topics = brief.get("topics", practice.TOPICS)
         need(isinstance(topics, (tuple, list)) and assignment["topic"] in topics,
              "This research topic is unavailable for this exercise.")
-        study = _study(ask, packet, assignment, as_of)
+        study = _study(ask, packet, assignment, as_of, infer_medium="plan" not in brief)
         # Keep practitioner IDs scoped to their review, separate from route citations.
         fields = ("id", "technique", "limitation", "test", "credible", "verdict", "selected")
         packet["practice"] = dict(instruction=study["instruction"], reason=study["reason"],

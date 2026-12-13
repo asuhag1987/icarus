@@ -19,6 +19,13 @@ stop with justification. Examine how people actually encounter the work and
 get to the product. Use external results where available. Internal reporting
 cannot substitute for acquisition.
 
+The product is an organization. Evaluate the entire handoff from a product
+brief to work, a specific resource decision, the resulting action and a new
+decision. Do not supply the answer between stages. An example in conversation
+may inspire a hypothesis. It cannot assign work or authorize a change of plan.
+Use a separate private exercise to investigate a tactic. Keep it out of the
+default path and test the organization on a different product.
+
 Run python3 check.py start --show before building, review --show at checkpoints
 and finish --show before handoff. Use --show in a private terminal only. If the
 mandate changes, reconcile and restart the check. Assign independent engineering

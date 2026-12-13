@@ -14,7 +14,8 @@ from .workforce import checked
 def callback(session, *, authorized=None):
     setup = session.current()["setup"]
     config = setup.get("adaptive")
-    need(setup["mode"] == "API" and setup["profile"].get("phase") == "prelaunch"
+    need(setup["mode"] == "API" and (setup["profile"].get("phase") == "prelaunch" or
+         setup["profile"].get("phase") == "operating" and isinstance(config,dict) and config.get("operate"))
          and isinstance(config, dict), "An API prelaunch assignment is required.")
     model, limit = config.get("model"), config.get("calls")
     need(nonempty(model), "Specify a model.")

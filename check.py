@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 def snapshot(root, display=False, private=False):
     principles = (root / "AGENTS.md").read_text(encoding="utf-8")
     need(principles.strip(), "Missing build instructions.")
-    files = [root / "private" / name for name in ("mission.json", "ICARUS-CONTEXT.md", "launch.json", "growth.json")]
+    files = [root / "private" / name for name in ("mission.json", "ICARUS-CONTEXT.md", "launch.json", "growth.json", "product.json")]
     notes = [p.read_text(encoding="utf-8") if p.exists() else None for p in files]
     if display:
         print(principles, flush=True)
@@ -51,6 +51,18 @@ def acquisition_check(root, *, required=False):
         if "strategy" in setup.get("adaptive",{}):
             from icarus.lead import verify_run
             from icarus.session import _load
+            if setup["adaptive"].get("operate"):
+                current=s.folder/"lead.json"
+                if current.is_file() and _load(current)["status"] in (
+                        "Founder decision","Awaiting receipt","Stopped","Decision limit"):
+                    checked=verify_run(s)
+                    if any(e.get("review",{}).get("approved") and e["move"]["action"]=="attempt"
+                           for e in checked["work"]["history"]):
+                        print("Current team replayed through independently reviewed work. No demand inferred.")
+                        return
+                need(not required,"Current team has no verified operation. An earlier exercise cannot qualify it.")
+                print("Current team is still preparing a reviewed operation.")
+                return
             if (s.folder/"lead.json").is_file() and _load(s.folder/"lead.json")["status"]=="Reviewed plan":
                 verify_run(s)
                 print("Launch plan replayed. This does not establish acquisition.")

@@ -2,34 +2,47 @@
 
 Icarus gives one Head of Growth responsibility for getting new people to discover a product and come try it. In prelaunch mode it makes one decision at a time. A failed attempt returns to the lead with the evidence and unused resources. A worker can challenge the assignment before the team invests more. No channel, audience or worker is mandatory.
 
-## Run a partner trial
+## Give the team a product
 
-Use this optional route once there is a concrete assignment. The host does public research, assigns independent workers and records observed replies. These local tools do not scrape accounts, contact people, spend money or license content.
-
-```sh
-python3 -m icarus.casting private/observations.json
-python3 -m icarus.execution start private/job private/assignment.json
-python3 -m icarus.execution compare private/job private/answer0.json private/answer1.json
-python3 -m icarus.execution finish private/job private/verdict.json
-python3 -m icarus.execution observe private/job private/event.json
-python3 -m icarus.execution replay private/job
-```
-
-For optional discovery, supply a JSON array of snapshots with name, profile URL (`profile`), source URL (`source`), positive integer `followers`, `caution` and at least three distinct `posts` with `url`, `date` and integer `views`. Use a consistent window, include ordinary misses and document any exclusions. Inspect the underlying work and alternative explanations. Medians with and without the largest post are scouting signals. They establish neither unique reach nor value for money.
-
-1. In the assignment JSON, supply text fields `assignment`, `goal`, `facts`, `sender`, `limits`, an HTTPS `destination`, integer `slots` and a USD planning cap in `ceiling_cents` with optional `max_each_cents`. Include `craft` with a `method` and at least two distinct `sources` with `url` and `claim`.
-2. Rank the `prospects`. Each needs an `id` (capital letter and 1–3 digits), `name`, `handle`, `profile`, `contact`, `contact_url`, `mode` (email or platform), `example`, `example_url`, `evidence`, `rates`, `caution` and optionally a matching `sample` from discovery. Use HTTPS links. Keep contact details in their dedicated fields.
-3. Give each writer only its generated writer file. Both receive the evidence. One receives the proposed method too. Replies contain the original `binding` and a complete `output`. After compare, give a fresh reviewer only review.json. Choices are shuffled per recipient and the reviewer may reject both. Finish with the same reply format. Inspect Desk.html and the unsent files in outbox/. A winning draft only qualifies the copy for review.
-4. For each observed change, supply one event containing `id`, unique `receipt`, `evidence` and `kind` (sent, declined, unavailable, exclude or quote). Quotes need `fee_cents` for the agreed scope plus `fits`, `accepts`, `access` and `proof` as true, false or null for unknown. Check the work, delivery terms and rights separately. Replay restores the current queue and withdraws stale drafts. No state grants permission to book.
-
-### Compare actual work before revealing cost or reputation
+Use Python 3.10+ on Linux or macOS. A short public description starts a private rehearsal. The product text goes to public researchers, so keep private facts out of it.
 
 ```sh
-python3 -m icarus.screening start private/screen private/cuts.json
-python3 -m icarus.screening reveal private/screen private/judge.json
+python3 crew.py start --public-product "$PUBLIC_DESCRIPTION" --cash "$MONTHLY_USD"
 ```
 
-Supply a neutral viewer-facing `goal` and a `cuts` array of 2–12 distinct objects with a private `name` and local MP4 `path` relative to cuts.json. Use a fresh output directory. Check the media itself for identifying information, including sound and metadata. Copies are unchanged. Give an independent reviewer only the reviewer/ directory. They can open Screen.html offline, explain each observation and export a verdict, including rejection of every option. Reveal verifies the submitted review against this screening and the files before returning the mapping. Compare cost, rights and feasibility after review. Audience response still needs a live test.
+To keep business context private, use a JSON file with `phase` set to `prelaunch`, a private `decision_context` containing the product and business objective, and a standalone `public_question` containing only the approved research scope. Put no credentials in either field.
+
+```sh
+python3 crew.py start --operate --mission private/product.json --cash "$MONTHLY_USD"
+python3 crew.py pending
+python3 crew.py reply /path/to/answers/*.json
+python3 crew.py status
+python3 crew.py qualify
+```
+
+Use the host protocol below to assign generated requests to independent agents. The host routes work and supplies evidence. The Head chooses the research, staffing, work and next move. No manual assignment bridges a reviewed strategy and execution. Prior examples can be offered as optional dated notes. They confer no authority.
+
+For provider-managed research and private work, use the same command with `live` instead of `start`, plus `--model` and `--allow-calls`. It needs the model SDK and OPENAI_API_KEY in the environment. Model and search fees are separate from campaign spend. The whole run shares the provider call limit. The live command selects a model provider. Only the explicit brief phase controls external eligibility.
+
+### Where the team pauses
+
+Open the current Team.html. Internal assignments, learning, revisions and independent review run before a founder decision. A proposed action must match a reviewed experiment. Changing the plan returns to independent review with remaining resources. The first allocation and conditional funds are separate. A conditional draw also needs an observed outcome and a release rationale. A cycle is bounded to 24 work decisions after planning.
+
+A founder response applies to the exact request shown in observe.json. Use the full binding from status. The host may record a response only after the founder gives it. A refusal goes back to the same Head with resources intact. An approval creates a distinct receipt request and holds the maximum cost.
+
+```sh
+python3 crew.py decision "$DECISION_BINDING" decline --detail "$FOUNDER_REASON"
+python3 crew.py decision "$DECISION_BINDING" approve --detail "$EXACT_SCOPE"
+```
+
+Use **one** of those commands per decision. In prelaunch the environment simulates any subsequent observation. For a real launch start a fresh run with an explicitly approved `operating` brief. A trusted external executor must claim the approved operation exactly once before using its connected tools. Check account access, authorization and platform requirements before acting. Reconcile a lost response against the actual account. The claim cannot be retried.
+
+```sh
+python3 crew.py claim "$RECEIPT_BINDING"
+python3 crew.py observe private/receipt.json
+```
+
+The claim is a handoff, with no built-in platform posting or payment. Never use claim during a rehearsal. The independent receipt contains `binding` and `output` with `status` (observed, blocked or unknown), factual `detail`, unique `reference`, actual USD `cash` and integer `minutes`. Preserve evidence of external actions. An unknown result keeps the full reservation. Never treat an approval as delivery or delivery as a visit. The Head receives the result and decides again. Use `--run` before the command to resume a specific team. The file protocol requires a trusted host. Hashes detect changes and stale responses but do not authenticate a person.
 
 ## Plan a month with the product assumed live
 
@@ -156,3 +169,32 @@ Use `python3 crew.py measure J1 FILE` to preview a full consented event export. 
 Only add `--record` for verified real results after every window closes. The next plan can use aggregate results for the identical mission. A previously selected method can compete again only after a measured retest decision and a matching role, deliverable and method versions. Simulations remain separate.
 
 For paid subscriptions, replace `min_hours`, `max_hours` and `require_continue` with `horizon_days` (1–365). Use visit, start, subscribe, renew, refund and cancel events for one subscription per visitor. Filter to the intended acquisition and first-payment window upstream and verify transactions with the billing source. Retention requires a confirmed renewal after the first payment through the inclusive horizon, with no refund or cancellation in that window. Incomplete paid windows cannot be recorded. The importer counts evidence supplied to it. It does not connect to a billing provider or prove incremental lift.
+
+## Run a partner trial
+
+Use this optional route once there is a concrete assignment. The host does public research, assigns independent workers and records observed replies. These local tools do not scrape accounts, contact people, spend money or license content.
+
+```sh
+python3 -m icarus.casting private/observations.json
+python3 -m icarus.execution start private/job private/assignment.json
+python3 -m icarus.execution compare private/job private/answer0.json private/answer1.json
+python3 -m icarus.execution finish private/job private/verdict.json
+python3 -m icarus.execution observe private/job private/event.json
+python3 -m icarus.execution replay private/job
+```
+
+For optional discovery, supply a JSON array of snapshots with name, profile URL (`profile`), source URL (`source`), positive integer `followers`, `caution` and at least three distinct `posts` with `url`, `date` and integer `views`. Use a consistent window, include ordinary misses and document any exclusions. Inspect the underlying work and alternative explanations. Medians with and without the largest post are scouting signals. They establish neither unique reach nor value for money.
+
+1. In the assignment JSON, supply text fields `assignment`, `goal`, `facts`, `sender`, `limits`, an HTTPS `destination`, integer `slots` and a USD planning cap in `ceiling_cents` with optional `max_each_cents`. Include `craft` with a `method` and at least two distinct `sources` with `url` and `claim`.
+2. Rank the `prospects`. Each needs an `id` (capital letter and 1–3 digits), `name`, `handle`, `profile`, `contact`, `contact_url`, `mode` (email or platform), `example`, `example_url`, `evidence`, `rates`, `caution` and optionally a matching `sample` from discovery. Use HTTPS links. Keep contact details in their dedicated fields.
+3. Give each writer only its generated writer file. Both receive the evidence. One receives the proposed method too. Replies contain the original `binding` and a complete `output`. After compare, give a fresh reviewer only review.json. Choices are shuffled per recipient and the reviewer may reject both. Finish with the same reply format. Inspect Desk.html and the unsent files in outbox/. A winning draft only qualifies the copy for review.
+4. For each observed change, supply one event containing `id`, unique `receipt`, `evidence` and `kind` (sent, declined, unavailable, exclude or quote). Quotes need `fee_cents` for the agreed scope plus `fits`, `accepts`, `access` and `proof` as true, false or null for unknown. Check the work, delivery terms and rights separately. Replay restores the current queue and withdraws stale drafts. No state grants permission to book.
+
+### Compare actual work before revealing cost or reputation
+
+```sh
+python3 -m icarus.screening start private/screen private/cuts.json
+python3 -m icarus.screening reveal private/screen private/judge.json
+```
+
+Supply a neutral viewer-facing `goal` and a `cuts` array of 2–12 distinct objects with a private `name` and local MP4 `path` relative to cuts.json. Use a fresh output directory. Check the media itself for identifying information, including sound and metadata. Copies are unchanged. Give an independent reviewer only the reviewer/ directory. They can open Screen.html offline, explain each observation and export a verdict, including rejection of every option. Reveal verifies the submitted review against this screening and the files before returning the mapping. Compare cost, rights and feasibility after review. Audience response still needs a live test.

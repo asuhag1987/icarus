@@ -154,7 +154,7 @@ def planning(setup, facts):
 
 def specification(run, count, profile, limits, skills, created, mode, experience=None):
     need(mode in ("ChatGPT","API","Simulation"), "Unknown work mode.")
-    need((count is None and profile.get("phase")=="prelaunch") or
+    need((count is None and profile.get("phase") in ("prelaunch","operating")) or
          (type(count) is int and 1 <= count <= 5), "Choose one to five opportunities.")
     fields = {"public_question", "decision_context"}
     need(isinstance(profile, dict) and fields <= set(profile) <= fields | {"phase"} and

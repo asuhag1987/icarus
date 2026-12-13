@@ -22,6 +22,8 @@ def arguments():
         cmd.add_argument("--minutes",type=int,default=120 if command=="demo" else None)
         if command!="demo":
             cmd.add_argument("--mission",type=Path)
+            cmd.add_argument("--public-product",help="Start a prelaunch team from a short public product description. Sent to public research.")
+            cmd.add_argument("--operate",action="store_true",help="Carry the reviewed monthly decision through staffing, work and founder decisions.")
             cmd.add_argument("--assume-live",action="store_true",
                              help="Let the Head research and propose a month of growth. Planning only.")
             cmd.add_argument("--fixed-study",action="store_true",help="Legacy seven-day comparison.")
@@ -43,6 +45,11 @@ def arguments():
     exercise.add_argument("--scenario",type=Path,help="A local set of synthetic responses.")
     sub.add_parser("reply").add_argument("files",nargs="+")
     sub.add_parser("observe",help="Supply an independent private observation.").add_argument("file",type=Path)
+    decision=sub.add_parser("decision",help="Record the founder's response to one exact action.")
+    decision.add_argument("binding")
+    decision.add_argument("verdict",choices=("approve","decline"))
+    decision.add_argument("--detail",required=True)
+    sub.add_parser("claim",help="Claim one approved operating job for a connected executor.").add_argument("binding")
     sub.add_parser("status")
     sub.add_parser("report")
     sub.add_parser("pending")
@@ -86,6 +93,10 @@ def adaptive(session,args):
     from icarus.session import _load
     cmd=args.command
     strategy="strategy" in session.current()["setup"]["adaptive"]
+    if cmd=="claim":
+        from icarus.office import claim
+        print(encode(claim(session,args.binding)))
+        return
     if cmd in ("report","status","qualify"):
         need(cmd!="qualify" or not (args.analytics or args.model or args.answers or args.allow_calls),
              "Select a fixed legacy study for analytics.")
@@ -95,14 +106,32 @@ def adaptive(session,args):
             lead.report(session,state)
         if cmd=="qualify":
             state=lead.verify_run(session)
-            print("Verified planning record. No market results." if strategy else
+            print("Verified team decisions, work and independent inputs." if "work" in state else
+                  "Verified planning record. No market results." if strategy else
                   "Verified replay. Simulated observations only.")
         files=sorted((session.folder/"requests").glob("*.json"))
     else:
-        need(cmd in ("start","live","pending","reply","observe"),
+        need(cmd in ("start","live","pending","reply","observe","decision"),
              "This is a private decision exercise. No delivery or measurement.")
         observation=read(args.file) if cmd=="observe" else None
+        if cmd=="decision":
+            need(session.current()["setup"]["adaptive"].get("operate"),"Start a team with --operate.")
+            observation=dict(binding=args.binding,output=dict(verdict=args.verdict,detail=args.detail))
         state,files=session.decide(files=getattr(args,"files",()),observation=observation)
+    if "work" in state:
+        from icarus.office import summary
+        info=summary(state)
+        print("TEAM",session.run,info["mode"],info["stage"])
+        print(info["recommendation"])
+        if info["request"]:
+            print(info["request"]["title"])
+            print(info["request"]["access"],"USD cap",info["request"]["amount"])
+            print(info["request"]["binding"])
+            print("Bound input",session.folder/"observe.json")
+        if files:
+            print(*files,sep="\n")
+        print(session.folder/"Team.html")
+        return
     if strategy:
         print("PLAN",session.run,state["status"])
         for step in state.get("agenda",[]):
@@ -161,9 +190,21 @@ def main(argv=None,root=ROOT):
             from icarus import simulation
             mode,profile,callback="Simulation",simulation.profile(),simulation.ask
         else:
-            path=args.mission or Path(root)/"private"/"mission.json"
-            need(path.is_file(),"Supply a mandate with --mission. See README.md.")
-            profile=read(path)
+            if args.public_product is not None:
+                need(not args.mission and args.public_product.strip(),"Supply either a public product or a mission.")
+                args.operate=True
+                path=None
+                profile=dict(phase="prelaunch",
+                             decision_context="Get new people to discover and try this product efficiently, then grow paying customers. Own the work and explain the resources required. Private rehearsal. "+args.public_product,
+                             public_question="How can this product attract new customers efficiently? "+args.public_product)
+            else:
+                path=args.mission or Path(root)/"private"/"mission.json"
+                need(path.is_file(),"Supply a mandate with --mission. See README.md.")
+                profile=read(path)
+            if args.operate:
+                need(not args.fixed_study and profile.get("phase") in ("prelaunch","operating"),
+                     "Use a product brief with an explicit phase.")
+                args.assume_live=True
             mode="ChatGPT" if cmd=="start" else "API"
             need((args.assume_live and not args.fixed_study) or (not args.solo and args.notes is None),
                  "Use --solo and --notes with monthly planning only.")
@@ -171,7 +212,7 @@ def main(argv=None,root=ROOT):
                  "Use --assume-live for launch planning options.")
             need(not args.fixed_study or args.questions is None, "Fixed studies set their own topics.")
             if args.assume_live:
-                need(profile.get("phase")=="prelaunch" and args.turns is None,
+                need((args.operate or profile.get("phase")=="prelaunch") and args.turns is None,
                      "Use a private prelaunch mandate without --turns for planning.")
                 strategy=dict(cash=args.cash,hours=None if args.minutes is None else args.minutes/60)
                 args.cash=args.minutes=0
@@ -181,12 +222,12 @@ def main(argv=None,root=ROOT):
                     args.minutes=120
                 if args.cash is None:
                     args.cash=0
-        if cmd!="demo" and profile.get("phase")=="prelaunch":
+        if cmd!="demo" and (args.operate or profile.get("phase")=="prelaunch"):
             need(args.count is None,"Prelaunch staffing is dynamic. Bound decisions with --turns.")
             autonomous=args.assume_live and not args.fixed_study
             turns=(12 if args.questions is None else args.questions) if autonomous else (
                 10 if args.turns is None else args.turns)
-            options=dict(strategy=strategy,turns=turns,autonomous=autonomous,
+            options=dict(strategy=strategy,turns=turns,autonomous=autonomous,operate=args.operate,
                          seed=read(args.evidence) if args.evidence else None,
                          model=getattr(args,"model",""),calls=getattr(args,"allow_calls",0))
             if autonomous:
