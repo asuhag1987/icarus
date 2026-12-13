@@ -48,6 +48,14 @@ def acquisition_check(root, *, required=False):
     if pointer.is_file():
         s=Session(root,read(pointer)["id"])
         setup=s.current()["setup"]
+        if "adaptive" in setup and setup["profile"]==profile and (s.folder/"lead.json").is_file():
+            from icarus.lead import latest_attempt, verify_run
+            from icarus.session import _load
+            if _load(s.folder/"lead.json")["status"] in ("Stopped","Decision limit"):
+                state=verify_run(s)
+                if latest_attempt(state):
+                    print("Acquisition rehearsal verified. Private decisions replayed. No market results inferred.")
+                    return
         if s.record.is_file() and setup["profile"]==read(brief):
             s.check_skills(setup)
             state=s.read()

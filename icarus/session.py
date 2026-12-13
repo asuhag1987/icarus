@@ -55,7 +55,7 @@ class Exchange:
             _seal(self.log,self.replies)
         return value
 
-    def import_batch(self, files):
+    def import_batch(self, files, *, adaptive=False):
         if not files:
             return
         queue = _load(self.folder / "pending.json")
@@ -101,7 +101,11 @@ class Exchange:
                         lab_sources.validate_sources(value)
                     sources=value["sources"]
                 else:
-                    sources=evidence(value)["sources"]
+                    if adaptive:
+                        from .lead import findings
+                        sources=findings(value)["sources"]
+                    else:
+                        sources=evidence(value)["sources"]
                 need(type(n) is int and 1<=n<=limit and isinstance(urls,list) and
                      all(s["url"] in urls for s in sources),
                      "Report public operations and source URLs.")
@@ -137,18 +141,27 @@ class Session:
         self.record=self.folder/"team.json"
 
     @classmethod
-    def new(cls,root,profile,count,limits,mode,*,run=None,created=None,mission=None):
+    def new(cls,root,profile,count,limits,mode,*,run=None,created=None,mission=None,adaptive=None):
         app=cls(root,run or uuid.uuid4().hex[:12],mode=="Simulation")
         app.home.mkdir(parents=True,exist_ok=True,mode=0o700)
         skills=catalog(app.folder if app.demo else root)
-        veterans,history=app.memory(profile)
-        data=specification(app.run,count,profile,limits,skills,created or timestamp(),mode,history)
+        if count is None and profile.get("phase")=="prelaunch" and adaptive is None:
+            adaptive={}
+        if adaptive is not None:
+            from .lead import options
+            data=specification(app.run,None,profile,limits,skills,created or timestamp(),mode)
+            del data["count"]
+            data["adaptive"]=options(profile,limits,mode,**adaptive)
+            veterans=[]
+        else:
+            veterans,history=app.memory(profile)
+            data=specification(app.run,count,profile,limits,skills,created or timestamp(),mode,history)
         if mission is not None:
             path = Path(mission).resolve()
             data["mission"] = ("private/mission.json" if path == (app.root/"private/mission.json").resolve()
                                else str(path))
             app.check_mission(data)
-        if not app.demo and profile.get("phase") == "prelaunch":
+        if adaptive is None and not app.demo and profile.get("phase") == "prelaunch":
             from .drill import previous
             from .qualification import previous as prior_trials
             data["practice"] = previous(app.home, profile)
@@ -203,9 +216,15 @@ class Session:
             need(all(s["digest"] in available for s in data["skills"]),
                  "Catalog changed. Rebuild with current methods.")
 
+    def decide(self, **kwargs):
+        from .lead import advance
+        need("adaptive" in self.current()["setup"],"Select an adaptive run.")
+        return advance(self,**kwargs)
+
     def advance(self, files=(), callback=None):
         cfg=self.current()
         data=cfg["setup"]
+        need("adaptive" not in data,"Use the active decision loop.")
         self.check_skills(data)
         need((callback is None)==(data["mode"]=="ChatGPT"),"Wrong provider for this run.")
         with locked(self.folder):

@@ -17,11 +17,13 @@ def arguments():
     sub=p.add_subparsers(dest="command",required=True)
     for command in ("demo","start","live"):
         cmd=sub.add_parser(command)
-        cmd.add_argument("--count",type=int,choices=range(1,6),default=5)
+        cmd.add_argument("--count",type=int,choices=range(1,6))
         cmd.add_argument("--cash",type=float,default=100 if command=="demo" else 0)
         cmd.add_argument("--minutes",type=int,default=120)
         if command!="demo":
             cmd.add_argument("--mission",type=Path)
+            cmd.add_argument("--turns",type=int,help="Maximum prelaunch decisions, including revisions.")
+            cmd.add_argument("--evidence",type=Path,help="Use supplied research only, without web calls.")
         if command=="live":
             cmd.add_argument("--model",required=True)
             cmd.add_argument("--allow-calls",type=int,required=True)
@@ -34,6 +36,7 @@ def arguments():
     exercise.add_argument("--current",action="store_true",help="Exercise the current prelaunch team.")
     exercise.add_argument("--scenario",type=Path,help="A local set of synthetic responses.")
     sub.add_parser("reply").add_argument("files",nargs="+")
+    sub.add_parser("observe",help="Supply an independent private observation.").add_argument("file",type=Path)
     sub.add_parser("status")
     sub.add_parser("report")
     sub.add_parser("pending")
@@ -72,6 +75,40 @@ def progress(session,files):
             print(j["id"],j["status"],j.get("audition",{}).get("winner") or "—",j["title"])
 
 
+def adaptive(session,args):
+    from icarus import lead
+    from icarus.session import _load
+    cmd=args.command
+    if cmd in ("report","status","qualify"):
+        need(cmd!="qualify" or not (args.analytics or args.model or args.answers or args.allow_calls),
+             "Select a fixed legacy study for analytics.")
+        session.check_mission(session.current()["setup"])
+        state=_load(session.folder/"lead.json")
+        if cmd=="report":
+            lead.report(session,state)
+        if cmd=="qualify":
+            state=lead.verify_run(session)
+            print("Verified replay. Simulated observations only.")
+        files=sorted((session.folder/"requests").glob("*.json"))
+    else:
+        need(cmd in ("start","live","pending","reply","observe"),
+             "This is a private decision exercise. No delivery or measurement.")
+        observation=read(args.file) if cmd=="observe" else None
+        state,files=session.decide(files=getattr(args,"files",()),observation=observation)
+    print("SIMULATION",session.run,state["status"],state["remaining"])
+    for i,entry in enumerate(state["history"],1):
+        m=entry["move"]
+        label=entry.get("observation",{}).get("status","")
+        if entry.get("review",{}).get("approved") is False:
+            label="rejected"
+        print(i,m["action"],m["title"],label)
+    if state.get("pending"):
+        print("Supply the independent outcome for",session.folder/"observe.json")
+    if files:
+        print(*files,sep="\n")
+    print(session.folder/"Team.html")
+
+
 def main(argv=None,root=ROOT):
     args=arguments().parse_args(argv)
     cmd=args.command
@@ -81,6 +118,8 @@ def main(argv=None,root=ROOT):
         if args.current:
             need((home/"current.json").exists(),"Prepare a prelaunch team first.")
             session=Session(root,args.run or read(home/"current.json")["id"])
+            need("adaptive" not in session.current()["setup"],
+                 "Decisions already run in rehearsal. See status and observe.")
             target,report=run(session,read(args.scenario) if args.scenario else None)
         else:
             need(not args.run and not args.scenario,"Use --current for a custom rehearsal.")
@@ -101,15 +140,24 @@ def main(argv=None,root=ROOT):
             need(path.is_file(),"Supply a mandate with --mission. See README.md.")
             profile=read(path)
             mode="ChatGPT" if cmd=="start" else "API"
+        if cmd!="demo" and profile.get("phase")=="prelaunch":
+            need(args.count is None,"Prelaunch staffing is dynamic. Bound decisions with --turns.")
+            options=dict(turns=10 if args.turns is None else args.turns,
+                         seed=read(args.evidence) if args.evidence else None,
+                         model=getattr(args,"model",""),calls=getattr(args,"allow_calls",0))
+            if args.evidence:
+                need(options["seed"] is not None,"Provide valid closed evidence.")
+            session=Session.new(root,profile,None,dict(cash=args.cash,minutes=args.minutes),
+                                mode,mission=path,adaptive=options)
+            return adaptive(session,args)
+        need(cmd=="demo" or args.evidence is None and args.turns is None,
+             "Closed evidence and decision limits are prelaunch options.")
+        args.count=args.count or 5
         if cmd=="live":
-            rehearsal=profile.get("phase")=="prelaunch"
             low=2+int(args.count>1)+5*args.count
             high=43
-            if rehearsal:
-                low+=2+3*args.count
-                high=1+2*(3+int(args.count>1)+11*args.count)
             need(low<=args.allow_calls<=high,f"Choose a limit of {low} to {high} calls.")
-            provider=Provider(args.model,max_calls=args.allow_calls,timeout=600,prelaunch=rehearsal)
+            provider=Provider(args.model,max_calls=args.allow_calls,timeout=600)
             def callback(stage,**options):
                 return provider.request(stage,**options,searches=5 if stage=="research" else 0)
         session=Session.new(root,profile,args.count,dict(cash=args.cash,minutes=args.minutes),
@@ -123,6 +171,9 @@ def main(argv=None,root=ROOT):
     need((home/"current.json").is_file(),"No private team yet. Start a study or use demo.")
     current=read(home/"current.json")["id"]
     session=Session(root,args.run or current)
+    if "adaptive" in session.current()["setup"]:
+        return adaptive(session,args)
+    need(cmd!="observe","Use observe on a new prelaunch run.")
     if cmd=="qualify":
         from icarus.qualification import advance
         from icarus.session import _load

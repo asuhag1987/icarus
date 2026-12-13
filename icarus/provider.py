@@ -49,11 +49,12 @@ def _check_sources(result, urls):
 class Provider:
     """After discovery only validated, public practice searches may use the web."""
 
-    def __init__(self, model: str, *, max_calls=5, timeout=300, client_factory=official_client, prelaunch=False):
+    def __init__(self, model: str, *, max_calls=5, timeout=300, client_factory=official_client, prelaunch=False, allow_gaps=False):
         limit = 119 if prelaunch else 43
         need(type(max_calls) is int and 1 <= max_calls <= limit, f"Allow one to {limit} requests.")
         need(type(timeout) in (int, float) and 0 < timeout <= 600, "Invalid provider time limit.")
         need(nonempty(model) and re.fullmatch(r"[a-zA-Z0-9_.:-]{1,120}", model), "Invalid model name.")
+        self._allow_gaps = prelaunch and allow_gaps
         self._model = public_text(model)
         self._max_calls = max_calls
         self._count = 0
@@ -125,7 +126,10 @@ class Provider:
             validate(result, schema)
             if web:
                 from .lab_sources import SCHEMA
-                if skill_search and result.get("sources")==[]:
+                from .model import RESEARCH_SCHEMA
+                if self._allow_gaps and schema==RESEARCH_SCHEMA and result["sources"]==[]:
+                    need(nonempty(result["gaps"]), "Explain missing evidence.")
+                elif skill_search and result.get("sources")==[]:
                     practice.validate_sources(result)
                 elif schema==SCHEMA and result.get("sources")==[]:
                     from .lab_provider import _public_request

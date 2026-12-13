@@ -1,32 +1,25 @@
 # Icarus
 
-Before launch, build the team that gets new people to discover and try a product.
-Every build must answer four questions with actual work.
+The Head of Growth owns getting new people to discover a product and come try
+it. It owns the next decision after a refusal, a changed assumption, a useful
+result or a challenge from a specialist. Test for that behavior directly.
+An invitation, an audience and permission to reach it are different things.
+Preserve the distinction between evidence of interest, access and arrival.
 
-* Which people could encounter this, and what evidence shows where to reach them?
-* What exactly would they see or hear, and why might they care?
-* How will the team get it in front of those people, starting without an audience?
-* What is the shortest credible route from that encounter to trying the product?
+Keep the founder's objective separate from hypotheses, prior campaigns and test
+fixtures. No mandatory tactic, role, format, job count or distribution channel.
+Allow the lead to do the work, research, bring in a specialist, change course or
+stop with justification. Examine how people actually encounter the work and
+get to the product. Use external results where available. Internal reporting
+cannot substitute for acquisition.
 
-A report, a measurement system or an internal plan cannot satisfy these checks.
-Treat analytics as an optional external input. No particular channel, audience,
-creative format, prior asset or acquisition tactic is required. Find opportunities,
-test workers and produce the work. Rehearse delivery and a blocked route privately.
-A campaign tests a capability. Stop when demonstrated. Do not build the product.
+Run python3 check.py start --show before building, review --show at checkpoints
+and finish --show before handoff. Use --show in a private terminal only. If the
+mandate changes, reconcile and restart the check. Assign independent engineering
+work in parallel when feasible. Keep future test observations and scoring keys
+out of agent requests. Compare the quality of decisions with a simple alternative
+under equivalent conditions, using independent review of the actual work.
 
-Read the decisions with `python3 check.py start --show` before work. Split independent
-work among builders. Compare worker methods blindly. Learn from firsthand experiments,
-articles, talks with transcripts, practitioner experience, repositories and prior
-work. Compare primary evidence, specific limitations and applicability. Judge
-the method by what its worker can do on unseen assignments.
-
-Run `python3 check.py review --show` after each change and before expanding scope.
-Reread the objective. If it changed, reconcile it before restarting. An unproven
-acquisition check means focus on the missing distribution work. Before handoff run
-`python3 check.py finish --show`. In private prelaunch work it must verify the
-independently reviewed audience-facing deliverable. A green code check alone
-cannot demonstrate acquisition. Report limitations.
-
-Use --show only in a private terminal. Keep private work and credentials out of
-Git. Only the public question and approved public research topics may enter web
-search. No external action without explicit authorization.
+Keep private evidence, work, receipts and credentials out of Git. Web research
+is restricted to the explicit public question and approved public scopes.
+There are no outside actions in a prelaunch run. A test cannot prove demand.
