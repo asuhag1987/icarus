@@ -41,7 +41,7 @@ def prepare(spec):
         t = job.setdefault("minutes",minutes if len(jobs)==1 else 0)
         need(type(t) is int and 0 <= t <= minutes and cents >= 0, "Jobs exceed shared limits.")
         minutes -= t
-    sources = operators.protect(sources, ((j["operator"], j["data"]) for j in jobs))
+    sources = operators.protect(sources, ((j["operator"], j["data"]) for j in jobs), spec["goal"])
     return public_text(dict(spec,sources=sources,cash=cash,minutes=spec.get("minutes",0)))
 
 

@@ -8,17 +8,24 @@ From a checkout on Linux or macOS with Python 3.10+, run the following commands.
 
 ```sh
 python3 crew.py work --demo
+python3 crew.py work examples/discovery.json
 python3 crew.py workers
 ```
 
 Open the printed Work.html. Four workers process a fictional brief using recorded replies. This exercises the same exclusions, calculations, budget checks, draft handoff and rendering used for new work. It needs no installation, model, network or account. The example and recorded replies stay outside the normal workflow.
+
+The second command runs two more workers entirely from fictional observations, with no model replies. Compare the search results with picking the most impressions, and the post results with picking the most views. To pass a supported pattern to a writer, add a social job with `"after": 2` and its own placement and destination. That extra job needs a writer and editor.
 
 | Worker | What it can prepare | Components adapted |
 | --- | --- | --- |
 | [community](docs/community.md) | Screen public requests against dates, rules and identity exclusions. Draft disclosed replies. | FOG first-users-hunter and Agency Agents |
 | [creators](docs/creators.md) | Compare candidate work, recent views, prices and usage rights. Prepare terms, an inquiry, a brief and a test. | InfluenceX and Marketing Skills |
 | [paid](docs/paid.md) | Check delivery and first-use costs if available. Prepare an ad, settings, spend checkpoints and rollback. | LangChain Paid Media Agent |
+| [patterns](docs/patterns.md) | Compare repeat performance within a placement, account and age. Hand a test to a writer. | UtilLayer and yt-competitor-outlier-pipeline methods |
+| [seo](docs/seo.md) | Check page eligibility, rank supplied search observations and propose a page edit and trial link. | Claude SEO and Search Console report fields |
 | [social](docs/social.md) | Write and review a post, check its links and provide production and distribution instructions. | LangChain Social Media Agent and Agency Agents |
+
+See [platform-specific briefs and local draft export](docs/placements.md) for six optional placements. No social account, scheduler or publication is connected.
 
 ## Give one or more workers a job
 
@@ -39,7 +46,7 @@ Alternatively, with the model SDK installed and OPENAI_API_KEY in the environmen
 
 Set `"writer": "generalist"` on any direct job to replace the first draft instructions with the brief and output requirements. The same filters, evidence checks, campaign ceilings and social editor still apply. Omit it to use the standard worker. Both modes use the same provider or host.
 
-For jobs outside the four built-in workflows, direct assignments can use the same open-ended specialist as the lead. Give it a role and evidence. For instance, a search specialist can propose a page edit using a supplied search report. This path has no account access or platform tools.
+For other jobs, direct assignments can use the same open-ended specialist as the lead. Give it a role and evidence. Before search reports exist, a specialist can draft a first page from product facts and identify what remains unverified. This path has no account access or platform tools.
 
 ```json
 {

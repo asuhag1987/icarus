@@ -16,6 +16,9 @@ def arguments():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest="command",required=True)
     sub.add_parser("workers",help="List available operators and upstream sources.")
+    draft=sub.add_parser("postiz-draft",help="Write a local draft file for a reviewed social assignment.")
+    draft.add_argument("--job",type=int,required=True)
+    draft.add_argument("--settings",type=Path,required=True)
     work=sub.add_parser("work",help="Assign draft-only work directly without a strategy meeting.")
     work.add_argument("brief",type=Path,nargs="?")
     work.add_argument("--demo",action="store_true",help="Replay a fictional assignment offline.")
@@ -181,6 +184,10 @@ def main(argv=None,root=ROOT):
     if cmd=="work":
         from icarus.work import command
         return command(args,root)
+    if cmd=="postiz-draft":
+        from icarus.postiz import export
+        print("Local draft only",export(root,args.run,args.job,args.settings))
+        return
     home=Path(root)/"private"/"teams"
     if cmd=="drill":
         from icarus.drill import offline, run

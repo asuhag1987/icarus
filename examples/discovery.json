@@ -1,0 +1,90 @@
+{
+  "goal": "Fictional exercise. Help new visitors start a metronome by tapping four beats and pressing Start. All snapshots and search counts are invented.",
+  "sources": [
+    {"url":"https://clips.example/pulse/1","claim":"pulse · walkthrough · 80 views after 48 hours"},
+    {"url":"https://clips.example/pulse/2","claim":"pulse · walkthrough · 100 views after 48 hours"},
+    {"url":"https://clips.example/pulse/3","claim":"pulse · walkthrough · 120 views after 48 hours"},
+    {"url":"https://clips.example/pulse/4","claim":"pulse · play the result first · 210 views after 48 hours"},
+    {"url":"https://clips.example/pulse/5","claim":"pulse · play the result first · 240 views after 48 hours"},
+    {"url":"https://clips.example/echo/6","claim":"echo · walkthrough · 8000 views after 48 hours"},
+    {"url":"https://clips.example/echo/7","claim":"echo · walkthrough · 10000 views after 48 hours"},
+    {"url":"https://clips.example/echo/8","claim":"echo · walkthrough · 12000 views after 48 hours"},
+    {"url":"https://clips.example/echo/9","claim":"echo · celebrity cameo · 950000 views after 48 hours"}
+  ],
+  "jobs": [
+    {
+      "operator": "seo",
+      "question": "Which page and query should we inspect first? Give one edit and an invitation.",
+      "data": {
+        "destination": "https://loopcount.example/try",
+        "cta": "Tap four beats to set your tempo",
+        "pages": [
+          {
+            "url": "https://loopcount.example/archive",
+            "public": true,
+            "status": 200,
+            "noindex": true,
+            "title": "Archive",
+            "queries": [
+              {
+                "query": "practice archive",
+                "impressions": 9000,
+                "clicks": 22,
+                "position": 12
+              }
+            ]
+          },
+          {
+            "url": "https://loopcount.example/guide",
+            "public": true,
+            "status": 200,
+            "noindex": false,
+            "title": "Counting beats",
+            "queries": [
+              {
+                "query": "tap tempo online",
+                "impressions": 420,
+                "clicks": 3,
+                "position": 5.2
+              }
+            ]
+          },
+          {
+            "url": "https://loopcount.example/beats",
+            "public": true,
+            "status": 200,
+            "noindex": false,
+            "title": "Counting in four",
+            "queries": [
+              {
+                "query": "how to count in four",
+                "impressions": 500,
+                "clicks": 135,
+                "position": 2.1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "operator": "patterns",
+      "question": "Which post format has a repeatable signal worth testing?",
+      "data": {
+        "first_use": "A new visitor starts the click at their tapped tempo",
+        "destination": "https://loopcount.example/try",
+        "posts": [
+          {"source_id":"S1","account":"pulse","platform":"Orbit","surface":"clips","age_hours":48,"format":"walkthrough","views":80},
+          {"source_id":"S2","account":"pulse","platform":"Orbit","surface":"clips","age_hours":48,"format":"walkthrough","views":100},
+          {"source_id":"S3","account":"pulse","platform":"Orbit","surface":"clips","age_hours":48,"format":"walkthrough","views":120},
+          {"source_id":"S4","account":"pulse","platform":"Orbit","surface":"clips","age_hours":48,"format":"play the result first","views":210},
+          {"source_id":"S5","account":"pulse","platform":"Orbit","surface":"clips","age_hours":48,"format":"play the result first","views":240},
+          {"source_id":"S6","account":"echo","platform":"Orbit","surface":"clips","age_hours":48,"format":"walkthrough","views":8000},
+          {"source_id":"S7","account":"echo","platform":"Orbit","surface":"clips","age_hours":48,"format":"walkthrough","views":10000},
+          {"source_id":"S8","account":"echo","platform":"Orbit","surface":"clips","age_hours":48,"format":"walkthrough","views":12000},
+          {"source_id":"S9","account":"echo","platform":"Orbit","surface":"clips","age_hours":48,"format":"celebrity cameo","views":950000}
+        ]
+      }
+    }
+  ]
+}

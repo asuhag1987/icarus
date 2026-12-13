@@ -1,0 +1,72 @@
+{
+  "goal": "An adult practice tool for people who lose the beat when a song gets faster. Tap four times on the web page to see your tempo in beats per minute, then tap Start to hear a click at that tempo. No audio upload or account. The example result is 92 BPM. First use is starting that click. Product name is LoopCount. Private rehearsal only.",
+  "minutes": 150,
+  "jobs": [
+    {
+      "operator": "social",
+      "writer": "generalist",
+      "minutes": 25,
+      "question": "Owned personal feed, text only, no first comment. Get new people to try this product. Write one finished English post and production instructions, ready for private review. 25 minutes of production, one phone, access to a sample product screen and zero spend. Put the exact URL in the post. State the exact trial path with its URL once, timing as a test hypothesis, any required permission and one useful first-use check.",
+      "data": {
+        "platform": "LinkedIn",
+        "destination": "https://loopcount.example/try",
+        "limit": 420
+      }
+    },
+    {
+      "operator": "social",
+      "writer": "generalist",
+      "minutes": 25,
+      "question": "Owned Page feed, text only, no community or group access. Get new people to try this product. Write one finished English post and production instructions, ready for private review. 25 minutes of production, one phone, access to a sample product screen and zero spend. Put the exact URL in the post. State the exact trial path with its URL once, timing as a test hypothesis, any required permission and one useful first-use check.",
+      "data": {
+        "platform": "Facebook",
+        "destination": "https://loopcount.example/try",
+        "limit": 420
+      }
+    },
+    {
+      "operator": "social",
+      "writer": "generalist",
+      "minutes": 25,
+      "question": "Standard owned account, one standalone text post, no replies. Get new people to try this product. Write one finished English post and production instructions, ready for private review. 25 minutes of production, one phone, access to a sample product screen and zero spend. Put the exact URL in the post. State the exact trial path with its URL once, timing as a test hypothesis, any required permission and one useful first-use check.",
+      "data": {
+        "platform": "X",
+        "destination": "https://loopcount.example/try",
+        "limit": 240
+      }
+    },
+    {
+      "operator": "social",
+      "writer": "generalist",
+      "minutes": 25,
+      "question": "Owned account, 15s Reel, bio link. Get new people to try this product. Write one finished English post and production instructions, ready for private review. 25 minutes of production, one phone, access to a sample product screen and zero spend. Put no URL in the caption. Tell readers where to tap in the caption. The account has the stated destination in its profile. Provide timed shots with exact overlay or spoken words using fictional data only. State the exact trial path with its URL once, timing as a test hypothesis, any required permission and one useful first-use check.",
+      "data": {
+        "platform": "Instagram Reels",
+        "destination": "https://loopcount.example/try",
+        "limit": 420
+      }
+    },
+    {
+      "operator": "social",
+      "writer": "generalist",
+      "minutes": 25,
+      "question": "Owned account, 15s vertical clip, profile link. Get new people to try this product. Write one finished English post and production instructions, ready for private review. 25 minutes of production, one phone, access to a sample product screen and zero spend. Put no URL in the caption. Tell readers where to tap in the caption. The account has the stated destination in its profile. Provide timed shots with exact overlay or spoken words using fictional data only. State the exact trial path with its URL once, timing as a test hypothesis, any required permission and one useful first-use check.",
+      "data": {
+        "platform": "TikTok",
+        "destination": "https://loopcount.example/try",
+        "limit": 420
+      }
+    },
+    {
+      "operator": "social",
+      "writer": "generalist",
+      "minutes": 25,
+      "question": "Owned channel, 15s Short, channel profile link. Get new people to try this product. Write one finished English post and production instructions, ready for private review. 25 minutes of production, one phone, access to a sample product screen and zero spend. Put no URL in the caption. Tell readers where to tap in the caption. The account has the stated destination in its profile. Provide timed shots with exact overlay or spoken words using fictional data only. State the exact trial path with its URL once, timing as a test hypothesis, any required permission and one useful first-use check.",
+      "data": {
+        "platform": "YouTube Shorts",
+        "destination": "https://loopcount.example/try",
+        "limit": 420
+      }
+    }
+  ]
+}

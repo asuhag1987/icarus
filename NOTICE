@@ -50,3 +50,6 @@ See licenses/Apache-2.0.txt. Changes in file header.
 The community, creator and social modules adapt material from Agency Agents,
 InfluenceX, Marketing Skills and LangChain Social Media Agent. See
 licenses/MIT-components.txt for their respective notices and licenses.
+
+The SEO operator adapts URL matching and test cases from Claude SEO.
+See licenses/seo-MIT.txt for the original notice and revision.

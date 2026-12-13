@@ -3,9 +3,9 @@ from copy import deepcopy
 
 from ..evidence import need, nonempty, public_text, validate_sources
 from ..model import TEXT, array, record, validate
-from . import community, creators, paid, social
+from . import community, creators, paid, patterns, seo, social
 
-TEAM = {m.ID: m for m in (community, creators, paid, social)}
+TEAM = {m.ID: m for m in (community, creators, paid, patterns, seo, social)}
 RESULT = record(finding=TEXT, work=TEXT, challenge={"type":"boolean"},
                 source_ids=array(TEXT), artifacts=array(record(title=TEXT, body=TEXT)))
 
@@ -21,14 +21,28 @@ def inputs(data):
     return public_text(data)
 
 
-def protect(sources, assignments):
+def protect(sources, assignments, goal=""):
     """Remove opted-out evidence before any model sees it. Keep stable row numbers."""
     from ..director import _page
     blocked, posts, excluded, candidates = set(), [], [], []
     ids = validate_sources(sources)
-    need(len({_page(s) for s in sources})==len(ids),
+    need(len({_page(s) for s in sources})==len(ids)
+         and len({seo.source_key(s["url"]) for s in sources})==len(ids),
          "Use distinct source pages. Check aliases, trailing slashes and URL fragments.")
+    groups = community.fog.UnionFind()
+    accounts, search = {}, []
+    destinations = [dict(destination=url) for url in social._urls(goal)]
     for key, data in assignments:
+        if data.get("destination"):
+            destinations.append(dict(destination=data["destination"]))
+        if key == "seo":
+            search.append(data)
+        if key == "patterns":
+            blocked.update(patterns.suppressed_sources(data, sources))
+            for row in data.get("posts", []):
+                groups.union(row["source_id"], patterns._identity(row))
+                handle = community.fog.norm_text(row["account"]).lstrip("@")
+                accounts.setdefault(handle, set()).add(row["source_id"])
         if key == "community":
             blocked.update(community.suppressed_sources(data, sources))
             posts.extend(data.get("posts", []))
@@ -40,19 +54,27 @@ def protect(sources, assignments):
                 creators._check(row, ids)
                 candidates.append(row)
     # Link across assignments as well as within one batch.
-    groups = community.fog.UnionFind()
+    if search:
+        blocked.update(seo.suppressed_sources(search, sources))
     for post in posts:
         for identity in [post["author"], *post.get("aliases", [])]:
             groups.union(post["source"], community._identity(identity))
     for row in candidates:
         for field in ("name", "contact"):
             if field in row:
-                groups.union(row["source_id"], (field+"="+row[field].strip().casefold()))
+                value = row[field].strip().casefold()
+                if field == "name":
+                    value = community.fog.norm_text(value).lstrip("@")
+                    for sid in accounts.get(value, ()):
+                        groups.union(row["source_id"], sid)
+                groups.union(row["source_id"], field+"="+value)
         if row.get("opted_out"):
             blocked.add(row["source_id"])
     denied = {groups.find(community._identity(x)) for x in excluded}
     denied.update(groups.find(sid) for sid in blocked)
     blocked = {sid for sid in ids if groups.find(sid) in denied}
+    if search or blocked:
+        seo.suppressed_sources(search + destinations, sources, blocked)
     return [row if row["id"] not in blocked else
             dict(id=row["id"], claim="Excluded. Do not use.", market="withheld",
                  published="unknown", url="https://excluded.invalid/"+row["id"]) for row in sources]
@@ -79,7 +101,7 @@ def perform(operator, brief, data, ask):
         for row in data.get("candidates", []):
             if row["source_id"] in protected:
                 row["opted_out"] = True
-    else:
+    elif operator != "patterns":
         brief["sources"] = visible(brief["sources"])
     ids = validate_sources(brief["sources"]) - protected
 

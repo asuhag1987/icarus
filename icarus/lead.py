@@ -100,7 +100,7 @@ def options(profile, limits, mode, turns=10, seed=None, model="", calls=0, strat
         config["operators"]=operators.catalog()
         config["inputs"]=operators.inputs(inputs if inputs is not None else {})
         if inputs:
-            protected=operators.protect(checked_seed["sources"],inputs.items())
+            protected=operators.protect(checked_seed["sources"],inputs.items(),profile.get("decision_context",""))
             config["seed"]=dict(seed,sources=[{k:v for k,v in s.items() if k!="id"} for s in protected])
     return config
 
