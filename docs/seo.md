@@ -30,6 +30,8 @@ Explicit public opt-in, HTTP 200 and a checked absence of noindex are required. 
 
 ## Reading the result
 
+When average position is missing or beyond ten, review search intent and rank before trying a title change. Ten is a local triage heuristic. Even at higher positions, compare similar devices, markets and positions. If multiple eligible pages share a query, check whether they answer different needs. See [Google's analysis](https://developers.google.com/search/blog/2022/04/performance-optimization-bubble-chart) and [Corey Haines's ranking workflow](https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/seo-audit/references/rankings-push.md).
+
 The shortlist orders up to three page and query pairs by impressions minus clicks, breaking ties by impressions then URL and query. This measures exposure without a click. It cannot predict incremental clicks or trials. A high-volume, low-ranking result can lead the list. Check relevance, position and the actual results page before deciding whether a title change makes sense. A missing count or zero impressions excludes a row. Measured zero clicks with positive impressions remains eligible.
 
 For this example, three clicks in 420 impressions gives 0.71% CTR. Test the proposed title only if the page delivers the promised exercise. For a separate invitation test, follow the link from mobile to a completed exercise. Use consented first-party reporting to compare unique new exercisers from organic landings on the page across equal periods. Search queries are aggregate evidence. Do not assign them to individual visitors.

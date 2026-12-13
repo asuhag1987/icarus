@@ -2,6 +2,8 @@
 
 Use `patterns` to decide which creative structure merits a private social draft. The operator reads supplied snapshots only. It has no model calls, collection, accounts, posting or spend. A repeat is a lead for an experiment. It says nothing about installs or new users yet.
 
+If you have a media fingerprint or a reviewed creative identifier, add `asset_id` to each snapshot. The worker sets aside repeated copies in the same comparison group. Without identifiers it cannot detect reuploads. This borrows the first check in [OpenMarketing's reference analysis](https://github.com/babakhalid/openmarketing/blob/57ba6d395530823acbcd5d535be432d48b598a4e/skills/video-reference-analysis/SKILL.md). Icarus does not download or hash videos here.
+
 ## Fictional input
 
 Give the brief one source per post, each with a distinct ID, canonical public page and claim supporting its metrics and label. Pass the following object as the operator data.

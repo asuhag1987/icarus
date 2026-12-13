@@ -1,0 +1,39 @@
+# Reddit and Discord
+
+Run `python3 crew.py work --rooms-demo` to open an offline rehearsal. A fictional music tool gets a Sunday lesson for a subreddit and a bridge exercise for a Discord showcase. The worker withholds a prohibited pitch and a message where the channel name is the only evidence of permission. The [brief](../examples/rooms.json) and [recorded responses](../examples/rooms-answers.json) use a fixed review date.
+
+## Find a place to contribute
+
+Start with a public topic. Keep all private campaign information and names out of the question. Without a model, these commands print a public research request and make no network calls.
+
+```sh
+python3 -m icarus.scout reddit --public-topic "Adults practicing guitar rhythm"
+python3 -m icarus.scout discord --public-topic "Adults practicing guitar rhythm"
+```
+
+A host can give only that request to a public researcher. Alternatively, adding `--model "$MODEL" --allow-calls 1` authorizes one billed provider request and up to five read-only web operations using the existing API setup. That route verifies returned URLs against provider search results. The researcher compares public evidence of a relevant need and the posting rules. It cannot sign in or join a server. Do not copy private conversations or identify members.
+
+The API route saves evidence under `private/scouts/`. With two or more sources it also produces a worksheet. The operator checks the cited pages, chooses the placement and completes the worksheet privately. No result automatically sets access or permission.
+
+## Prepare the post
+
+Use `python3 crew.py work private/brief.json` with the [standard host or model workflow](../README.md#give-one-or-more-workers-a-job). In direct jobs use the following names. A delegated job uses `community` with `data.platform` set to `reddit` or `discord`.
+
+| Job | Input | Result |
+| --- | --- | --- |
+| `reddit` | `venue` such as `r/GuitarSandbox` and optional `flair` | Title, original lesson or example and disclosed invitation |
+| `reddit` with `thread` | Source ID for the active promotion thread in the same subreddit, no flair | One comment without a post title |
+| `discord` | Server name in `venue` and exact `channel` such as `#showcase` | One demonstration in that channel, without mentions or private messages |
+| `community` with `posts` | [Public requests and exclusions](community.md) | Individually screened replies |
+
+For an original placement supply these fields in `data`.
+
+- `rules` and `signal` identify separate sources, such as `S1` and `S2`. Give the exact applicable rule in the first claim and a de-identified account of the audience need in the second.
+- `checked_on` records the UTC review date. Record `eligible`, `promotion` and `links` as true only after verifying this account, location, timing and format. Unknown information holds the draft.
+- `disclosure` is the truthful relationship wording for the actual sender. `destination` is the permitted HTTPS trial link. This workflow is for linked placements. A no-link advice request can be handled separately under the reply rules.
+
+The writer sees only the chosen placement evidence and shared brief. Local checks validate a rule excerpt, the exact plain link and disclosure. A second review checks meaning and fit. Only the public text belongs in the community. Keep the source notes private. A review can miss a restriction. Recheck permissions and visibility before any approved action.
+
+If a post is filtered or removed, record that fact and investigate. Keep exposure, confirmed visits and first product actions separate. A missing count is unknown. The software never posts, signs into accounts, sends DMs or spends campaign funds.
+
+[Reddit spam guidance](https://support.reddithelp.com/hc/en-us/articles/360043504051-Spam) · [Reddit eligibility](https://support.reddithelp.com/hc/en-us/articles/35317229808660-Post-Check-Poster-Eligibility-Guide) · [Discord community guidelines](https://discord.com/guidelines) · [Discord automation rules](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots)

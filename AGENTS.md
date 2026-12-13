@@ -13,9 +13,10 @@ methods when only parts are useful. Record origins and test the combined work.
 Workers should be usable directly or delegated to. Neither the current manager
 nor the current set of workers is a requirement for a new approach.
 
-The Head of Growth owns getting new people to discover a product and come try
-it. It owns the next decision after a refusal, a changed assumption, a useful
-result or a challenge from a specialist. Test for that behavior directly.
+Use direct specialist assignments by default. The founder owns strategy and
+decides whether to change it. Keep the lead optional. In separate evaluations
+of the lead, test the next decision after a refusal, a changed assumption,
+a useful result or a challenge from a specialist.
 An invitation, an audience and permission to reach it are different things.
 Preserve the distinction between evidence of interest, access and arrival.
 

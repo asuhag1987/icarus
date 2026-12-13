@@ -1,6 +1,8 @@
 # Icarus
 
-Icarus is a growth team in preparation for launch. Assign a specific job directly, or give the team a product and let the lead decide what to do. The goal is to help new people discover and try the product. No channel, audience or specialist is mandatory.
+The founder sets strategy. Assign work directly to [16 specialists](docs/specialists.md). Each can return usable work or flag a blocker. The optional lead remains available for separate experiments. Drafts are private and carry no authority to post or spend.
+
+[Reddit and Discord](docs/rooms.md) share the community specialist. Use `reddit` for original posts or promotion threads, `discord` for a specific showcase channel, and `community` for screening replies. The [offline example](examples/rooms.json) includes a successful draft and a hold on each platform.
 
 ## Try the team offline
 
@@ -9,6 +11,7 @@ From a checkout on Linux or macOS with Python 3.10+, run the following commands.
 ```sh
 python3 crew.py work --demo
 python3 crew.py work examples/discovery.json
+python3 crew.py work --rooms-demo
 python3 crew.py workers
 ```
 
@@ -20,16 +23,16 @@ The second command runs two more workers entirely from fictional observations, w
 | --- | --- | --- |
 | [ad_research](docs/ad_research.md) | Compare ad observations while separating advertiser and creative duplication. | AdDownloader fields and Marketing Skills methods |
 | [store_check](docs/store_check.md) | Verify source-backed iOS and Play listing fields and return a private file map. | Fastlane, metaproof, Appeeky and Marketing Skills |
-| [community](docs/community.md) | Screen public requests against dates, rules and identity exclusions. Draft disclosed replies. | FOG first-users-hunter and Agency Agents |
+| [community](docs/community.md) | Prepare [Reddit or Discord placements](docs/rooms.md), check room rules, screen public requests and draft replies. | FOG first-users-hunter, Agency Agents, Social Media Skills and platform guidance |
 | [creators](docs/creators.md) | Compare candidate work, recent views, prices and usage rights. Prepare terms, an inquiry, a brief and a test. | InfluenceX and Marketing Skills |
-| [paid](docs/paid.md) | Check delivery and first-use costs if available. Prepare an ad, settings, spend checkpoints and rollback. | LangChain Paid Media Agent |
+| [paid](docs/paid.md) | Check delivery and first-use costs if available. Prepare an ad, settings, spend checkpoints and rollback. | LangChain Paid Media Agent and OpenMarketing |
 | [patterns](docs/patterns.md) | Compare repeat performance within a placement, account and age. Hand a test to a writer. | UtilLayer and yt-competitor-outlier-pipeline methods |
 | [seo](docs/seo.md) | Check page eligibility, rank supplied search observations and propose a page edit and trial link. | Claude SEO and Search Console report fields |
 | [social](docs/social.md) | Write and review a post, check its links and provide production and distribution instructions. | LangChain Social Media Agent and Agency Agents |
 
 Eight additional [writing jobs](docs/method-selection.md) cover competitor analysis, listening, store copy, creator scouting, localization, partnerships, AI search and web search copy. The lead and direct jobs use the same reviewed choices.
 
-See [platform-specific briefs and local draft export](docs/placements.md) for six optional placements. No social account, scheduler or publication is connected.
+See [platform-specific briefs and local draft export](docs/placements.md) for six optional placements. No social account, scheduler or publication is connected. The [methods review](docs/specialists.md#how-we-chose-methods) lists evidence and remaining limits.
 
 ## Give one or more workers a job
 

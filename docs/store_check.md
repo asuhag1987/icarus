@@ -41,6 +41,8 @@ Supply up to eight unique store and locale pairs. Each field needs a complete li
 | keywords | Check both 100 characters and 100 UTF-8 bytes | Omit |
 | promotional_text | Optional, up to 170 | Omit |
 
+For each iOS locale, exact words repeated in the app name and keywords, or across keyword phrases, receive an advisory note. The worker normalizes Unicode and case when comparing words. It preserves the text in the export. Review languages without whitespace boundaries separately.
+
 [App Store Connect](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/) describes keywords in bytes. [Apple product-page guidance](https://developer.apple.com/app-store/product-page/) describes them in characters. A string of 34 three-byte characters passes a character-only check and uses 102 bytes. The worker shows both counts and holds ambiguous cases for console verification. It never truncates the text or infers rejection. It flags short terms, empty terms, duplicate phrases and spaces around separating commas.
 
 Ordinary counts use Python Unicode code points. A composed character, emoji sequence or combined accent can have a different displayed count. Check actual counters in both consoles. See [Apple name and subtitle rules](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/) and [Google text limits](https://support.google.com/googleplay/android-developer/answer/9859152).

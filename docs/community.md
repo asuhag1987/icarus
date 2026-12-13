@@ -1,5 +1,7 @@
 # Community replies
 
+For an original Reddit post, a weekly promotion thread or a Discord showcase, use the [platform assignments](rooms.md). Keep those separate from screening replies. A source dated after the review cannot establish the rules for a reply.
+
 The `community` operator turns a batch of public discussion records into individually checked drafts. It can also advise against outreach. A host or model provides the language judgment. The worker has no account, network, posting or spending capability.
 
 ## Example input
