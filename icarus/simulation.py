@@ -192,3 +192,34 @@ def results(job, index):
     """Return one synthetic cohort for this job independent of execution order."""
     r = _route("title", job["title"])
     return dict(zip(("exposures", "starts", "returned", "cost"), r["cohort"]))
+
+
+def rehearsal(stage, instructions, payload, schema):
+    """Exercise the ordinary worker contracts, with no external actions."""
+    item = ask(stage, instructions, payload, schema)
+    if stage == "produce":
+        key = payload["job"]["id"]
+        item.update(
+            accepted=dict(response=f"Simulated placement {key} confirmed.",
+                          next_action="Match the receipt and count attributed subscriptions once."),
+            blocked=dict(response="Simulated placement permission denied.",
+                         next_action="Release unused resources. Verify permission before a retest."))
+    return item
+
+
+def cohort(tag, renewed):
+    """Two contrasting fictional billing histories. Neither predicts real adoption."""
+    rows = []
+    for i in range(8):
+        def log(event, date):
+            rows.append(dict(job=tag, visitor=f"sim{i}", session=f"s{i}",
+                             at=date + "T00:00:00Z", event=event))
+        log("visit", "2026-01-01")
+        if i < 5:
+            log("start", "2026-01-02")
+        if i < 2:
+            log("subscribe", "2026-01-03")
+            log("renew" if renewed or i else "refund", "2026-02-02")
+            if i == 1:
+                log("cancel", "2026-02-02")
+    return dict(rows=rows, as_of="2026-02-03T00:00:00Z", horizon_days=30)

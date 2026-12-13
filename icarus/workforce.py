@@ -43,11 +43,13 @@ DRILL = """Rehearse the worker's assigned operation before launch. Supply the ac
 request or action as the asset, with simulated success and failure responses.
 Show how to verify completion, avoid duplicate actions and handle denied access.
 Specify the exact access needed at launch, a stop rule and how the outcome would
-change resource allocation. Repair prior findings. """ + SAFE
+change resource allocation. For paid retention, start follow-up at each first
+verified payment. Test the exact cutoff and a later event. Repair prior findings. """ + SAFE
 CHECK_DRILL = """Judge execution readiness. Require a concrete operation, simulated
 success and blocked paths, an observable receipt or result, and a decision that
 changes with the outcome. Check the assignment, evidence, tools, required access,
-cost, permissions and risk of repeats. A draft alone cannot pass. Ask for a precise
+cost, permissions and risk of repeats. Check that any paid retention window runs
+from first payment even for a late subscriber. A draft alone cannot pass. Ask for a precise
 fix only when it changes readiness. Never require a live product or account. """ + SAFE
 MAKE = """Do the assigned work now, using the supplied method and evidence. Return a
 finished, ready-to-check asset, short operational steps, exact minimum permissions,
@@ -89,14 +91,21 @@ def planning(setup, facts):
     # A directory of capabilities, never the procedures of unrelated workers.
     titles = [{"id": s["id"], "title": s["title"]} for s in setup["skills"]]
     instructions = DESIGN
+    payload = dict(goal=setup["profile"]["decision_context"], count=setup["count"],
+                   evidence=facts, limits=setup["limits"], catalog=titles,
+                   experience=setup.get("experience", []))
     if setup["profile"].get("phase") == "prelaunch":
-        instructions = ("Test the team before launch. Use each opportunity to exercise a "
-                        "worker capability. Require an execution rehearsal and a blocked "
-                        "case. No live product, account or placement is needed. " + DESIGN)
-    return dict(stage="plan", instructions=instructions,
-                payload=dict(goal=setup["profile"]["decision_context"], count=setup["count"],
-                             evidence=facts, limits=setup["limits"], catalog=titles,
-                             experience=setup.get("experience", [])), schema=PLAN)
+        instructions = ("Test the team before launch. Exercise operations and blocked cases. "
+                        "No live product, account or placement is needed. For multiple roles "
+                        "include a lower-ranked standby job that fits when an earlier job "
+                        "is blocked. Budgets are per attempted operation. Only activated "
+                        "work draws from the shared limit. " + DESIGN)
+        if setup.get("practice"):
+            payload["rehearsal"] = {k:v for k,v in setup["practice"].items()
+                                    if k != "blocked_operations"}
+            instructions += (" Use rehearsal feedback to improve weak methods, test access "
+                             "gaps and vary failure cases. Simulated demand is never market evidence.")
+    return dict(stage="plan", instructions=instructions, payload=payload, schema=PLAN)
 
 
 def specification(run, count, profile, limits, skills, created, mode, experience=None):
@@ -195,6 +204,9 @@ def work(setup, index, spec, facts, ask, veterans, shared):
     role = spec["role"]
     record = audition(role,spec["cases"],candidates,ask,seed=digest([setup["id"],job["id"]]))
     job.update(audition=record,worker=dict(role), result=None, status="Held")
+    if setup["profile"].get("phase") == "prelaunch":
+        job["checks"] = {f"C{i}": c["checks"] for i,c in enumerate(spec["cases"],1)}
+        job["attempted_skills"] = spec["skills"]
     if not record["winner"]:
         job["next"]="Revise the method and audition again. "+record["reason"]
         return job
@@ -243,8 +255,10 @@ def team(setup, plan, facts, ask, veterans=()):
             if any(cost[k]>amounts[k] for k in amounts):
                 jobs[i]=dict(_base_job(i,spec),status="Deferred",next="Shared resource limit reached.")
                 continue
-            for k in amounts:
-                amounts[k]-=cost[k]
+            # During rehearsal, workers train before the allocator reserves execution costs.
+            if setup["profile"].get("phase") != "prelaunch":
+                for k in amounts:
+                    amounts[k]-=cost[k]
             assigned[i]=pool.submit(work,setup,i,spec,facts,ask,veterans,shared)
         failures = []
         for i,future in assigned.items():

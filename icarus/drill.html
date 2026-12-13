@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Icarus · Prelaunch rehearsal</title>
+<style>
+:root{--ink:#113f35;--soft:#486259;--rule:#d2ded6;--paper:#faf9f4;--gold:#f6c478;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--paper);color:#253f37;font:1rem/1.5 "Helvetica Neue",Arial,sans-serif;
+ margin:auto;max-width:73rem;padding:0 clamp(1rem,4vw,3rem);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+h1,h2,h3,.brand{font:normal 2rem/1.1 var(--serif);letter-spacing:-.035em;color:var(--ink);text-wrap:balance}
+h1{color:#fffaf0;font-size:clamp(2rem,4.8vw,3.8rem);line-height:1;margin:.23em 0 .34em}
+h2{font-size:clamp(1.6rem,3vw,2.15rem)}
+h3{font-size:1.42rem;margin:.5rem 0 .25rem}
+b,strong,summary,a{color:var(--ink)}
+strong{font-size:1.08rem}
+a{text-underline-offset:.2em}
+:focus-visible{outline:3px solid #aa4c13;outline-offset:4px}
+small,footer,dt,.access{color:var(--soft);font-size:.89rem}
+small{display:block}
+header,footer,nav,.line,.heading{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+header,footer,.heading{justify-content:space-between}
+header,footer{padding:1.25rem 0}
+.brand{font-size:1.85rem;font-weight:bold;display:flex;align-items:center;gap:.5rem}
+.brand svg{width:2.2rem;flex:none}
+nav{gap:1rem;font-size:.88rem}
+.lead,article,.timeline li{display:grid;grid-template-columns:1fr 1.7fr;gap:5%}
+.lead{grid-template-columns:1.8fr 1fr;background:var(--ink);align-items:center;padding:clamp(1.25rem,3.5vw,2.4rem);
+ border-radius:1rem;color:#f1f6ee}
+.kicker,caption,.line,dt{font:bold .73rem/1.35 Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+.kicker,caption{color:var(--gold)}
+.lead small,.lead aside p{color:#cde2d9;margin-top:.9rem}
+.lead aside p{font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+caption,th{text-align:left}
+caption{padding-bottom:.35rem}
+th,td{padding:.48rem 0;border-bottom:1px solid #497164}
+th{font-weight:400}
+td{text-align:right}
+tr:last-child>*{font-weight:bold;color:var(--gold);border:0}
+.heading{border-bottom:2px solid var(--ink);padding:2rem 0 .75rem}
+article{padding:1.4rem 0;border-bottom:1px solid var(--rule)}
+.status{color:#3d5550;background:#e7e9e4;padding:.3rem .55rem;border-radius:.3rem}
+.ok{color:#0a5845;background:#d7eee1}
+.warn{color:#833c13;background:#fae8cf}
+dl{margin:.85rem 0 .4rem;display:flex;flex-wrap:wrap;gap:.55rem 1.35rem}
+dt{font-size:.67rem}
+dd{font:1.45rem/1.3 var(--serif);color:var(--ink)}
+.access,details{margin-top:.8rem}
+summary{cursor:pointer;font-size:.92rem;font-weight:bold}
+details p{font-size:.92rem;margin-top:.45rem}
+.asset{white-space:pre-wrap;border-left:3px solid var(--gold);padding:.4rem 0 .4rem 1rem}
+.timeline,.checks{list-style:none;padding:0}
+.timeline{counter-reset:step}
+.timeline li{position:relative;counter-increment:step;grid-template-columns:1.7fr 1fr;padding:1rem .65rem 1rem 3rem;
+ border-bottom:1px solid var(--rule);font-size:.93rem}
+.timeline li::before{content:counter(step,decimal-leading-zero);position:absolute;left:.65rem;top:1.18rem;color:var(--soft);font-size:.81rem}
+.change{text-align:right}
+.transfer{background:#e1f0e4}
+.checks li{padding:.55rem 0 .55rem 1.65rem;position:relative;border-bottom:1px solid var(--rule)}
+.checks li::before{content:"✓";position:absolute;left:.1rem;color:#18724e;font-weight:bold}
+@media(max-width:46rem){
+ .lead,article,.timeline li{display:block}
+ .lead aside{margin-top:1.45rem}
+ .identity{margin-bottom:.85rem}
+ .change{text-align:left;margin-top:.45rem}
+ nav{gap:.65rem}
+ .heading{padding-top:1.55rem}
+}
+@media print{
+ body{background:white;max-width:none;padding:0;font-size:10pt}
+ nav{display:none}
+ .lead{background:white;border:1px solid var(--ink)}
+ .lead,.lead *,.lead tr:last-child>*{color:var(--ink)}
+ article,.timeline li,.lead{break-inside:avoid}
+}
+</style>
+</head>
+<body id="top">
+<header>
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 42 36"><circle cx="29" cy="10" r="9" fill="#d98c3e"/>
+ <path fill="currentColor" d="M1 5Q23 23 41 10Q22 35 1 5M5 17Q22 31 37 20Q19 39 5 17M10 27Q20 34 31 29Q20 40 10 27"/></svg>Icarus</div>
+ <nav aria-label="Report"><a href="#decisions">Decisions</a><a href="#trail">Activity</a><a href="#checks">Checks</a></nav>
+</header>
+<main>
+ <div class="lead">
+  <div><div class="kicker">Prelaunch · Simulated execution</div>
+   <h1>$headline</h1><p>$summary</p>
+   <small>All responses, spending and subscriber counts are simulated.</small></div>
+  <aside><table><caption>Resource allocation</caption><tbody>$balance</tbody></table>$waiting</aside>
+ </div>
+ <section id="decisions"><div class="heading"><h2>Next decisions</h2><small>By assignment</small></div>$jobs</section>
+ <section id="trail"><div class="heading"><h2>Execution trail</h2><small>In event order</small></div>
+ <ol class="timeline">$events</ol></section>
+ <section id="checks"><div class="heading"><h2>Verification</h2><small>$count</small></div>
+ <ul class="checks">$checks</ul></section>
+</main>
+<footer><span>Private rehearsal · $run</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

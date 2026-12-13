@@ -1,15 +1,18 @@
 # Icarus
 
-Give Icarus a growth objective and a resource limit. It researches opportunities, assigns work, compares methods blindly and prepares concrete assets for review. A prepared asset has no distribution authority.
+Give Icarus a growth objective and a resource limit. It researches opportunities, tests workers against a generalist and rehearses what happens when a route succeeds, blocks or returns no confirmation. Reviewed work grants no distribution authority.
 
 ## Run locally
 
-Use Python 3.10+ on Linux or macOS. The demo uses fictional data, makes no network requests and writes a report under `runs/teams/`.
+Use Python 3.10+ on Linux or macOS. The offline drill uses a fictional team, blocks one operation and tests a replacement against the same budget. It writes Drill.html under `runs/teams/`. No accounts, packages or model keys are required.
 
 ```sh
-python3 -m unittest discover -s tests
-python3 crew.py demo
+python3 crew.py drill
 ```
+
+For development, run `python3 check.py start --show`, reread decisions with `python3 check.py review --show` at each checkpoint and run `python3 check.py finish --show` at handoff. The check rejects changed instructions and runs tests and the offline drill. Only use `--show` in a private terminal. The build lead judges whether the work advances the mandate.
+
+## Prepare the team
 
 For an assignment, put two nonempty strings in `private/mission.json`. Write `public_question` as a standalone question safe to research online. Use `decision_context` for the objective, constraints, evidence needed and known access. Add `"phase": "prelaunch"` to test the team before release. Each worker rehearses a concrete operation and handles a failure. The reviewer checks both paths. A rehearsal cannot send, reserve or record real outcomes. Start a new run for live work only when authorized. Omitting the phase retains the existing operating workflow. Keep credentials outside both. Private files are ignored by Git and stored locally in plain text.
 
@@ -30,6 +33,16 @@ python3 crew.py live --model "$MODEL" --count 3 --cash 0 --minutes 120 --allow-c
 ```
 
 Allow up to 10 requests for one assignment or 3 + 8 per assignment for two to five. Each request has a 3,000 output token cap. No automatic provider retries. Check the private usage log after interruptions.
+
+## Rehearse the selected team
+
+After a prelaunch run completes, use `python3 crew.py drill --current`. This runs a deterministic stress test. It denies the first eligible operation and supplies fictional payment histories to the others. Use `--scenario FILE` on the first invocation to substitute your own synthetic responses.
+
+The file is a JSON object keyed by each reviewed job ID, including standby jobs. Each value has `status` (accepted, blocked or unknown) and `actual` (cash and whole minutes). Accepted jobs can also supply a synthetic `cohort` with `rows`, `as_of` and `horizon_days` using the subscription format below. Scenario IDs and receipts are local. There is no platform connection.
+
+Workers rehearse individually before execution resources are reserved. Blocked operations release unused capacity. Unknown outcomes freeze the full reservation. Previously waiting jobs run only when both limits permit. A normalized duplicate action with the same access request is rejected. One closed run has one scenario. Running it again reopens the saved result.
+
+The next prelaunch plan for the identical brief receives compact trial weaknesses and operational decisions. Identical blocked operations move behind alternatives for the next exercise. Fictional subscriber counts never enter live planning. Editing the mandate invalidates pending work. Start a new team after a change.
 
 ## What earns a place
 
@@ -52,3 +65,5 @@ Open the private Team.html and the reviewed J files. Check each access request b
 Use `python3 crew.py measure J1 FILE` to preview a full consented event export. Supply JSON fields `placement` (evidence reference), `placed_at`, `as_of`, `cost`, `min_hours`, `max_hours`, `require_continue` and `rows`. Each row has `job` (RUNID-J1), opaque `visitor`, `session`, `event` and `at`. Use ISO timestamps with zones. Events are visit, start, continue and return. A return requires a deliberate action in a later session within the inclusive window from the start. Use consistent event definitions and verify the placement and source data independently.
 
 Only add `--record` for verified real results after every window closes. The next plan can use aggregate results for the identical mission. A previously selected method can compete again only after a measured retest decision and a matching role, deliverable and method versions. Simulations remain separate.
+
+For paid subscriptions, replace `min_hours`, `max_hours` and `require_continue` with `horizon_days` (1–365). Use visit, start, subscribe, renew, refund and cancel events for one subscription per visitor. Filter to the intended acquisition and first-payment window upstream and verify transactions with the billing source. Retention requires a confirmed renewal after the first payment through the inclusive horizon, with no refund or cancellation in that window. Incomplete paid windows cannot be recorded. The importer counts evidence supplied to it. It does not connect to a billing provider or prove incremental lift.

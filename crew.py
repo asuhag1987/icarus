@@ -25,6 +25,9 @@ def arguments():
         if command=="live":
             cmd.add_argument("--model",required=True)
             cmd.add_argument("--allow-calls",type=int,required=True)
+    exercise = sub.add_parser("drill",help="Run offline allocation, failure and billing checks.")
+    exercise.add_argument("--current",action="store_true",help="Exercise the current prelaunch team.")
+    exercise.add_argument("--scenario",type=Path,help="A local set of synthetic responses.")
     sub.add_parser("reply").add_argument("files",nargs="+")
     sub.add_parser("status")
     sub.add_parser("report")
@@ -68,6 +71,20 @@ def main(argv=None,root=ROOT):
     args=arguments().parse_args(argv)
     cmd=args.command
     home=Path(root)/"private"/"teams"
+    if cmd=="drill":
+        from icarus.drill import offline, run
+        if args.current:
+            need((home/"current.json").exists(),"Prepare a prelaunch team first.")
+            session=Session(root,args.run or read(home/"current.json")["id"])
+            target,report=run(session,read(args.scenario) if args.scenario else None)
+        else:
+            need(not args.run and not args.scenario,"Use --current for a custom rehearsal.")
+            target,report=offline(root)
+        print("SIMULATION",report["id"],report["summary"])
+        for j in report["jobs"]:
+            print(j["id"],j["status"],j["decision"])
+        print(target)
+        return
     if cmd in ("demo","start","live"):
         need(not args.run,"A new team receives a fresh ID.")
         callback=provider=None
@@ -85,7 +102,8 @@ def main(argv=None,root=ROOT):
             provider=Provider(args.model,max_calls=args.allow_calls,timeout=600)
             def callback(stage,**options):
                 return provider.request(stage,**options,searches=5 if stage=="research" else 0)
-        session=Session.new(root,profile,args.count,dict(cash=args.cash,minutes=args.minutes),mode)
+        session=Session.new(root,profile,args.count,dict(cash=args.cash,minutes=args.minutes),
+                            mode,mission=path if cmd!="demo" else None)
         try:
             progress(session,session.advance(callback=callback))
         finally:

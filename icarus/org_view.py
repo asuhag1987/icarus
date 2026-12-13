@@ -63,9 +63,16 @@ def _evaluation(worker, audition):
 def _outcome(result, simulated):
     if not result:
         return ""
-    data = _facts([(name, result.get(key), prefix) for key, name, prefix in (
-        ("exposures", "Exposures" if simulated else "Tagged arrivals", ""), ("starts", "Starts", ""),
-        ("returned", "Returns", ""), ("cost", "Cost", "$"))])
+    if result.get("kind") == "subscriptions":
+        fields = (("arrivals", "Tagged arrivals", ""), ("starts", "Starts", ""),
+                  ("paid", "First payments", ""), ("matured", "Completed windows", ""),
+                  ("retained", "Retained subscribers", ""), ("refunds", "Refunds", ""),
+                  ("cancellations", "Cancellations", ""), ("horizon_days", "Window in days", ""),
+                  ("cost", "Cost", "$"), ("cost_per_retained", "Cost per retained subscriber", "$"))
+    else:
+        fields = (("exposures", "Exposures" if simulated else "Tagged arrivals", ""),
+                  ("starts", "Starts", ""), ("returned", "Returns", ""), ("cost", "Cost", "$"))
+    data = _facts([(name, result.get(key), prefix) for key, name, prefix in fields])
     label, tone = ("Simulated outcome", "sim") if simulated else ("Reported outcome", "")
     reason = _text(result.get("reason"))
     decision = _text(result.get("decision"))

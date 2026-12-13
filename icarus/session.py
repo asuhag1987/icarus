@@ -100,12 +100,20 @@ class Session:
         self.record=self.folder/"team.json"
 
     @classmethod
-    def new(cls,root,profile,count,limits,mode,*,run=None,created=None):
+    def new(cls,root,profile,count,limits,mode,*,run=None,created=None,mission=None):
         app=cls(root,run or uuid.uuid4().hex[:12],mode=="Simulation")
         app.home.mkdir(parents=True,exist_ok=True,mode=0o700)
         skills=catalog(app.folder if app.demo else root)
         veterans,history=app.memory(profile)
         data=specification(app.run,count,profile,limits,skills,created or timestamp(),mode,history)
+        if mission is not None:
+            path = Path(mission).resolve()
+            data["mission"] = ("private/mission.json" if path == (app.root/"private/mission.json").resolve()
+                               else str(path))
+            app.check_mission(data)
+        if not app.demo and profile.get("phase") == "prelaunch":
+            from .drill import previous
+            data["practice"] = previous(app.home, profile)
         with locked(app.home):
             need(not app.folder.exists(),"Run already exists.")
             app.folder.mkdir(mode=0o700)
@@ -141,7 +149,14 @@ class Session:
         need(data["id"]==self.run and (data["mode"]=="Simulation")==self.demo,"Mismatched run.")
         return cfg
 
+    def check_mission(self, data):
+        if "mission" in data:
+            source = self.root / data["mission"]
+            need(source.is_file() and read(source) == data["profile"],
+                 "The mandate changed. Start a fresh team before continuing.")
+
     def check_skills(self, data):
+        self.check_mission(data)
         if not self.demo:
             available={s["digest"] for s in catalog(self.root)}
             need(all(s["digest"] in available for s in data["skills"]),
@@ -156,11 +171,18 @@ class Session:
             need(not self.record.exists(),"This team completed. Use its report.")
             ex=Exchange(self.folder,self.run,callback)
             ex.import_batch(files)
+
+            def ask(*args, **kwargs):
+                self.check_mission(data)
+                return ex.ask(*args, **kwargs)
+
             try:
-                facts=evidence(ex.ask(**question(data["profile"],data["created"])))
-                plan=validate_plan(ex.ask(**planning(data,facts)),data,facts)
-                state=team(data,plan,facts,ex.ask,cfg["veterans"])
+                facts=evidence(ask(**question(data["profile"],data["created"])))
+                plan=validate_plan(ask(**planning(data,facts)),data,facts)
+                state=team(data,plan,facts,ask,cfg["veterans"])
+                self.check_skills(data)
             except Pending:
+                self.check_mission(data)
                 _seal(ex.log,ex.replies)
                 return ex.export()
             if self.demo:
@@ -195,31 +217,44 @@ class Session:
 
     def measure(self, job_id, export, *, record=False):
         """Only aggregate, completed windows with placement evidence inform another round."""
+        from . import subscribers
         from .dispatch import Dispatch
         from .outcomes import summarize, _time
         from .evidence import nonempty, public_text
-        keys={"rows","as_of","min_hours","max_hours","require_continue","cost","placement","placed_at"}
-        need(isinstance(export,dict) and set(export)==keys, "Supply a full cohort export.")
+        keys={"rows","as_of","cost","placement","placed_at"}
+        need(isinstance(export,dict),"Supply a full cohort export.")
+        billing="horizon_days" in export
+        times={"horizon_days"} if billing else {"min_hours","max_hours","require_continue"}
+        need(set(export)==keys | times,"Use one complete subscription or return window.")
         with locked(self.folder):
             state=self.read()
             job=next((j for j in state["jobs"] if j["id"]==job_id),None)
             need(not record or state.get("phase") != "prelaunch",
                  "Rehearsals cannot record real outcomes.")
             need(job and job["status"] in ("Prepared","Measured","Rehearsed"),"A reviewed job is required.")
-            times=("min_hours","max_hours","require_continue")
             window={k:export[k] for k in times}
             rows,tag=export["rows"],self.run+"-"+job_id
-            stats=summarize(rows,tag,export["as_of"],**window)
-            need(all(r["job"]==tag for r in rows),"Separate cohorts by exact run and job tag.")
-            values=dict(exposures=stats["visits"],starts=stats["starts"],
-                        returned=stats["returned"],cost=export["cost"])
-            result=assess(values,job["cash"])
+            if billing:
+                stats=subscribers.summarize(rows,tag,export["as_of"],**window)
+                complete=stats["matured"]==stats["paid"]
+                result=dict(stats,kind="subscriptions",cost=export["cost"],
+                            **subscribers.decide(stats,export["cost"]))
+                if result["cost"]>job["cash"]:
+                    result.update(decision="Pause",reason="Cost exceeded the plan. Reconcile spending.")
+            else:
+                stats=summarize(rows,tag,export["as_of"],**window)
+                need(all(r["job"]==tag for r in rows),"Separate cohorts by exact run and job tag.")
+                complete=stats["matured"]==stats["starts"]
+                values=dict(exposures=stats["visits"],starts=stats["starts"],
+                            returned=stats["returned"],cost=export["cost"])
+                result=assess(values,job["cash"])
+                if not complete:
+                    result.update(decision="Wait",reason=stats["recommendation"])
             result.update(denominator="unique tagged arrivals",window=window,as_of=export["as_of"])
-            if stats["matured"]<stats["starts"]:
-                result.update(decision="Wait",reason=stats["recommendation"])
             if not record:
                 return dict(preview=True,summary=stats,result=result)
-            need(not self.demo and stats["matured"]==stats["starts"],"Wait for full observation windows.")
+            need(not self.demo and complete,"Wait for full observation windows.")
+            self.check_mission(self.current()["setup"])
             reference=export["placement"]
             need(nonempty(reference) and len(reference)<=250 and reference.isprintable(),
                  "Supply evidence of the actual placement.")
