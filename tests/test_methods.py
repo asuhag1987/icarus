@@ -42,6 +42,13 @@ class Methods(TestCase):
         with self.assertRaises(Stop):
             operators.perform("listening",brief,{"source_ids":["S2"]},lambda **_:reply("Wrong evidence"))
 
+    def test_older_runs_keep_the_old_validation_before_dispatch(self):
+        for job, data, message in (("search_copy",{"source_ids":[]}, "Only gaps is optional here"),
+                                   ("paid",{"expansion":{}}, "Supply one campaign with USD data")):
+            with self.assertRaisesRegex(Stop,message):
+                operators.perform(job,dict(sources=[],question="Test"),data,
+                                  lambda **_:self.fail("Unexpected new request"),edition=1)
+
     def test_selections_follow_both_reviewers(self):
         self.assertTrue(methods.ROLES.keys() <= operators.TEAM.keys())
         for job, report in methods.ROUTES.items():

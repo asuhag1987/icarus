@@ -78,7 +78,7 @@ def suppressed_sources(data, sources):
     return {sid for sid, key in authors.items() if key in blocked or "exclude" not in data}
 
 
-def _candidates(posts, sources, blocked, age, today):
+def _candidates(posts, sources, blocked, age, today, *, edition=2):
     _, authors = _groups(posts, sources)
     latest, skips = {}, []
     for row in posts:
@@ -90,6 +90,11 @@ def _candidates(posts, sources, blocked, age, today):
             why = "opt-out/exclusion" if sid in blocked else problem.split(":")[0]
             skips.append(f"{sid} {why}")
             continue
+        if edition >= 2:
+            rule_date = fog.parse_day(sources[row["rules"]].get("published"))
+            if rule_date and rule_date > today:
+                skips.append(f"{sid} future rules")
+                continue
         if key in latest:
             newer = fog.parse_day(date) > fog.parse_day(latest[key]["date"])
             old = latest[key]["source"] if newer else sid
@@ -130,13 +135,8 @@ def run(brief, data, ask, *, edition=2):
     sources = {r["id"]: r for r in brief["sources"]}
     today = fog.parse_day(brief["as_of"])
     need(today is not None, "Supply the date of this review.")
-    rows, skips = _candidates(posts, sources, blocked, data.get("max_age_days", 30), today)
-    if edition >= 2:
-        for sid, row in list(rows.items()):
-            rule_date = fog.parse_day(sources[row["rules_id"]].get("published"))
-            if rule_date and rule_date > today:
-                del rows[sid]
-                skips.append(f"{sid} future rules")
+    rows, skips = _candidates(posts, sources, blocked, data.get("max_age_days", 30), today,
+                              edition=edition)
     if not rows:
         return _hold("No current eligible requests. " + " | ".join(skips))
     destination = data.get("destination", "")

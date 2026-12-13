@@ -51,7 +51,10 @@ def _window(days, end, cap):
 
 
 def _terms(data, brief, edition=2):
-    need(isinstance(data, dict) and set(data) <= {"daily", "daily_cap_usd", "platform", "destination", "expansion"},
+    allowed = {"daily", "daily_cap_usd", "platform", "destination"}
+    if edition >= 2:
+        allowed.add("expansion")
+    need(isinstance(data, dict) and set(data) <= allowed,
          "Supply one campaign with USD data.")
     if "destination" in data:
         try:

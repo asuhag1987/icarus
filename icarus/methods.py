@@ -107,6 +107,9 @@ class Desk:
 
     def run(self, brief, data, ask, mode, *, edition=2):
         from .session import Pending
+        if edition < 2:
+            need(set(data) <= {"gaps"} and isinstance(data.get("gaps",""),str),
+                 "Supply facts in the brief and sources. Only gaps is optional here.")
         need(set(data) <= {"gaps","source_ids"} and isinstance(data.get("gaps",""),str),
              "Supply gaps or a list of relevant source IDs.")
         if "source_ids" in data:

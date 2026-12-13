@@ -35,6 +35,23 @@ class Rooms(TestCase):
     def run_all(self):
         return work.run_jobs(work.prepare(self.spec), self.today, self.ask)
 
+    def test_thread_only_permission_supports_a_comment_without_a_title(self):
+        self.spec["jobs"] = self.spec["jobs"][:1]
+        room = self.spec["jobs"][0]["data"]
+        room.pop("flair")
+        room["thread"] = "S1"
+        rule = "Only disclosed links in this week's maker thread are allowed."
+        self.spec["sources"][0].update(url="https://www.reddit.com/r/MadeUp/comments/demo",claim=rule)
+        copy = self.replies["community_reddit"][0]
+        copy.update(rule_quote=rule,title="")
+        self.assertTrue(self.run_all()[0]["challenge"])
+        self.spec["sources"][0]["url"] = "https://www.reddit.com/r/GuitarSandbox/comments/demo"
+        result, = self.run_all()
+        self.assertFalse(result["challenge"])
+        self.assertIn("comment on S1",result["artifacts"][0]["title"])
+        copy["title"] = "Incorrect standalone title"
+        self.assertTrue(self.run_all()[0]["challenge"])
+
     def test_native_drafts_and_holds(self):
         rows = self.run_all()
         self.assertEqual(len(operators.TEAM), 16)
@@ -129,6 +146,17 @@ class Rooms(TestCase):
             spec["sources"][ix]["published"] = "2027-01-01"
         out, = work.run_jobs(work.prepare(spec), self.today, Mock(side_effect=AssertionError("Future rules")))
         self.assertTrue(out["challenge"])
+
+    def test_newer_post_cannot_erase_an_eligible_alias_with_future_rules(self):
+        from icarus.operators import community
+        sources = {"S1": dict(published="2026-12-10",claim="old"),
+                   "S2": dict(published="2026-12-11",claim="new"),
+                   "S3": dict(published="2026-12-10",claim="current"),
+                   "S4": dict(published="2027-01-10",claim="future")}
+        posts = [dict(source="S1",rules="S3",author="forum:a"),
+                 dict(source="S2",rules="S4",author="forum:b",aliases=["forum:a"])]
+        rows, _ = community._candidates(posts,sources,set(),30,community.fog.parse_day(self.today))
+        self.assertEqual(list(rows),["S1"])
 
     def test_scout_never_infers_access(self):
         result = dict(sources=self.spec["sources"][:2],gaps="Account eligibility unverified.")

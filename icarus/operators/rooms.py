@@ -1,6 +1,7 @@
 """Private original posts for an existing subreddit or a specific Discord channel."""
 import re
 from unicodedata import normalize, category
+from urllib.parse import urlsplit
 
 from ..evidence import Stop, need, nonempty, public_text, valid_url
 from ..model import TEXT, record, validate
@@ -16,6 +17,7 @@ ORIGINS = {
 }
 FORMAT = {
     "reddit": "Write an original text post with a specific title. Respect the flair and posting window. No vote requests.",
+    "thread": "Write one comment for the specified active promotion thread. Leave title empty. No standalone post.",
     "discord": "Write a short demonstration for the exact showcase channel. Leave title empty. No pings, cross-posts or DMs.",
 }
 COPY = record(allowed={"type": "boolean"}, rule_quote=TEXT, title=TEXT, body=TEXT,
@@ -40,11 +42,11 @@ def _hold(reason):
 
 def _copy(draft, data):
     body, title = draft["body"], draft["title"]
-    reddit = data["platform"] == "reddit"
+    reddit = data["platform"] == "reddit" and "thread" not in data
     if reddit:
         need(nonempty(title) and title.isprintable() and len(title) <= 300, "Supply a short post title.")
     else:
-        need(title == "", "Discord messages have no post title.")
+        need(title == "", "Comments and Discord messages have no post title.")
     url = data["destination"]
     need(nonempty(body) and len(body) <= (3000 if reddit else 1800)
          and body.count(data["disclosure"]) == 1 and body.count(url) == 1,
@@ -61,7 +63,7 @@ def _copy(draft, data):
 def run(brief, data, ask):
     platform = data.get("platform")
     need(platform in ("reddit", "discord") and set(data) <= {
-        "platform", "venue", "channel", "rules", "signal", "checked_on", "flair",
+        "platform", "venue", "channel", "rules", "signal", "checked_on", "flair", "thread",
         "eligible", "promotion", "links", "disclosure", "destination"},
         "Give one subreddit or Discord channel and its posting conditions.")
     venue = data.get("venue")
@@ -71,6 +73,10 @@ def run(brief, data, ask):
     flair = data.get("flair", "")
     need(all(isinstance(x,str) and len(x) <= 100 and (not x or x.isprintable())
              for x in (venue,channel,flair)) and nonempty(venue), "Name one venue.")
+    threaded = "thread" in data
+    if threaded:
+        need(platform == "reddit" and not flair and nonempty(data["thread"]),
+             "Supply a Reddit thread source ID without a post flair.")
     if platform == "reddit":
         need(re.fullmatch(r"r/[A-Za-z0-9_]+", venue) and not channel,
              "Use r/name for a Reddit text post.")
@@ -86,6 +92,17 @@ def run(brief, data, ask):
     ids = [data.get("rules"), data.get("signal")]
     if not all(nonempty(s) and s in sources for s in ids) or ids[0] == ids[1]:
         return _hold("Supply separate visible sources for the rules and the audience need.")
+    if threaded:
+        thread = data["thread"]
+        if thread not in sources:
+            return _hold("Supply the current permitted thread as evidence.")
+        if thread not in ids:
+            ids.append(thread)
+        thread_url = sources[thread]["url"]
+        address = urlsplit(thread_url)
+        if (address.hostname not in ("reddit.com","www.reddit.com","old.reddit.com")
+            or not address.path.casefold().startswith("/"+venue.casefold()+"/comments/")):
+            return _hold("Verify that this thread belongs to the requested subreddit.")
     for sid in ids:
         published = parse_day(sources[sid].get("published"))
         if published and published > today:
@@ -101,7 +118,8 @@ def run(brief, data, ask):
     context = {k:brief[k] for k in ("goal", "as_of", "question", "deliverable")}
     context.update(placement=data, evidence=[{k:sources[sid].get(k) for k in ("id","claim","published")}
                                             for sid in ids])
-    draft = ask(stage="community_"+platform, instructions=WRITE+"\n"+FORMAT[platform],
+    mode = "thread" if threaded else platform
+    draft = ask(stage="community_"+platform, instructions=WRITE+"\n"+FORMAT[mode],
                 payload=public_text(context), schema=COPY)
     validate(public_text(draft), COPY)
     need(nonempty(draft["reason"]) and len(draft["reason"]) <= 450, "Explain this placement.")
@@ -119,6 +137,8 @@ def run(brief, data, ask):
     if not review["approved"]:
         return _hold(review["reason"])
     place = " ".join(filter(None, (venue, channel, flair)))
+    if threaded:
+        place += " · comment on "+thread
     body = "\n\n".join(filter(None, (draft["title"], draft["body"])))
     handoff = (f"{place}\nRules {ids[0]} · {quote}\nAudience {ids[1]} · {draft['reason']}\n"
                "Private draft. Recheck current access, rules, timing and authorization before posting. "
