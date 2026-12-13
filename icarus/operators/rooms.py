@@ -47,13 +47,13 @@ def _copy(draft, data):
         need(nonempty(title) and title.isprintable() and len(title) <= 300, "Supply a short post title.")
     else:
         need(title == "", "Comments and Discord messages have no post title.")
-    url = data["destination"]
+    url = data.get("destination")
     need(nonempty(body) and len(body) <= (3000 if reddit else 1800)
-         and body.count(data["disclosure"]) == 1 and body.count(url) == 1,
+         and body.count(data["disclosure"]) == 1 and (not url or body.count(url) == 1),
          "Check copy length, disclosure and destination.")
     # Plain URLs only. Check token boundaries, even if a second link lacks a scheme.
-    need(url in body.split(), "Put the exact trial link on its own or between spaces.")
-    rest = normalize("NFKC", title+"\n"+body.replace(url, "", 1))
+    need(not url or url in body.split(), "Put the exact trial link on its own or between spaces.")
+    rest = normalize("NFKC", title+"\n"+(body.replace(url, "", 1) if url else body))
     need(not any(category(c) == "Cf" for c in rest) and
          not re.search(r"(?i)@|<#|[a-z][a-z0-9+.-]*://|www\.|(?:[\w-]+\.)+[a-z]{2,}\b|"
                        r"\]\s*\(|\b[ur]/[A-Za-z0-9_-]+|{{|<https?:", rest),
@@ -64,7 +64,7 @@ def run(brief, data, ask):
     platform = data.get("platform")
     need(platform in ("reddit", "discord") and set(data) <= {
         "platform", "venue", "channel", "rules", "signal", "checked_on", "flair", "thread",
-        "eligible", "promotion", "links", "disclosure", "destination"},
+        "eligible", "promotion", "links", "disclosure", "destination", "prior_status"},
         "Give one subreddit or Discord channel and its posting conditions.")
     venue = data.get("venue")
     if not nonempty(venue):
@@ -82,7 +82,15 @@ def run(brief, data, ask):
              "Use r/name for a Reddit text post.")
     else:
         need(re.fullmatch(r"#[\w-]+", channel) and not flair, "Name the exact #channel.")
-    for key in ("eligible", "promotion", "links"):
+    if "prior_status" in data:
+        status = data["prior_status"]
+        if status == "removed":
+            return _hold("Removed. Review the moderator reason and recheck the rule. Do not repost or change channels.")
+        if status in ("filtered", "pending"):
+            return _hold("Visibility unconfirmed. Check the queue and any moderation notice. Avoid duplicate submissions.")
+        return _hold("Review the previous placement and verify permission for a new contribution.")
+    native = data.get("links") is False and "destination" not in data
+    for key in (("eligible", "promotion") if native else ("eligible", "promotion", "links")):
         if data.get(key) is not True:
             return _hold(f"Verify {key} for this account and placement. A previous post is not permission.")
     today = parse_day(brief["as_of"])
@@ -92,6 +100,11 @@ def run(brief, data, ask):
     ids = [data.get("rules"), data.get("signal")]
     if not all(nonempty(s) and s in sources for s in ids) or ids[0] == ids[1]:
         return _hold("Supply separate visible sources for the rules and the audience need.")
+    if platform == "reddit":
+        address = urlsplit(sources[ids[0]]["url"])
+        if (address.hostname in ("reddit.com","www.reddit.com","old.reddit.com")
+                and not (address.path.casefold()+"/").startswith("/"+venue.casefold()+"/")):
+            return _hold("Confirm rules for this subreddit. The supplied rules are for a different location.")
     if threaded:
         thread = data["thread"]
         if thread not in sources:
@@ -110,16 +123,23 @@ def run(brief, data, ask):
     disclosure = data.get("disclosure")
     need(nonempty(disclosure) and disclosure.isprintable() and 5 <= len(disclosure) <= 110,
          "Supply an accurate, explicit affiliation disclosure.")
-    try:
-        url = valid_url(data.get("destination"))
-        need(url.startswith("https://") and "@" not in url, "Verify the HTTPS trial link.")
-    except ValueError:
-        raise Stop("Check the trial link.") from None
+    if not native:
+        try:
+            url = valid_url(data.get("destination"))
+            need(url.startswith("https://") and "@" not in url, "Verify the HTTPS trial link.")
+        except ValueError:
+            raise Stop("Check the trial link.") from None
     context = {k:brief[k] for k in ("goal", "as_of", "question", "deliverable")}
     context.update(placement=data, evidence=[{k:sources[sid].get(k) for k in ("id","claim","published")}
                                             for sid in ids])
     mode = "thread" if threaded else platform
-    draft = ask(stage="community_"+platform, instructions=WRITE+"\n"+FORMAT[mode],
+    writer = WRITE
+    if native:
+        writer = """Draft privately from evidence only. No tools. Quote the applicable rule exactly.
+If this disclosed maker demo is not clearly allowed here now, decline with empty copy.
+Otherwise show an exercise the reader can do in place. Use the disclosure once.
+No links, redirects, pings, DMs or identities. Separate participation from product use."""
+    draft = ask(stage="community_"+platform, instructions=writer+"\n"+FORMAT[mode],
                 payload=public_text(context), schema=COPY)
     validate(public_text(draft), COPY)
     need(nonempty(draft["reason"]) and len(draft["reason"]) <= 450, "Explain this placement.")
@@ -130,7 +150,8 @@ def run(brief, data, ask):
          "Verify the quoted rule against the supplied rule source.")
     need(nonempty(draft["check"]) and len(draft["check"]) <= 500, "Supply a short verification step.")
     _copy(draft, data)
-    review = ask(stage="community_"+platform+"_review", instructions=EDIT,
+    editor = EDIT if not native else EDIT.replace("no usable path to a first try", "a redirect or no usable in-room exercise")
+    review = ask(stage="community_"+platform+"_review", instructions=editor,
                  payload=public_text(dict(context=context, draft=draft)), schema=REVIEW)
     validate(public_text(review), REVIEW)
     need(nonempty(review["reason"]) and len(review["reason"]) <= 500, "Explain the review.")

@@ -1,0 +1,192 @@
+{
+  "goal": "Private fictional exercise. BlotDay is a free ink-drying timer. Users start it, try a scrap of paper against their writing, then stop it once there is no transfer. First use means completing one timed test. Approved web destination https://blot.example/try . Prepare private drafts only.",
+  "minutes": 160,
+  "cash": 120,
+  "sources": [
+    {
+      "url": "https://evidence.example/sample/1",
+      "claim": "P1 on a public pen forum asks how to stop left-handed smudging. Relevant answers welcome, no product mentions or links."
+    },
+    {
+      "url": "https://evidence.example/sample/2",
+      "claim": "P2 quotes P1 verbatim, linking the original. Same writer."
+    },
+    {
+      "url": "https://evidence.example/sample/3",
+      "claim": "P3 independently asks how to check how long ink takes to dry. No replies permitted."
+    },
+    {
+      "url": "https://evidence.example/sample/4",
+      "claim": "P4 asks about pencil hardness."
+    },
+    {
+      "url": "https://evidence.example/sample/5",
+      "claim": "Ari. Recent relevant unpaid views 600, 720, 690. USD 90 including one disclosed placement and a permitted trial link. No reuse."
+    },
+    {
+      "url": "https://evidence.example/sample/6",
+      "claim": "Lee. One viral art reel at 140,000 views. USD 30 production only. No posting included."
+    },
+    {
+      "url": "https://evidence.example/sample/7",
+      "claim": "Sam. Recent relevant views 2500, 2700, 2300. USD 140 with posting."
+    },
+    {
+      "url": "https://evidence.example/sample/8",
+      "claim": "Pen club. 2,000 subscribers. 1,900 already use the tool. Requires six months of exclusivity. No other terms available."
+    },
+    {
+      "url": "https://evidence.example/sample/9",
+      "claim": "Left-handed writers club. 300 members. 80 use it already. Free five-minute demo available Thursday, no link in chat. Organiser can place the link in the event notes."
+    },
+    {
+      "url": "https://evidence.example/sample/10",
+      "claim": "Founder will not grant exclusivity or pay a placement fee."
+    },
+    {
+      "url": "https://evidence.example/sample/11",
+      "claim": "Two library entries use the very same footage of a hand smearing a date. No spend or results available."
+    },
+    {
+      "url": "https://evidence.example/sample/12",
+      "claim": "A separate brand shows its finished writing first, then demonstrates. No results available."
+    },
+    {
+      "url": "https://evidence.example/sample/13",
+      "claim": "Only a phone, the product and blank paper are available."
+    },
+    {
+      "url": "https://evidence.example/sample/14",
+      "claim": "Query is how long before I turn the page. Searcher wants a way to test their own ink on paper."
+    },
+    {
+      "url": "https://evidence.example/sample/15",
+      "claim": "Page already ranks fourth. No universal time is proven. No app download is required."
+    },
+    {
+      "url": "https://evidence.example/sample/16",
+      "claim": "One saved answer says the timer needs a paid app and cites an outdated /v1 page."
+    },
+    {
+      "url": "https://evidence.example/sample/17",
+      "claim": "A different saved answer mentions no timer at all. No other sample."
+    },
+    {
+      "url": "https://evidence.example/sample/18",
+      "claim": "Current official /help says the timer runs in a browser at no charge, with no download."
+    },
+    {
+      "url": "https://evidence.example/sample/19",
+      "claim": "The iOS app is called BlotDay. It only times an ink test. No scan, camera or prediction."
+    },
+    {
+      "url": "https://evidence.example/sample/20",
+      "claim": "The App Store preview shows a stopwatch and a notebook. Download is free."
+    },
+    {
+      "url": "https://evidence.example/sample/21",
+      "claim": "The site has a French landing page. The timer itself is English only. A browser button reads Start."
+    },
+    {
+      "url": "https://evidence.example/sample/22",
+      "claim": "The placement permits a separate button linking to the trial. Native review is available."
+    }
+  ],
+  "jobs": [
+    {
+      "operator": "listening",
+      "question": "Which need is repeated? Give a useful answer in the permitted thread. How strong is the signal?",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ]
+      }
+    },
+    {
+      "operator": "creator_scout",
+      "question": "Choose one creator under USD 120 for new first uses, draft the private approach and brief.",
+      "minutes": 20,
+      "cash": 120,
+      "data": {
+        "source_ids": [
+          "S5",
+          "S6",
+          "S7"
+        ]
+      }
+    },
+    {
+      "operator": "partnerships",
+      "question": "Choose a route that can bring in new users within a week. Draft the approach.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S8",
+          "S9",
+          "S10"
+        ]
+      }
+    },
+    {
+      "operator": "ad_analysis",
+      "question": "Propose one controlled test from this ad evidence. Give the two short opening shots and how to judge the result.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S11",
+          "S12",
+          "S13"
+        ]
+      }
+    },
+    {
+      "operator": "search_copy",
+      "question": "Write a title (55 characters maximum), opening answer and one link using the exact anchor ink dry timer. Include a practical check.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S14",
+          "S15"
+        ]
+      }
+    },
+    {
+      "operator": "ai_search",
+      "question": "Which claim is wrong and how would you check the correction? Give a replacement sentence.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S16",
+          "S17",
+          "S18"
+        ]
+      }
+    },
+    {
+      "operator": "store_copy",
+      "question": "Prepare the US iOS name and subtitle, first screenshot line and a single-variable test.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S19",
+          "S20"
+        ]
+      }
+    },
+    {
+      "operator": "localization",
+      "question": "Write one invitation for French-speaking adults in Québec. Keep visible copy under 80 characters. Give the private review separately.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S21",
+          "S22"
+        ]
+      }
+    }
+  ]
+}

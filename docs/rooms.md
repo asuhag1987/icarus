@@ -29,11 +29,11 @@ Use `python3 crew.py work private/brief.json` with the [standard host or model w
 For an original placement supply these fields in `data`.
 
 - `rules` and `signal` identify separate sources, such as `S1` and `S2`. Give the exact applicable rule in the first claim and a de-identified account of the audience need in the second.
-- `checked_on` records the UTC review date. Record `eligible`, `promotion` and `links` as true only after verifying this account, location, timing and format. Unknown information holds the draft.
-- `disclosure` is the truthful relationship wording for the actual sender. `destination` is the permitted HTTPS trial link. This workflow is for linked placements. A no-link advice request can be handled separately under the reply rules.
+- `checked_on` records the UTC review date. Verify `eligible`, `promotion` and `links` for this account, location, time and format. Unknown permission holds the draft.
+- `disclosure` is the truthful relationship wording for the actual sender. For a permitted link set `links` true and supply the HTTPS `destination`. For a disclosed, self-contained exercise when links are forbidden, set `links` false and omit `destination`. Both paths require explicit permission to contribute as a maker.
 
 The writer sees only the chosen placement evidence and shared brief. Local checks validate a rule excerpt, the exact plain link and disclosure. A second review checks meaning and fit. Only the public text belongs in the community. Keep the source notes private. A review can miss a restriction. Recheck permissions and visibility before any approved action.
 
-If a post is filtered or removed, record that fact and investigate. Keep exposure, confirmed visits and first product actions separate. A missing count is unknown. The software never posts, signs into accounts, sends DMs or spends campaign funds.
+If a prior post is removed, filtered or pending, supply `prior_status` as `removed`, `filtered` or `pending`. This stops drafting and identifies what to check. This field is operator-supplied. No service monitors moderation events. Keep exposure, confirmed visits and first product actions separate. A missing count is unknown. The software never posts, signs into accounts, sends DMs or spends campaign funds.
 
 [Reddit spam guidance](https://support.reddithelp.com/hc/en-us/articles/360043504051-Spam) · [Reddit eligibility](https://support.reddithelp.com/hc/en-us/articles/35317229808660-Post-Check-Poster-Eligibility-Guide) · [Discord community guidelines](https://discord.com/guidelines) · [Discord automation rules](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots)

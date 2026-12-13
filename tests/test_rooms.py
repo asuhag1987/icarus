@@ -52,6 +52,36 @@ class Rooms(TestCase):
         copy["title"] = "Incorrect standalone title"
         self.assertTrue(self.run_all()[0]["challenge"])
 
+    def test_room_only_permission_with_an_exercise_and_no_link(self):
+        self.spec["jobs"] = self.spec["jobs"][:2]
+        for i, job in enumerate(self.spec["jobs"]):
+            job["data"].pop("destination")
+            job["data"]["links"] = False
+            rule = "A maker may demonstrate here with disclosure. No links."
+            self.spec["sources"][i*2]["claim"] = rule
+            draft = self.replies["community_"+job["operator"]][0]
+            draft.update(body=draft["body"].split("https:")[0].strip(),rule_quote=rule,
+                         check="Observe participation. Product starts are unknown.")
+        rows = self.run_all()
+        self.assertTrue(all(not r["challenge"] and "https://" not in r["work"] for r in rows))
+        self.replies["community_discord"][0]["body"] += " Visit https://tool.example/try"
+        self.assertTrue(self.run_all()[1]["challenge"])
+
+    def test_removed_post_and_pending_channel_stop_before_writing(self):
+        self.spec["jobs"] = self.spec["jobs"][:2]
+        for job, state in zip(self.spec["jobs"], ("removed","pending")):
+            job["data"]["prior_status"] = state
+        r, d = work.run_jobs(work.prepare(self.spec),self.today,Mock(side_effect=AssertionError))
+        self.assertIn("Do not repost",r["work"])
+        self.assertIn("queue",d["work"])
+        self.assertTrue(r["challenge"] and d["challenge"])
+
+    def test_rules_cannot_come_from_another_subreddit(self):
+        self.spec["jobs"] = self.spec["jobs"][:1]
+        self.spec["sources"][0]["url"] = "https://www.reddit.com/r/GuitarSandboxExtra/about/rules"
+        row, = work.run_jobs(work.prepare(self.spec),self.today,Mock(side_effect=AssertionError))
+        self.assertTrue(row["challenge"])
+
     def test_native_drafts_and_holds(self):
         rows = self.run_all()
         self.assertEqual(len(operators.TEAM), 16)
