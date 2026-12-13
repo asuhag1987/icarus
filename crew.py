@@ -21,6 +21,7 @@ def arguments():
     draft.add_argument("--settings",type=Path,required=True)
     work=sub.add_parser("work",help="Assign draft-only work directly without a strategy meeting.")
     work.add_argument("brief",type=Path,nargs="?")
+    work.add_argument("--rooms-demo",action="store_true",help="Replay fictional Reddit and Discord placements.")
     work.add_argument("--demo",action="store_true",help="Replay a fictional assignment offline.")
     work.add_argument("--answers",nargs="+",default=[])
     work.add_argument("--model",default="")

@@ -1,0 +1,116 @@
+{
+  "goal": "Fictional private exercise. LoopEar is a free web tool for adult musicians. Tap four beats to hear a click at your tempo. A first use is hearing the click.",
+  "minutes": 60,
+  "cash": 0,
+  "sources": [
+    {
+      "url": "https://rooms.example/evidence/1",
+      "claim": "Sunday only. Makers may share one linked original lesson with My Tool flair and disclosure.",
+      "published": "2026-12-12"
+    },
+    {
+      "url": "https://rooms.example/evidence/2",
+      "claim": "Guitarists ask how to avoid rushing into a chorus.",
+      "published": "2026-12-12"
+    },
+    {
+      "url": "https://rooms.example/evidence/3",
+      "claim": "Approved members may share one disclosed tool link in #showcase only. No pings or DMs.",
+      "published": "2026-12-12"
+    },
+    {
+      "url": "https://rooms.example/evidence/4",
+      "claim": "Players are struggling to stay steady through the bridge.",
+      "published": "2026-12-12"
+    },
+    {
+      "url": "https://rooms.example/evidence/5",
+      "claim": "Creator promotion is prohibited, even in comments.",
+      "published": "2026-12-12"
+    },
+    {
+      "url": "https://rooms.example/evidence/6",
+      "claim": "Guitarists want a metronome.",
+      "published": "2026-12-12"
+    },
+    {
+      "url": "https://rooms.example/evidence/7",
+      "claim": "Private room. No verified posting terms.",
+      "published": "2026-12-12"
+    },
+    {
+      "url": "https://rooms.example/evidence/8",
+      "claim": "Musicians share home demos.",
+      "published": "2026-12-12"
+    }
+  ],
+  "jobs": [
+    {
+      "operator": "reddit",
+      "minutes": 15,
+      "question": "Make a practice tip a musician can try today. Prepare the original post for review.",
+      "data": {
+        "venue": "r/GuitarSandbox",
+        "rules": "S1",
+        "signal": "S2",
+        "checked_on": "2026-12-13",
+        "eligible": true,
+        "promotion": true,
+        "links": true,
+        "disclosure": "We built LoopEar",
+        "destination": "https://loop.example/try",
+        "flair": "My Tool"
+      }
+    },
+    {
+      "operator": "discord",
+      "minutes": 15,
+      "question": "Make a practice tip a musician can try today. Prepare the original post for review.",
+      "data": {
+        "venue": "Practice Room",
+        "rules": "S3",
+        "signal": "S4",
+        "checked_on": "2026-12-13",
+        "eligible": true,
+        "promotion": true,
+        "links": true,
+        "disclosure": "We built LoopEar",
+        "destination": "https://loop.example/try",
+        "channel": "#showcase"
+      }
+    },
+    {
+      "operator": "reddit",
+      "minutes": 15,
+      "question": "Make a practice tip a musician can try today. Prepare the original post for review.",
+      "data": {
+        "venue": "r/BeatHelp",
+        "rules": "S5",
+        "signal": "S6",
+        "checked_on": "2026-12-13",
+        "eligible": true,
+        "promotion": false,
+        "links": true,
+        "disclosure": "We built LoopEar",
+        "destination": "https://loop.example/try"
+      }
+    },
+    {
+      "operator": "discord",
+      "minutes": 15,
+      "question": "Make a practice tip a musician can try today. Prepare the original post for review.",
+      "data": {
+        "venue": "Music Club",
+        "rules": "S7",
+        "signal": "S8",
+        "checked_on": "2026-12-13",
+        "eligible": true,
+        "promotion": null,
+        "links": true,
+        "disclosure": "We built LoopEar",
+        "destination": "https://loop.example/try",
+        "channel": "#share"
+      }
+    }
+  ]
+}

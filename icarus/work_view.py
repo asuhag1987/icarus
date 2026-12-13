@@ -55,7 +55,7 @@ def _evidence(row, sources):
 
 def _assignment(index, row, sources):
     parts = [f'<article id="job-{index}"><div class="top"><h2>{index:02d} · '
-             f'{escape(row["operator"])}</h2><a href="#index">Back to index</a></div>',
+             f'{escape(row.get("placement",row["operator"]))}</h2><a href="#index">Back to index</a></div>',
              f'<p class="question">{escape(row["question"])}</p>']
     work = row["work"]
     if row.get("writer"):
@@ -102,7 +102,7 @@ def render(report: dict) -> str:
     for i, row in enumerate(rows, 1):
         marker = ' class="flag"' if row["challenge"] else ""
         status = " · Needs review" if row["challenge"] else ""
-        parts.append(f'<a{marker} href="#job-{i}">{i:02d} · {escape(row["operator"])}{status}</a>')
+        parts.append(f'<a{marker} href="#job-{i}">{i:02d} · {escape(row.get("placement",row["operator"]))}{status}</a>')
     notice = ("Fictional data and recorded responses. This replay runs offline." if report.get("demo")
               else "Model fees may apply.")
     parts.append('</nav><p><small>Drafts only. No contact, publishing or campaign spend. '

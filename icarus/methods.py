@@ -107,8 +107,14 @@ class Desk:
 
     def run(self, brief, data, ask, mode, *, edition=2):
         from .session import Pending
-        need(set(data) <= {"gaps"} and isinstance(data.get("gaps",""),str),
-             "Supply facts in the brief and sources. Only gaps is optional here.")
+        need(set(data) <= {"gaps","source_ids"} and isinstance(data.get("gaps",""),str),
+             "Supply gaps or a list of relevant source IDs.")
+        if "source_ids" in data:
+            chosen = data["source_ids"]
+            available = {s["id"]:s for s in brief["sources"]}
+            need(isinstance(chosen,list) and all(nonempty(k) and k in available for k in chosen)
+                 and len(set(chosen)) == len(chosen), "Choose distinct, visible sources for this job.")
+            brief = dict(brief, sources=[available[k] for k in chosen])
         packet = dict(brief, history=[], gaps=data.get("gaps",""))
         assignment = dict(role=self.ID, question=brief["question"], deliverable=brief["deliverable"],
                           topic="", learn=False)

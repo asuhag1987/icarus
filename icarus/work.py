@@ -181,7 +181,34 @@ def demo(root):
     return path
 
 
+def rooms_demo(root):
+    """Two independent, reviewed draft placements and two withheld placements."""
+    from .work_view import render
+    examples = Path(__file__).resolve().parents[1]/"examples"
+    spec = prepare(read(examples/"rooms.json"))
+    tape = read(examples/"rooms-answers.json")
+    answers = tape["recorded"]
+
+    def ask(stage, **_):
+        need(answers.get(stage), "No recorded room response.")
+        return answers[stage].pop(0)
+
+    rows = run_jobs(spec, tape["as_of"], ask)
+    need(not any(answers.values()) and [r["challenge"] for r in rows] == [False,False,True,True],
+         "Unexpected room outcome.")
+    report = dict(spec, demo=True, run="Community rehearsal", as_of=tape["as_of"], results=rows)
+    path = Path(root)/"runs"/"community-demo"/"Work.html"
+    path.parent.mkdir(parents=True,exist_ok=True)
+    save(path,render(report))
+    return path
+
+
 def command(args,root):
+    if getattr(args,"rooms_demo",False):
+        need(not (args.demo or args.run or args.brief or args.model or args.allow_calls or args.answers),
+             "Use the community rehearsal alone.")
+        print("Offline rehearsal", rooms_demo(root))
+        return
     if args.demo:
         need(not (args.run or args.brief or args.model or args.allow_calls or args.answers),
              "The recorded example takes no other inputs.")

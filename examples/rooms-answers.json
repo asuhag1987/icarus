@@ -1,0 +1,37 @@
+{
+  "as_of": "2026-12-13T12:00:00Z",
+  "recorded": {
+    "community_reddit": [
+      {
+        "allowed": true,
+        "rule_quote": "Sunday only. Makers may share one linked original lesson with My Tool flair and disclosure.",
+        "title": "Rushing the chorus? Try this two-bar drill",
+        "body": "We built LoopEar, a free tempo tool. Tap four verse beats. Play the last verse bar and first chorus bar against the click. Which strum lands early?\n\nhttps://loop.example/try",
+        "reason": "A two-bar transition answers the recurring question within the Sunday lesson format.",
+        "check": "Check public visibility, visits from the post and distinct new listeners hearing the click. Report missing counts as unknown."
+      }
+    ],
+    "community_reddit_review": [
+      {
+        "approved": true,
+        "reason": "The lesson is useful on its own and includes the permitted link and disclosure."
+      }
+    ],
+    "community_discord": [
+      {
+        "allowed": true,
+        "rule_quote": "Approved members may share one disclosed tool link in #showcase only. No pings or DMs.",
+        "title": "",
+        "body": "We built LoopEar. Tap four beats before the bridge. Play the transition against the click with muted strings, then bring back the chords. Does your first bridge strum land early?\n\nhttps://loop.example/try",
+        "reason": "Demonstrate the transition in the permitted showcase. Leave the general discussion alone.",
+        "check": "Confirm visibility in the approved channel. Compare referred visits and first clicks heard only where measurable."
+      }
+    ],
+    "community_discord_review": [
+      {
+        "approved": true,
+        "reason": "No pings or direct messages. The exercise addresses the bridge."
+      }
+    ]
+  }
+}

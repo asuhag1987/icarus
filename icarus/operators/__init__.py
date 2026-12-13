@@ -149,6 +149,8 @@ def perform(operator, brief, data, ask, *, writer=None, edition=2):
     need((result["challenge"] or result["artifacts"]) and
          all(nonempty(a["title"]) and nonempty(a["body"]) for a in result["artifacts"]),
          "Return actual work or give a specific blocker.")
+    if room:
+        result["placement"] = data["platform"]
     if selection:
         result["comparison"] = selection
     return dict(result, operator=operator, question=brief["question"], origins=origins)

@@ -65,6 +65,8 @@ def run(brief, data, ask):
         "eligible", "promotion", "links", "disclosure", "destination"},
         "Give one subreddit or Discord channel and its posting conditions.")
     venue = data.get("venue")
+    if not nonempty(venue):
+        return _hold(f"Find a specific {platform} venue with the public scout, then verify the posting rules.")
     channel = data.get("channel", "")
     flair = data.get("flair", "")
     need(all(isinstance(x,str) and len(x) <= 100 and (not x or x.isprintable())
