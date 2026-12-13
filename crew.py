@@ -25,6 +25,10 @@ def arguments():
         if command=="live":
             cmd.add_argument("--model",required=True)
             cmd.add_argument("--allow-calls",type=int,required=True)
+    q = sub.add_parser("qualify",help="Compare new worker methods on an isolated test service.")
+    q.add_argument("--answers",type=Path,nargs="+",default=[])
+    q.add_argument("--model")
+    q.add_argument("--allow-calls",type=int)
     exercise = sub.add_parser("drill",help="Run offline allocation, failure and billing checks.")
     exercise.add_argument("--current",action="store_true",help="Exercise the current prelaunch team.")
     exercise.add_argument("--scenario",type=Path,help="A local set of synthetic responses.")
@@ -113,6 +117,25 @@ def main(argv=None,root=ROOT):
     need((home/"current.json").is_file(),"No private team yet. Start a study or use demo.")
     current=read(home/"current.json")["id"]
     session=Session(root,args.run or current)
+    if cmd=="qualify":
+        from icarus.qualification import advance
+        from icarus.session import _load
+        need((args.model is None)==(args.allow_calls is None)
+             and not (args.answers and args.model is not None),
+             "Choose host answers or both a model and a call allowance.")
+        provider=None
+        if args.model is not None:
+            from icarus.lab_provider import LabProvider
+            provider=LabProvider(session.folder/"qualification",args.model,args.allow_calls)
+        output=advance(session,args.answers,callback=provider,mode="API" if provider else "Host")
+        if isinstance(output,list):
+            print("Pending independent requests")
+            print(*output,sep="\n")
+        else:
+            print(output)
+            for j in _load(output.parent/"result.json")["jobs"]:
+                print(j["id"],j["role"],j["winner"] or "Held")
+        return
     if cmd in ("reply","pending"):
         progress(session,session.advance(files=getattr(args,"files",[])))
         return

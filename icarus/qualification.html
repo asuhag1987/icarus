@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Icarus · Worker qualification</title>
+<style>
+:root{--ink:#113f35;--soft:#486259;--rule:#cfdbd1;--paper:#faf9f4;--gold:#f6c478;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--paper);color:#253f37;font:1rem/1.5 "Helvetica Neue",Arial,sans-serif;margin:auto;
+ max-width:72rem;padding:0 clamp(.95rem,4vw,3rem);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,strong,.brand{font:normal 1.48rem/1.14 var(--serif);letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
+h1{color:#fffaf0;font-size:clamp(2rem,4.5vw,3.5rem);letter-spacing:-.04em;margin:.22em 0}
+h2{font-size:clamp(1.75rem,3vw,2.28rem);margin:.25rem 0}
+b,a,summary{color:var(--ink)}
+a{text-underline-offset:.2em}
+:focus-visible{outline:3px solid #ad501b;outline-offset:4px}
+small,footer,.muted{color:var(--soft);font-size:.9rem}
+small{display:block;margin-top:.45rem}
+header,footer,nav,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+header,footer{justify-content:space-between;padding:1.3rem 0}
+.brand{font-size:1.85rem;font-weight:bold}
+.brand svg{width:2.25rem}
+.lead{background:var(--ink);color:#e7f2ec;padding:clamp(1.2rem,3.2vw,2.5rem);border-radius:1rem}
+.eyebrow,h3,caption{font:bold .74rem/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.095em;color:var(--soft)}
+.lead .eyebrow{color:var(--gold)}
+nav{gap:.5rem 1.4rem;font-size:.9rem;margin:1rem 0}
+article{border-bottom:2px solid var(--ink);padding:2rem 0 2.25rem}
+.split,.repos li{display:grid;grid-template-columns:1fr 1.15fr;gap:6%}
+h3{margin:1.25rem 0 .4rem}
+p{margin:.35rem 0}
+table{margin:1.25rem 0 .85rem;width:100%;border-collapse:collapse;table-layout:fixed;font-size:.9rem}
+th,td{border-bottom:1px solid var(--rule);padding:.6rem .4rem;text-align:right}
+caption{text-align:left;padding-bottom:.4rem}
+th:first-child{width:32%;text-align:left}
+th:last-child{width:27%}
+.chosen{color:#0d4938;background:#daede0;font-weight:bold}
+details{border-top:1px solid var(--rule);font-size:.92rem}
+section>p+details{margin-top:1.2rem}
+summary{font-weight:bold;cursor:pointer;padding:.83rem 0}
+ul{list-style:none;padding:0}
+li{margin-bottom:.9rem;padding:.85rem;background:#f0f3ec;border-radius:.5rem}
+.repos{font-size:.94rem}
+.repos ul{margin-top:.65rem}
+.repos li{gap:4%;padding:1rem}
+.repos li small{margin-top:.2rem}
+.ok,.bad{display:inline-block;padding:.1rem .35rem;font-weight:bold;font-size:.8rem;border-radius:.22rem;margin-right:.5rem}
+.ok{background:#d0e7d9;color:#0a513e}
+.finding{background:#fae5ce;padding:.8rem;border-radius:.4rem;font-size:.92rem}
+.bad{background:#fae5ce;color:#873c0a}
+@media(max-width:48rem){.split,.repos li{display:block}section+section,.repos li div+div{margin-top:.85rem}
+ article{padding:1.6rem 0}th,td{padding:.55rem .15rem}table{font-size:clamp(.77rem,3.6vw,.93rem)}}
+@media print{body{background:white;max-width:none;font-size:10pt}nav,footer a{display:none}.lead{background:white;
+ border:1px solid var(--ink)}.lead,.lead *{color:var(--ink)}table,li{break-inside:avoid}}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 42 36"><circle cx="29" cy="10" r="9" fill="#d98c3e"/>
+<path fill="currentColor" d="M1 5Q23 23 41 10Q22 35 1 5M5 17Q22 31 37 20Q19 39 5 17M10 27Q20 34 31 29Q20 40 10 27"/></svg>Icarus</div>
+<div class="eyebrow">Prelaunch · $mode</div>
+</header>
+<main>
+<div class="lead">
+<div class="eyebrow">Worker qualification</div>
+<h1>$summary</h1>
+<p>Work samples use synthetic records and an isolated test service. Each worker faces the same cases. A deliberately weak control checks that the test catches errors. Scores measure performance on these tasks only.</p>
+</div>
+$nav
+$articles
+</main>
+<footer><span>Private · Run $run</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

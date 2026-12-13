@@ -222,6 +222,22 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(p.calls, [{"stage": "decision", "state": "unconfirmed"}])
 
 
+    def test_empty_shortlist_is_a_hold_only_after_successful_research(self):
+        from icarus import portfolio, lab_sources
+        diag=dict(kind="retention",topics=["renewal"])
+        empty=dict(sources=[])
+        for task,cap in ((portfolio.shortlist(diag,"2026-11-02"),10),
+                         (lab_sources.discovery(diag,"2026-11-02"),5)):
+            provider=self.provider(reply(empty,SEARCH))
+            self.assertEqual(provider.request(**task,searches=cap),empty)
+            with self.assertRaises(Stop):
+                self.provider(reply(empty)).request(**task,searches=cap)
+            with self.assertRaises(Stop):
+                self.provider(reply(empty,SEARCH)).request(**dict(task,instructions="other"),searches=cap)
+        with self.assertRaises(Stop):
+            research(self.provider(reply(dict(NOTES,sources=[]),SEARCH)))
+
+
 class BoundaryChecks(unittest.TestCase):
     def test_only_completed_tool_urls_are_evidence(self):
         raw = reply(NOTES, SEARCH, {"type": "open_page", "url": URL + "/direct"})

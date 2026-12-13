@@ -100,6 +100,12 @@ def planning(setup, facts):
                         "include a lower-ranked standby job that fits when an earlier job "
                         "is blocked. Budgets are per attempted operation. Only activated "
                         "work draws from the shared limit. " + DESIGN)
+        if setup.get("qualification"):
+            payload["qualification"] = [{k:v for k,v in row.items() if k!="candidate"}
+                                        for row in setup["qualification"]]
+            instructions += (" Use the last work samples to target remaining weaknesses. "
+                             "A tie keeps the generalist. A miss names the test condition only. "
+                             "These are local checks, never market outcomes.")
         if setup.get("practice"):
             payload["rehearsal"] = {k:v for k,v in setup["practice"].items()
                                     if k != "blocked_operations"}
@@ -156,6 +162,14 @@ def assemble(setup, spec, veterans):
                 and prior["methods"] == methods and prior["instruction"] != specialist["instruction"]):
             candidates.append(dict(specialist,id="returning",instruction=prior["instruction"]))
             break
+    if setup["profile"].get("phase") == "prelaunch":
+        for lesson in setup.get("qualification", []):
+            candidate = lesson.get("candidate")
+            if (candidate and lesson["role"].casefold()==spec["role"]["title"].casefold()
+                    and lesson["deliverable"]==spec["role"]["deliverable"]
+                    and all(c["instruction"]!=candidate["instruction"] for c in candidates)):
+                candidates.append(candidate)
+                break
     return candidates
 
 

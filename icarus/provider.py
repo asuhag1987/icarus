@@ -74,8 +74,14 @@ class Provider:
         need(nonempty(instructions) and isinstance(payload, dict)
              and isinstance(schema, dict) and schema.get("type") == "object", "Invalid request.")
         web = stage == "research"
-        need(type(searches) is int and (1 <= searches <= 5 if web else searches == 0),
-             "Only research may use one to five web calls.")
+        limit = 5
+        if web and type(searches) is int and searches > 5:
+            from . import portfolio
+            task = dict(stage=stage,instructions=instructions,payload=payload,schema=schema)
+            if portfolio.public_task(task):
+                limit = 10 if instructions == portfolio._SEARCH else 8
+        need(type(searches) is int and (1 <= searches <= limit if web else searches == 0),
+             "Check the research allowance.")
         if web:
             need(set(payload) == {"as_of", "assignment"} and all(map(nonempty, payload.values())),
                  "Research requires only the date and public assignment.")
@@ -114,7 +120,14 @@ class Provider:
             need(log["usage"].get("output_tokens", 0) <= OUTPUT_TOKENS, "Output cap exceeded.")
             validate(result, schema)
             if web:
-                _check_sources(result, urls)
+                from .lab_sources import SCHEMA
+                if schema==SCHEMA and result.get("sources")==[]:
+                    from .lab_provider import _public_request
+                    need(_public_request(dict(stage=stage,instructions=instructions,
+                                              payload=payload,schema=schema)),
+                         "Only a method search may report insufficient evidence.")
+                else:
+                    _check_sources(result, urls)
         except Stop:
             raise
         except (AttributeError, KeyError, TypeError, ValueError, OverflowError, RecursionError):

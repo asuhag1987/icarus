@@ -68,8 +68,31 @@ class Exchange:
             if task["stage"]=="research":
                 n=packet.get("operations")
                 urls=packet.get("urls")
-                need(type(n) is int and 1<=n<=5 and isinstance(urls,list) and
-                     all(s["url"] in urls for s in evidence(value)["sources"]),
+                from . import lab_sources, portfolio
+                limit=5
+                if task["schema"] in (lab_sources.SCHEMA, portfolio.AUDIT):
+                    need(set(packet)=={"binding","output","operations","urls"} and
+                         type(urls) is list and len(urls)<=50 and all(isinstance(u,str) for u in urls),
+                         "Supply only consulted public pages and the research reply.")
+                    if task["schema"] == portfolio.AUDIT:
+                        limit=8
+                        assignment=task["payload"]["assignment"]
+                        repo=assignment.split()[-1]
+                        portfolio.validate_audit(value,repo)
+                        source=assignment.removeprefix(portfolio._PREFIX).partition(" in ")[0]
+                        if source!=repo:
+                            portfolio.revision(dict(repo=repo,url=source),value)
+                    elif task["instructions"] == portfolio._SEARCH:
+                        limit=10
+                        if value["sources"]:
+                            portfolio.validate_shortlist(value)
+                    elif value["sources"]:
+                        lab_sources.validate_sources(value)
+                    sources=value["sources"]
+                else:
+                    sources=evidence(value)["sources"]
+                need(type(n) is int and 1<=n<=limit and isinstance(urls,list) and
+                     all(s["url"] in urls for s in sources),
                      "Report public operations and source URLs.")
             else:
                 need(set(packet)=={"binding","output"},"No tools on private stages.")
@@ -113,7 +136,9 @@ class Session:
             app.check_mission(data)
         if not app.demo and profile.get("phase") == "prelaunch":
             from .drill import previous
+            from .qualification import previous as prior_trials
             data["practice"] = previous(app.home, profile)
+            data["qualification"] = prior_trials(app.home, profile, skills)
         with locked(app.home):
             need(not app.folder.exists(),"Run already exists.")
             app.folder.mkdir(mode=0o700)

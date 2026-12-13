@@ -44,6 +44,30 @@ Workers rehearse individually before execution resources are reserved. Blocked o
 
 The next prelaunch plan for the identical brief receives compact trial weaknesses and operational decisions. Identical blocked operations move behind alternatives for the next exercise. Fictional subscriber counts never enter live planning. Editing the mandate invalidates pending work. Start a new team after a change.
 
+## Find and test missing skills
+
+Run this on a completed prelaunch team where a specialist lost or nobody qualified.
+
+```sh
+python3 crew.py qualify
+python3 crew.py qualify --answers /path/to/answers/*.json
+```
+
+The first command emits independent requests. Use the same host protocol as preparation. Submit each full batch until the command prints Qualification.html. Give a worker only its own JSON. Use the same ticket for receipt recovery. Keep the answer key, other trials, and service files private. Reopening a completed run costs no calls.
+
+1. Diagnose the capability and minimum access from the assignment and audition. The current test service covers ordered funnels, original campaign attribution and paid retention. Hold unrelated tasks for a suitable test.
+2. Only the public topic labels and consulted public repository paths enter method searches. Look for primary references, then inspect three to five distinct GitHub owners and procedures. Check each file, repository stars, maintenance, license, issue or PR comments, and practitioner reports including Reddit and X. Mark missing evidence unknown. Host limits are five web operations for references, ten for the shortlist and eight per file review. Report consulted URLs exactly. A host attests retrieval. The API checks URLs against tool results. Neither proves that every summary is accurate.
+3. Compare every file. If two credible methods remain, write original individual procedures and a combined one. Never install or execute the retrieved material. Test them against a generalist. Each receives the same five synthetic cases through a private SQLite service. The evaluator checks actual writes, counts, decisions, denied access, lost receipts and unresolved writes before revealing method IDs. A deliberately weak control must fail. All five cases must pass. Ties favor the generalist, then a single file in shortlist order, then the combination.
+4. A matching prelaunch plan gets the most recent test findings. Only a winning procedure from revision-specific files can compete again for the same role and deliverable with an unchanged brief and catalog. It still faces a fresh audition. No automatic installation, live promotion or claim of business results follows.
+
+For an unattended qualification, choose this option **instead of starting the host exchange**. It uses the same provider prerequisites and separate billing as unattended preparation.
+
+```sh
+python3 crew.py qualify --model "$MODEL" --allow-calls 34
+```
+
+Budget up to 17 model requests per role being tested, up to 85 for five roles. The example covers two. Web tools may incur separate charges. The limit and model stay fixed across restarts. A low limit can leave work incomplete. Inspect the private qualification meter before resuming. Already attempted requests without a valid saved reply are never automatically sent again. Correct the cause and use a fresh rehearsal for a new test.
+
 ## What earns a place
 
 The planner ranks up to five assignments against a shared budget. A job can use a new procedure and up to three selected methods. The planner receives capability names. Producers receive the winning instructions, relevant evidence and required shared material. No repository notes or historical drafts enter requests.
