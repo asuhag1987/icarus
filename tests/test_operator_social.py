@@ -31,6 +31,20 @@ class Social(TestCase):
             self.assertIn("link-free",ask.call_args_list[1].kwargs["payload"]["correction"])
             self.assertNotIn(self.url,out["artifacts"][0]["body"])
 
+    def test_postiz_feed_repaired_before_approval_and_packaged(self):
+        from icarus.postiz import package
+        data = dict(self.data,platform="X",export="postiz")
+        bad = dict(self.draft,platform="X",post="Check our profile.",path=self.url)
+        good = dict(self.draft,platform="X")
+        ask = Mock(side_effect=[bad,good,self.pass_review])
+        row = perform("social",self.brief,data,ask)
+        self.assertEqual(ask.call_args_list[0].kwargs["payload"]["inputs"]["limit"],280)
+        self.assertEqual(ask.call_args_list[1].kwargs["stage"],"social_draft")
+        post = package(dict(operator="social",data=data),row,
+                       dict(provider="x",integration_id="sample"),"2026-12-12")
+        self.assertEqual(post["type"],"draft")
+        self.assertEqual(post["posts"][0]["value"][0]["content"],good["post"])
+
     def test_feedback_is_job_local_and_separate_review_edits_once(self):
         ask = Mock(side_effect=[self.draft, dict(approved=False, reason="Be specific."),
                                 self.draft, self.pass_review])

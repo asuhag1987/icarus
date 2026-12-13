@@ -72,12 +72,23 @@ def _blocked(message):
 
 
 def run(brief, data, ask, *, edition=2):
-    need(isinstance(data, dict) and set(data) <= {"platform", "destination", "voice", "feedback", "limit"},
+    need(isinstance(data, dict) and set(data) <= {"platform", "destination", "voice", "feedback", "limit", "export"},
          "Check the social job fields.")
     limit = data.get("limit", 6000)
     need(type(limit) is int and 1 <= limit <= 6000, "Set a positive post limit up to 6000.")
     need(all(nonempty(v) and len(v) <= 2000 for k, v in data.items() if k != "limit"),
          "Supply short, nonempty social inputs.")
+    feed = False
+    exporting = "export" in data
+    if exporting:
+        from ..postiz import _FEEDS, _VIDEO
+        channel = data.get("platform", "").casefold()
+        need(edition >= 2 and data["export"] == "postiz" and data.get("destination")
+             and channel in {**_FEEDS, **_VIDEO}, "Choose a supported Postiz channel and explicit URL.")
+        feed = channel in _FEEDS
+        limit = min(limit, (_FEEDS if feed else _VIDEO)[channel][1])
+        data = {k:v for k,v in data.items() if k != "export"}
+        data["limit"] = limit
     ids = validate_sources(brief["sources"])
     task = public_text(dict(brief=brief, inputs=data))
     destination = data.get("destination")
@@ -112,6 +123,10 @@ def run(brief, data, ask, *, edition=2):
               ("youtube shorts", "tiktok", "instagram reels") and
               (_urls(draft["post"]) or re.search(r"(?i)(?<!\w)(?:[\w-]+\.)+[a-z]{2,}\b|\w+://", draft["post"]))):
             reason = "Keep the caption link-free. Show how to reach the profile link and put the exact URL in path."
+        elif feed and (draft["post"].count(destination) != 1 or _urls(draft["post"]) != {destination}):
+            reason = "Put the approved destination once in the public feed copy."
+        elif exporting and any(tag in draft["post"] for tag in ("<",">","](")):
+            reason = "Supply plain text for export."
         elif ids and not refs:
             reason = "Cite supporting evidence from the supplied sources."
         else:

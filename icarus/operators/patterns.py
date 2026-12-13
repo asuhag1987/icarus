@@ -47,8 +47,11 @@ def suppressed_sources(data, sources):
     seen, denied = set(), set()
     for row in posts:
         need(isinstance(row, dict) and row.keys() <= {*_LABELS, "source_id", "age_hours",
-                                                      "views", "opted_out", "asset_id"}
+                                                      "views", "opted_out", "asset_id", "metric", "paid"}
              and type(row.get("opted_out", False)) is bool, "Check the snapshot fields.")
+        need(row.get("metric","views") in ("views","engaged_views")
+             and ("paid" not in row or type(row["paid"]) is bool),
+             "Use views or engaged_views and a verified paid flag, or omit unknown delivery.")
         if "asset_id" in row:
             asset = row["asset_id"]
             need(nonempty(asset) and asset.isprintable() and len(asset) <= 128 and
@@ -109,7 +112,8 @@ def run(brief, data, ask):
         if row.get("age_hours") is None or row.get("views") is None:
             missing.append(sid)
             continue
-        key = (_identity(row), norm_text(row["surface"]), row["age_hours"])
+        key = (_identity(row), norm_text(row["surface"]), row["age_hours"],
+               row.get("metric","views"), {True:"paid",False:"organic",None:""}[row.get("paid")])
         cohorts[key].append((norm_text(row["format"]), row["views"], sid))
 
     # Match within the same account, surface and age. Quarantine every copy
@@ -130,10 +134,12 @@ def run(brief, data, ask):
     if reused:
         refs.extend(sorted(reused))
         notes.append("Reused media held out · " + ", ".join(sorted(reused)))
-    for (account, surface, age), rows in sorted(cohorts.items()):
+    for (account, surface, age, metric, delivery), rows in sorted(cohorts.items()):
         if not rows:
             continue
         context = f"{account} · {surface} · {age}h"
+        if delivery or metric != "views":
+            context += f" · {metric} · {delivery or 'delivery unknown'}"
         notes.append(context)
         for label in sorted({fmt for fmt, _, _ in rows}):
             sample = sorted((sid, views) for fmt, views, sid in rows if fmt == label)
@@ -141,7 +147,7 @@ def run(brief, data, ask):
             evidence = ", ".join(f"{sid} ({v})" for sid, v in sample)
             score, report = _compare(rows, label)
             notes.append(f"{label} · {report} · {evidence}")
-            if score:
+            if score and delivery != "paid":
                 picks.append((score, context, label, report, evidence))
     artifacts = [dict(title="Matched posts · source ID (views)", body="\n".join(notes))] if notes else []
     if not picks:

@@ -25,6 +25,21 @@ class Patterns(TestCase):
     def check(self):
         return perform("patterns", self.brief, self.job, self.ask)
 
+    def test_paid_organic_and_engaged_counts_are_separate(self):
+        for r in self.job["posts"]:
+            r["paid"] = False
+        self.job["posts"][-1]["paid"] = True
+        self.assertTrue(self.check()["challenge"])
+        self.job["posts"][-1].update(paid=False,metric="engaged_views")
+        self.assertTrue(self.check()["challenge"])
+        for r in self.job["posts"]:
+            r["metric"] = "engaged_views"
+        self.assertIn("engaged_views",self.check()["finding"])
+        self.assertFalse(self.check()["challenge"])
+        for row in self.job["posts"]:
+            row["paid"] = True
+        self.assertTrue(self.check()["challenge"])
+
     def test_repeat_and_famous_account(self):
         self.add("plain", 900000, 1000000, 1100000, account="big")
         self.add("surprise", 100000000, account="big")

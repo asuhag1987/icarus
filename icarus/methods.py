@@ -2,7 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 
-from . import audition, contest, drafting, expert
+from . import audition, contest, drafting, expert, observations
 from .evidence import Stop, digest, need, nonempty, public_text, read
 from .model import record, validate
 
@@ -110,7 +110,7 @@ class Desk:
         if edition < 2:
             need(set(data) <= {"gaps"} and isinstance(data.get("gaps",""),str),
                  "Supply facts in the brief and sources. Only gaps is optional here.")
-        need(set(data) <= {"gaps","source_ids"} and isinstance(data.get("gaps",""),str),
+        need(set(data) <= {"gaps","source_ids","measurements"} and isinstance(data.get("gaps",""),str),
              "Supply gaps or a list of relevant source IDs.")
         if "source_ids" in data:
             chosen = data["source_ids"]
@@ -119,6 +119,10 @@ class Desk:
                  and len(set(chosen)) == len(chosen), "Choose distinct, visible sources for this job.")
             brief = dict(brief, sources=[available[k] for k in chosen])
         packet = dict(brief, history=[], gaps=data.get("gaps",""))
+        notes = []
+        if "measurements" in data:
+            notes = observations.calculate(self.ID, data["measurements"], brief["sources"], brief)
+            packet["gaps"] = (packet["gaps"] + "\nCalculated from supplied observations\n" + "\n".join(notes)).strip()
         assignment = dict(role=self.ID, question=brief["question"], deliverable=brief["deliverable"],
                           topic="", learn=False)
 
@@ -149,4 +153,6 @@ class Desk:
         else:
             best = draft(mode)
         best["artifacts"] = [dict(title=self.ID.replace("_"," ").title(), body=best["work"])]
+        if notes:
+            best["artifacts"].append(dict(title="Calculated observations", body="\n".join(notes)))
         return best, review

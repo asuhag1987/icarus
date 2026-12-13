@@ -122,6 +122,18 @@ class CreatorTests(unittest.TestCase):
             with self.assertRaises(Stop):
                 self.call(self.row)
 
+    def test_organic_post_does_not_buy_paid_use_or_creator_handle_ads(self):
+        data = dict(required_uses=["creator_handle_ads"],candidates=[
+            dict(self.row,quoted_uses=["paid_reuse"])])
+        row = creators.run(self.brief,data,self.ask)
+        self.assertTrue(row["challenge"])
+        self.ask.assert_not_called()
+        data["candidates"][0].update(quoted_uses=["creator_handle_ads"],rights="Creator handle ads for a week")
+        row = creators.run(self.brief,data,self.ask)
+        self.assertFalse(row["challenge"])
+        self.assertIn("creator_handle_ads",row["artifacts"][0]["body"])
+        self.assertIn("No rights have been granted",row["artifacts"][2]["body"])
+
     def test_reject_bad_attachments(self):
         for change in (dict(quote_usd=True), dict(views=[-1]), dict(quote_usd=20.115),
                        dict(tags=12), dict(source_id="S9"), dict(opted_out="false")):

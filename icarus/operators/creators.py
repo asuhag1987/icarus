@@ -15,7 +15,8 @@ _BASE = "https://github.com/oratis/influencex/blob/97d3bcc0c650d6702b6c92b1378a3
 SOURCES = (_BASE + "instagram-discovery.js#L41-L51", _BASE + "roi-dashboard.js#L126-L135",
            "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/influencer-marketing/SKILL.md")
 _FIELDS = {"name", "source_id", "views", "quote_usd", "rights", "tags", "likes", "comments",
-           "contact", "opted_out", "distribution"}
+           "contact", "opted_out", "distribution", "quoted_uses"}
+_USES = ("repost", "paid_reuse", "creator_handle_ads")
 _REPLY = record(pick=TEXT, evidence=TEXT, reason=TEXT, inquiry=TEXT, creator_brief=TEXT,
                 invitation=TEXT, test=TEXT)
 # Procedure adapted from Marketing Skills: vet fit, separate distribution and
@@ -89,6 +90,9 @@ def _check(row, ids):
     need(type(row.get("opted_out", False)) is bool, "Check creator eligibility.")
     need(row.get("distribution") is None or type(row["distribution"]) is bool,
          "Set distribution to true for a quoted creator placement, false for asset-only or null if unknown.")
+    scope = row.get("quoted_uses", [])
+    need(isinstance(scope,list) and all(s in _USES for s in scope)
+         and len(set(scope)) == len(scope), "Separate repost, paid reuse and creator handle ads.")
     tags, views = row.get("tags", []), row.get("views", [])
     need(isinstance(tags, list) and all(map(nonempty, tags)) and isinstance(views, list)
          and all(type(n) is int and 0 <= n <= 10**12 for n in
@@ -97,13 +101,17 @@ def _check(row, ids):
 
 
 def run(brief, data, ask, *, edition=2):
-    need(isinstance(data, dict) and data.keys() <= {"candidates"}, "Supply a candidates list.")
+    need(isinstance(data,dict) and data.keys() <= ({"candidates","required_uses"} if edition >= 2 else {"candidates"}),
+         "Supply candidates and any required usage terms.")
+    required = data.get("required_uses", [])
+    need(isinstance(required, list) and all(u in _USES for u in required)
+         and len(set(required)) == len(required), "Check the required usage terms.")
     rows = data.get("candidates", [])
     need(isinstance(rows, list) and len(rows) <= 20, "Compare up to 20 creators per batch.")
     claims = {s["id"]: s["claim"] for s in brief["sources"]}
     ids = validate_sources(brief["sources"])
     cap = brief["remaining"]["cash"]
-    candidates, excluded, seen = {}, [], set()
+    candidates, excluded, seen, unmatched = {}, [], set(), []
     for row in rows:
         _check(row, ids)
         sid = row["source_id"]
@@ -114,6 +122,9 @@ def run(brief, data, ask, *, edition=2):
             continue
         if row.get("opted_out"):
             continue
+        if not set(required) <= set(row.get("quoted_uses", [])):
+            unmatched.append(sid)
+            continue
         quote = row.get("quote_usd")
         if cap is not None and quote is not None and _cents(quote) > _cents(cap):
             excluded.append(sid)
@@ -123,10 +134,14 @@ def run(brief, data, ask, *, edition=2):
         why = "No eligible creator within the supplied limit." if rows else "No creator evidence supplied."
         if edition >= 2 and rows and all(r.get("distribution") is False for r in rows):
             why = "These quotes buy creative work only. No creator placement is included."
-        return dict(finding=why, challenge=True, source_ids=excluded, artifacts=[],
+        if unmatched:
+            why = "No eligible placement covers the requested uses within budget. Request revised terms for " + ", ".join(unmatched)
+        return dict(finding=why[:800], challenge=True, source_ids=excluded+unmatched, artifacts=[],
                     work="Supply relevant creator work tied to source IDs and any public business routes. "
                          "Include comparable views, one-post quotes and rights if known. Exclude opt-outs.")
     payload = {k: brief[k] for k in ("goal", "question", "deliverable", "remaining", "as_of")}
+    if required:
+        payload["required_uses"] = required
     payload["candidates"] = [{k: v for k, v in c.items() if k != "contact"}
                              for c in candidates.values()]
     reply = ask(stage="creator_review", instructions=_REVIEW, payload=public_text(payload), schema=_REPLY)
@@ -167,6 +182,10 @@ def run(brief, data, ask, *, edition=2):
               for key, c in candidates.items()]
     if edition >= 2 and any(row.get("distribution") is False and not row.get("opted_out") for row in rows):
         prices.append("Asset-only quotes omitted from distribution comparisons.")
+    if required:
+        prices.append("Required in quote · " + ", ".join(required) + ". Verify channels and dates separately.")
+    if unmatched:
+        prices.append("Missing requested scope · " + ", ".join(unmatched))
     if excluded:
         prices.append("Over the cash limit — " + ", ".join(excluded))
     prices.append(f"Selected {sid} · {choice['name']} · {reply['evidence']}")
@@ -185,7 +204,7 @@ def run(brief, data, ask, *, edition=2):
                "uses within the test window and actual cost per first use. If attribution is missing, "
                "report unknown and hold further spend.")
     return dict(finding=f"{choice['name']} — {reply['reason']}", challenge=bool(gaps),
-                source_ids=list(candidates) + excluded,
+                source_ids=list(candidates) + excluded + unmatched,
                 work=f"{check}No offer or contact authorised. Verify the proposed terms for {sid}.",
                 artifacts=[dict(title="Quote comparisons · scenarios only", body="\n".join(prices)),
                            dict(title="Private inquiry draft", body=reply["inquiry"]),
