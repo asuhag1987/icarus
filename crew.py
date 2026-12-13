@@ -25,6 +25,8 @@ def arguments():
             cmd.add_argument("--assume-live",action="store_true",
                              help="Let the Head research and propose a month of growth. Planning only.")
             cmd.add_argument("--fixed-study",action="store_true",help="Legacy seven-day comparison.")
+            cmd.add_argument("--solo",action="store_true",help="Let the lead choose all public questions without independent discovery.")
+            cmd.add_argument("--notes",type=Path,help="Dated hypotheses for the private monthly decision.")
             cmd.add_argument("--questions",type=int,help="Public question ceiling for launch planning.")
             cmd.add_argument("--turns",type=int,help="Maximum prelaunch decisions, including revisions.")
             cmd.add_argument("--evidence",type=Path,help="Use supplied research only, without web calls.")
@@ -163,6 +165,8 @@ def main(argv=None,root=ROOT):
             need(path.is_file(),"Supply a mandate with --mission. See README.md.")
             profile=read(path)
             mode="ChatGPT" if cmd=="start" else "API"
+            need((args.assume_live and not args.fixed_study) or (not args.solo and args.notes is None),
+                 "Use --solo and --notes with monthly planning only.")
             need(args.assume_live or (not args.fixed_study and args.questions is None),
                  "Use --assume-live for launch planning options.")
             need(not args.fixed_study or args.questions is None, "Fixed studies set their own topics.")
@@ -185,6 +189,12 @@ def main(argv=None,root=ROOT):
             options=dict(strategy=strategy,turns=turns,autonomous=autonomous,
                          seed=read(args.evidence) if args.evidence else None,
                          model=getattr(args,"model",""),calls=getattr(args,"allow_calls",0))
+            if autonomous:
+                options["discovery"]=not args.solo
+                if args.notes is not None:
+                    from icarus.recall import load_notes
+                    from icarus.runner import timestamp
+                    options["notes"]=load_notes(args.notes,timestamp()[:10])
             if args.evidence:
                 need(options["seed"] is not None,"Provide valid closed evidence.")
             session=Session.new(root,profile,None,dict(cash=args.cash,minutes=args.minutes),

@@ -48,6 +48,37 @@ def _compact(payload):
     return public_text(data)
 
 
+# Keep this request independent of the lead's choices, notes, and private brief.
+SURVEY = (
+    "Within the public market scope, how have operators actually acquired new users? "
+    "Look for recent accounts from successful teams and instructive failures, including "
+    "other products competing for the same customers or attention. Find distinct, repeatable "
+    "ways of reaching people. Trace what each team did from initial discovery to real use, "
+    "how it started small, what scaled and why. Seek original accounts, economics, timing "
+    "and evidence against transfer. Separate measured outcomes from claims and popularity."
+)
+OUTSIDE = (
+    "What is working right now for teams with similar economics and a similar path to first use, "
+    "in other categories? Search by business model, distribution constraints and stage instead of "
+    "the product's niche. Look for the acquisition methods that recur in recent operator "
+    "interviews and cross-company research. Follow the most transferable lead to a primary source. "
+    "Explain the smallest version a team tried, exactly who did what repeatedly to reach new "
+    "customers, actual costs and outcomes where known, and why results might fail to transfer. "
+    "Stay within the approved public scope."
+)
+COMPARE = """
+Compare ways to acquire people, including the strongest independent finding that could
+change your choice. Different ways to reach people in one place may have different costs,
+timing and repeatability. In alternatives, name the serious contenders and say what would
+make you test, defer or drop each. Weigh them on the same outcome. Bring the best one
+down to the smallest operation that could teach us something, with actual work a person
+would encounter. Prior notes are dated hypotheses to challenge. They confer no priority."""
+CHECK = """
+Look for a material missed route in the evidence and any alternative dismissed on weaker
+grounds than the chosen bet. Would a smaller competing test change the allocation?
+Challenge material errors only. Do not insist on a particular channel or number of tests."""
+
+
 def agenda(setup, log, sources):
     return dict(stage="agenda",instructions=THINK,schema=NEXT,
                 payload=_compact(dict(brief=setup["profile"]["public_question"],
@@ -122,7 +153,6 @@ def _page(row):
 
 def _investigate(setup,state,ask):
     from .lead import findings
-    from .session import Pending
     config=setup["adaptive"]
     history=state["agenda"]
     sources=state["sources"]
@@ -135,6 +165,17 @@ def _investigate(setup,state,ask):
                      gaps=closed["gaps"])
         return
     seen=set()
+    if config.get("discovery"):
+        # No lead decisions or company notes enter either search. Each consumes
+        # one of the same slots as any other research request.
+        questions=independent_questions(config)
+        answers=collect([study(setup,q) for q in questions],ask)
+        for question,answer in zip(questions,answers):
+            seen.add(question.casefold())
+            record=dict(decision="Independent discovery",reason=("Look for working approaches outside the initial assumptions." if question==SURVEY else "Compare operators in other categories."),
+                        questions=[question],added=[],gaps="")
+            history.append(record)
+            merge(state,record,[answer])
     # No private mandate, reviewer text or prior private decisions enter the research context.
     while True:
         task=agenda(setup,history,sources)
@@ -164,27 +205,45 @@ def _investigate(setup,state,ask):
             history.append(dict(decision="invalid",reason=str(error),questions=[],added=[],gaps=""))
             continue
         seen.update(normalized)
-        answers=[]
-        waiting=False
-        for request in tasks:
-            try:
-                answers.append(findings(ask(**request)))
-            except Pending:
-                waiting=True
         history.append(record)
-        if waiting:
-            raise Pending()
-        pages={_page(r) for r in sources}
-        for answer in answers:
-            for row in answer["sources"]:
-                if _page(row) in pages:
-                    continue
-                pages.add(_page(row))
-                key="S"+str(1+len(sources))
-                sources.append(dict(row,id=key))
-                record["added"].append(key)
-        record["gaps"]="\n".join(a["gaps"] for a in answers)
-        state["gaps"]="\n".join(e["gaps"] for e in history if e["gaps"])
+        answers=collect(tasks,ask)
+        merge(state,record,answers)
+
+
+def independent_questions(config):
+    if not config.get("discovery") or config["closed"]:
+        return ()
+    return (SURVEY, OUTSIDE) if config.get("cross_market") else (SURVEY,)
+
+
+def collect(tasks,ask):
+    from .lead import findings
+    from .session import Pending
+    answers=[]
+    for task in tasks:
+        try:
+            answers.append(findings(ask(**task)))
+        except Pending:
+            continue
+    if len(answers)!=len(tasks):
+        raise Pending()
+    return answers
+
+
+def merge(state,record,answers):
+    sources=state["sources"]
+    pages={_page(r) for r in sources}
+    for answer in answers:
+        for row in answer["sources"]:
+            if _page(row) in pages:
+                continue
+            pages.add(_page(row))
+            key="S"+str(1+len(sources))
+            sources.append(dict(row,id=key))
+            record["added"].append(key)
+    record["gaps"]="\n".join(a["gaps"] for a in answers)
+    state["gaps"]="\n".join(e["gaps"] for e in state["agenda"] if e["gaps"])
+
 
 def run(setup,ask):
     from .session import Pending
@@ -200,9 +259,15 @@ def run(setup,ask):
         brief.update(as_of=setup["created"][:10],period="one month",brief=setup["profile"]["public_question"])
         if not state["agenda"]:
             brief["gaps"]=state["gaps"]
+        config=setup["adaptive"]
+        if config.get("notes"):
+            brief["prior_hypotheses"]=config["notes"]
+        compare=config.get("discovery") or config.get("notes")
+        proposal=PLAN_PROMPT+COMPARE if compare else PLAN_PROMPT
+        critique=CRITIC+CHECK if compare else CRITIC
         revision={}
         for attempt in range(3):
-            plan=ask("portfolio",PLAN_PROMPT,_compact(dict(brief,**revision)),PLAN)
+            plan=ask("portfolio",proposal,_compact(dict(brief,**revision)),PLAN)
             entry=dict(plan=plan,totals={})
             state["history"].append(entry)
             try:
@@ -211,7 +276,7 @@ def run(setup,ask):
                 review=dict(approved=False,reason=str(error),objection="Commitment checks failed.",
                             change="Repair the proposal within the limits.")
             else:
-                review=checked(ask("portfolio_review",CRITIC,_compact(dict(brief,**entry,draft_number=attempt+1)),REVIEW),REVIEW)
+                review=checked(ask("portfolio_review",critique,_compact(dict(brief,**entry,draft_number=attempt+1)),REVIEW),REVIEW)
                 if not all(nonempty(review[k]) for k in ("reason","objection","change")):
                     review=dict(approved=False,reason="Review incomplete.",objection="Missing feedback.",
                                 change="Resubmit for independent review.")

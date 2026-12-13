@@ -43,7 +43,7 @@ class DirectorTests(TestCase):
         return out.getvalue()
 
     def start(self,*args):
-        self.cli("start","--assume-live","--mission",str(self.mission),"--cash","10",*args)
+        self.cli("start","--assume-live","--solo","--mission",str(self.mission),"--cash","10",*args)
         return Session(self.root,read(self.root/"private"/"teams"/"current.json")["id"])
 
     def tasks(self,s):
@@ -208,4 +208,92 @@ class DirectorTests(TestCase):
             provider.return_value.request.side_effect=ask
             state,_=s.decide()
         self.assertEqual(calls,["agenda","research","agenda","research","agenda","portfolio","portfolio_review"])
+        self.assertEqual(lead.verify_run(s),state)
+
+    def monthly(self,*args):
+        self.cli("start","--assume-live","--mission",str(self.mission),"--cash","10",*args)
+        return Session(self.root,read(self.root/"private"/"teams"/"current.json")["id"])
+
+    def test_independent_discovery_spends_one_slot_and_replays(self):
+        s=self.monthly("--questions","2")
+        task,=self.tasks(s)
+        self.assertEqual(task["stage"],"research")
+        self.assertEqual(task["payload"]["assignment"],"Public market scope\nResearch question\n"+director.SURVEY)
+        self.assertNotIn("Confidential",str(task))
+        self.respond(s,research(1))
+        decision,=self.tasks(s)
+        self.assertEqual(decision["payload"]["questions_left"],1)
+        self.assertEqual(decision["payload"]["sources"][0]["id"],"S1")
+        self.respond(s,choose("How rapidly does the best approach repeat?"))
+        self.respond(s,research(2))
+        final,=self.tasks(s)
+        self.assertEqual(final["stage"],"portfolio")
+        self.assertEqual([r["id"] for r in final["payload"]["sources"]],["S1","S2"])
+        self.respond(s,plan())
+        state=self.respond(s,REVIEW)
+        self.assertEqual(lead.verify_run(s),state)
+        self.assertEqual(sum(len(step["questions"]) for step in state["agenda"]),2)
+
+    def test_single_question_works_even_if_scan_returns_nothing(self):
+        s=self.monthly("--questions","1")
+        self.respond(s,dict(sources=[],gaps="No useful evidence"))
+        final,=self.tasks(s)
+        self.assertEqual(final["stage"],"portfolio")
+        self.assertEqual(final["payload"]["agenda"][0]["gaps"],"No useful evidence")
+
+    def test_notes_do_not_steer_public_research_or_change_on_restart(self):
+        notes=self.root/"founder.json"
+        note=dict(date="2020-02-05",source="Meeting",claim="A private theory")
+        put(notes,[note,dict(note,expires="2020-02-06",claim="Stale theory")])
+        s=self.monthly("--notes",str(notes),"--questions","2")
+        notes.unlink()
+        for reply in (research(1),choose("Who else has tried?"),research(2)):
+            self.assertNotIn("theory",str(self.tasks(s)))
+            self.respond(s,reply)
+        for reply in (plan(),REVIEW):
+            self.assertEqual(self.tasks(s)[0]["payload"]["prior_hypotheses"],[note])
+            self.respond(s,reply)
+        lead.verify_run(s)
+
+    def test_closed_study_never_schedules_discovery(self):
+        put(self.root/"seed",research(1))
+        s=self.monthly("--evidence",str(self.root/"seed"))
+        self.assertEqual(self.tasks(s)[0]["stage"],"portfolio")
+        self.assertNotIn("discovery",s.current()["setup"]["adaptive"])
+
+    def test_parallel_searches_share_scope_but_have_independent_inputs(self):
+        s=self.monthly("--questions","3")
+        batch=self.tasks(s)
+        self.assertEqual(len(batch),2)
+        self.assertEqual({task["payload"]["assignment"] for task in batch},
+                         {"Public market scope\nResearch question\n"+q
+                          for q in (director.SURVEY,director.OUTSIDE)})
+        for task in batch:
+            self.assertEqual(set(task["payload"]),{"assignment","as_of"})
+        self.respond(s,research(1),research(1))
+        agenda,=self.tasks(s)
+        self.assertEqual(agenda["payload"]["questions_left"],1)
+        self.assertEqual(len(agenda["payload"]["sources"]),1)
+        self.respond(s,choose(action="propose"))
+        self.respond(s,plan())
+        state=self.respond(s,REVIEW)
+        self.assertEqual(lead.verify_run(s),state)
+
+    def test_api_survey_grants_expire_before_follow_up(self):
+        from unittest.mock import patch
+        s=Session.new(self.root,PROFILE,None,dict(cash=0,minutes=0),"API",mission=self.mission,
+                      adaptive=dict(strategy=dict(cash=90,hours=None),autonomous=True,
+                                    discovery=True,model="mock",calls=7))
+        searches=[]
+        def ask(**task):
+            if task["stage"]=="research":
+                searches.append(task["payload"]["assignment"])
+                return research(len(searches))
+            if task["stage"]=="agenda":
+                return choose("New question?") if len(searches)==2 else choose(action="propose")
+            return plan() if task["stage"]=="portfolio" else REVIEW
+        with patch("icarus.meter.Provider") as provider:
+            provider.return_value.request.side_effect=ask
+            state,_=s.decide()
+        self.assertEqual(len(set(searches)),3)
         self.assertEqual(lead.verify_run(s),state)
