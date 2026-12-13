@@ -25,6 +25,10 @@ The table summarizes the [screening results](../icarus/routes.json). The team fr
 
 For the first eight jobs, supply facts in the goal, question, deliverable and numbered sources. The optional `data` field accepts a `gaps` string and `source_ids`, an allowlist of relevant, visible evidence IDs. An empty list supplies no source records. Omit the list for all visible sources. Candidates and their reviewer receive the same filtered records. Shared goal text and prior artifacts are still shared. Keep private details out of those fields. For example, a localization assignment should specify the locale and supported product experience. All jobs are optional. The existing community and creator workflows keep their evidence checks and original default pending stronger results. Creator scouting can handle a narrative assignment. Use `creators` for structured candidate records, consent filtering and comparable cost calculations.
 
+## Single reference
+
+Set `writer` to `focused` on a writing assignment from the first eight rows above. It uses the same generalist writer with just one file from the pinned set. The [two-product review](field-trials.md) tested the idea of a single relevant reference. The runtime verifies and loads that file. For store writing this option is specific to iOS. `compare` keeps its original three candidates and does not add a fourth call.
+
 ## Compare on an actual assignment
 
 Run the [fictional partnership and localization example](../examples/selection.json) through a host.

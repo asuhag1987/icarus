@@ -2,7 +2,7 @@
 
 The founder chooses the strategy. A specialist can prepare a test, ask for the minimum missing information or challenge an assumption. Use `python3 crew.py work` with a [private brief](../examples/brief.json) to go directly to the team. The optional lead does not have to approve or assign this work.
 
-See the [professional work samples](standard.md) for what remains to be proven in each job.
+The [latest tests](field-trials.md) cover all 16 jobs. See the [professional work samples](standard.md) for what remains to be proven in each job.
 
 ## Who handles each job
 

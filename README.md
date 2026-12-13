@@ -4,6 +4,8 @@ The founder sets strategy. Assign work directly to [16 specialists](docs/special
 
 [Reddit and Discord](docs/rooms.md) share the community specialist. Use `reddit` for original posts or promotion threads, `discord` for a specific showcase channel, and `community` for screening replies. The [offline example](examples/rooms.json) includes a successful draft and a hold on each platform.
 
+[Results for all 16 roles](docs/field-trials.md) · [Using Magister evidence](docs/magister-input.md) · [Structured assignment example](examples/desk-production.json)
+
 ## Try the team offline
 
 From a checkout on Linux or macOS with Python 3.10+, run the following commands.
