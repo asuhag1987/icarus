@@ -163,7 +163,10 @@ class Desk:
                     continue
             if len(drafts) < 3:
                 raise Pending()
-            winner, review = _review(private, dict(packet, assignment=assignment), drafts)
+            criteria = dict(packet, assignment=assignment)
+            if "production" in data:
+                criteria["production"] = data["production"]
+            winner, review = _review(private, criteria, drafts)
             if winner is None:
                 return dict(finding=review["decision"], work="Hold the handoff and review the competing work.",
                             source_ids=[], challenge=True, artifacts=[]), review

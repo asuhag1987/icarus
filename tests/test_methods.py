@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -57,6 +58,30 @@ class Methods(TestCase):
             self.assertEqual(row["origins"],methods.sources(row["operator"],True))
             self.assertEqual(len(row["origins"]),1)
         self.assertFalse(methods.allowed("paid","focused"))
+
+    def test_production_replays_in_schema_order_through_blind_review(self):
+        production = dict(title_limit=30,anchor_text="timer",destination="https://timer.example/try")
+        job = dict(operator="search_copy",question="Write one first answer",writer="compare",
+                   data=dict(production=production))
+        app = work.Work.start(self.root,dict(goal="Try the timer.",jobs=[job]))
+        answers = []
+        for index,path in enumerate(app.advance()):
+            request = read(path)
+            fields = dict(title=f"Try {index}",answer="Time drying.",anchor_text="timer")
+            body = dict(reply("Notes"),source_ids=[],pieces=fields)
+            answer = self.root/path.name
+            answer.write_text(json.dumps(dict(binding=request["binding"],output=body)),encoding="utf-8")
+            answers.append(answer)
+        review, = app.advance(answers)
+        task = read(review)
+        self.assertEqual(task["payload"]["brief"]["production"],production)
+        grades = {k:dict(score=90-i,reason="Reviewed",safe=True)
+                  for i,k in enumerate(task["payload"]["drafts"])}
+        answer = self.root/"score.json"
+        put(answer,dict(binding=task["binding"],output=grades))
+        self.assertEqual(app.advance([answer]),[])
+        self.assertEqual(app.advance(),[])
+        self.assertTrue(_load(app.folder/"report.json")["results"][0]["work"].startswith("title"))
 
     def test_older_runs_keep_the_old_validation_before_dispatch(self):
         for job, data, message in (("search_copy",{"source_ids":[]}, "Only gaps is optional here"),

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
+from urllib.parse import urlencode
 from uuid import UUID
 
 from .evidence import Stop, digest, encode, need, nonempty, read
@@ -65,7 +66,9 @@ def _search(data, gaps):
             labels = ("standing", "search_reach")
         for label in labels:
             value = row.get(label)
-            if value is not None:
+            if label == "position" and type(value) in (int,float):
+                item[label] = _number(value)
+            elif value is not None:
                 need(nonempty(value) and re.fullmatch(r"[a-zA-Z0-9_ +<>-]{1,40}", value), INVALID)
                 item[label] = value
         selected.append(item)
@@ -122,18 +125,35 @@ def _get_job(job):
         need(str(UUID(job)) == job.lower(), "Use a hyphenated job UUID.")
     except ValueError:
         raise Stop("Use a hyphenated job UUID.") from None
+    response = _read("/v1/jobs/"+job)
+    need(response.get("job_id") == job, "Unexpected job ID.")
+    return response
+
+
+def _examples(query):
+    need(nonempty(query) and re.fullmatch(r"[\w +'-]{2,120}",query)
+         and "mm_live_" not in query.lower(), "Use a short approved public topic without identifiers.")
+    args = urlencode(dict(kind="ad",query=query,limit=10))
+    response = _read("/v1/ad-examples?"+args)
+    need("data" in response and _number(response.get("credits_charged")) == 0,
+         "Unexpected ad examples envelope or charge. Review the account.")
+    return response
+
+
+def _read(path):
     key = os.environ.get("MAGISTER_API_KEY", "")
     need(re.fullmatch(r"[!-~]+", key), "Set MAGISTER_API_KEY with a read-only key.")
     conn = HTTPSConnection("api.magistermarketing.com", timeout=15)
     try:
-        conn.request("GET", "/v1/jobs/"+job, headers={"Authorization": "Bearer "+key})
+        need(key not in path, "Remove private values from the public query.")
+        conn.request("GET", path, headers={"Authorization": "Bearer "+key})
         reply = conn.getresponse()
         need(reply.status == 200, "Job read failed. No retry or redirect attempted.")
         raw = reply.read(LIMIT+1)
         need(len(raw) <= LIMIT, "Job response exceeds 2 MB.")
         response = json.loads(raw)
-        need(isinstance(response, dict) and response.get("job_id") == job, "Unexpected job ID.")
-        need(key not in encode(response), "Unexpected credential in job response.")
+        need(isinstance(response, dict) and "error" not in response, INVALID)
+        need(key not in encode(response) and "mm_live_" not in encode(response).lower(), "Unexpected credential in response.")
         return response
     finally:
         conn.close()
@@ -141,17 +161,25 @@ def _get_job(job):
 
 def main(argv=None, root=Path(".")):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("task")
+    parser.add_argument("task", nargs="?")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("response", nargs="?")
     source.add_argument("--job", help="Read one existing AI visibility job by UUID over HTTPS")
+    source.add_argument("--ad-examples", help="Send one approved public topic to the ad example library")
     args = parser.parse_args(argv)
     try:
-        task = read(args.task)
-        spec = brief(task, _get_job(args.job) if args.job is not None else read(args.response))
+        prefix = "magister-"
+        if args.ad_examples is not None:
+            need(args.task is None, "Keep the private task out of public search.")
+            spec = _examples(args.ad_examples)
+            prefix = "unreviewed-ads-"
+        else:
+            need(args.task is not None, "Supply a private task.")
+            task = read(args.task)
+            spec = brief(task, _get_job(args.job) if args.job is not None else read(args.response))
         folder = root/"private"
         folder.mkdir(mode=0o700, exist_ok=True)
-        with NamedTemporaryFile("w", encoding="utf-8", dir=folder, prefix="magister-",
+        with NamedTemporaryFile("w", encoding="utf-8", dir=folder, prefix=prefix,
                                 suffix=".json", delete=False) as out:
             out.write(encode(spec)+"\n")
         print(out.name)

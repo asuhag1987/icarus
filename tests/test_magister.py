@@ -84,6 +84,32 @@ class MagisterTest(unittest.TestCase):
             with self.assertRaises(Stop):
                 magister.brief(TASK, saved)
 
+    def test_numeric_rank_remains_numeric(self):
+        r = search(keywords=[dict(TERM,position=5)],partial=False,failed_sections=[])
+        row = magister.brief(TASK,r)
+        self.assertIn('"position": 5',row["sources"][0]["claim"])
+
+    @patch.dict(os.environ, {"MAGISTER_API_KEY":"test-for-mock-only"})
+    @patch("icarus.magister.HTTPSConnection")
+    def test_read_example_search_takes_only_explicit_topic(self, connection):
+        with self.assertRaises(Stop):
+            magister._examples("someone@example.org")
+        connection.assert_not_called()
+        client = connection.return_value
+        response = client.getresponse.return_value
+        response.status = 200
+        packet = dict(data=[],credits_charged=0,request_id="sample")
+        response.read.return_value = encode(packet).encode()
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()) as stream:
+            magister.main(["--ad-examples","piano lessons"],root=Path(folder))
+            path = Path(stream.getvalue().strip())
+            self.assertEqual(path.parent,Path(folder)/"private")
+            self.assertEqual(read(path),packet)
+        self.assertEqual(client.request.call_args.args,("GET","/v1/ad-examples?kind=ad&query=piano+lessons&limit=10"))
+        response.read.return_value = encode(dict(packet,credits_charged=1)).encode()
+        with self.assertRaises(Stop):
+            magister._examples("piano lessons")
+
     @patch.dict(os.environ, {"MAGISTER_API_KEY": "dummy-value-for-mock"})
     @patch("icarus.magister.HTTPSConnection")
     def test_single_read_and_refusals(self, connection):

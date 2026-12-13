@@ -64,7 +64,7 @@ def checked(role, cfg, fields):
         need(len(fields["invitation"]) <= cfg["limit"] and
              _tokens(fields["invitation"]) == _tokens(cfg["original"]),
              "Check invitation length and preserve the original placeholders.")
-    return "\n".join(f"{k.replace('_',' ')} — {v}" for k,v in fields.items())
+    return "\n".join(f"{k.replace('_',' ')} — {fields[k]}" for k in FIELDS[role])
 
 
 def produce(ask, stage, request, role, cfg):
