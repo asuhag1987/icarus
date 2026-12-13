@@ -83,7 +83,7 @@ def _inspect(row, claims):
     return notes, issues, draft
 
 
-def run(brief, data, ask):
+def run(brief, data, ask, *, edition=2):
     listings = data.get("listings", [])
     need(data.keys() <= {"listings"} and isinstance(listings, list) and len(listings) <= 8,
          "Give up to eight localized store listings.")
@@ -106,6 +106,17 @@ def run(brief, data, ask):
              and len(ids) == len(set(ids)), "Use distinct, visible source IDs for each listing.")
         refs.update(ids)
         notes, issues, draft = _inspect(row, [evidence[i] for i in ids])
+        if edition >= 2 and row["store"] == "ios" and not issues:
+            def words(value):
+                return re.findall(r"[^\W_]+", normalize("NFKC", value).casefold())
+            name = set(words(row["name"]))
+            seen_words, repeated = set(), set()
+            for word in words(row["keywords"]):
+                if word in name or word in seen_words:
+                    repeated.add(word)
+                seen_words.add(word)
+            if repeated:
+                notes.append("Review repeated words in the name or keywords · "+", ".join(sorted(repeated)))
         if issues:
             held.append(key)
         artifacts.append(dict(title=key+(" · corrections" if issues else " · checks"),

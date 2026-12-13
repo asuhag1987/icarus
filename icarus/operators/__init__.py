@@ -4,7 +4,7 @@ from copy import deepcopy
 from .. import methods
 from ..evidence import need, nonempty, public_text, validate_sources
 from ..model import TEXT, array, record, validate
-from . import ad_research, community, creators, paid, patterns, seo, social, store_check
+from . import ad_research, community, creators, paid, patterns, rooms, seo, social, store_check
 
 TEAM = {m.ID: m for m in (ad_research, community, creators, paid, patterns, seo, social, store_check)}
 TEAM.update((job, methods.Desk(job)) for job in methods.ROLES)
@@ -12,8 +12,11 @@ RESULT = record(finding=TEXT, work=TEXT, challenge={"type":"boolean"},
                 source_ids=array(TEXT), artifacts=array(record(title=TEXT, body=TEXT)))
 
 
-def catalog():
-    return {key:dict(job=m.DESCRIPTION, origins=list(m.SOURCES)) for key,m in TEAM.items()}
+def catalog(edition=2):
+    jobs = {key:dict(job=m.DESCRIPTION, origins=list(m.SOURCES)) for key,m in TEAM.items()}
+    if edition >= 2:
+        jobs["community"]["job"] += " For original posts use reddit or discord via data.platform and verified room rules."
+    return jobs
 
 
 def inputs(data):
@@ -45,7 +48,7 @@ def protect(sources, assignments, goal=""):
                 groups.union(row["source_id"], patterns._identity(row))
                 handle = community.fog.norm_text(row["account"]).lstrip("@")
                 accounts.setdefault(handle, set()).add(row["source_id"])
-        if key == "community":
+        if key == "community" and "platform" not in data:
             blocked.update(community.suppressed_sources(data, sources))
             posts.extend(data.get("posts", []))
             excluded.extend(data.get("exclude", []))
@@ -86,7 +89,7 @@ def visible(sources):
     return [r for r in sources if r["url"] != "https://excluded.invalid/"+r["id"]]
 
 
-def perform(operator, brief, data, ask, *, writer=None):
+def perform(operator, brief, data, ask, *, writer=None, edition=2):
     """Use the same implementation whether selected by the founder or the lead."""
     need(operator in TEAM and isinstance(data,dict), "Unknown operator or invalid job data.")
     module = TEAM[operator]
@@ -97,7 +100,8 @@ def perform(operator, brief, data, ask, *, writer=None):
     public_text([brief,data])
     brief, data = deepcopy(brief), deepcopy(data)
     protected = validate_sources(brief["sources"]) - validate_sources(visible(brief["sources"]))
-    if operator == "community":
+    room = operator == "community" and "platform" in data and edition >= 2
+    if operator == "community" and not room:
         for post in data.get("posts", []):
             need(post["rules"] not in protected, "Supply eligible reply rules.")
             if post["source"] in protected and "exclude" in data:
@@ -114,7 +118,7 @@ def perform(operator, brief, data, ask, *, writer=None):
         prefix = "creator" if operator == "creators" else operator
         need(stage.startswith(prefix+"_"),
              "Specialists may request private model work only.")
-        if operator not in methods.ROLES:
+        if operator not in methods.ROLES and not room:
             payload = dict(payload, operator=operator, upstream=list(module.SOURCES))
         return dispatch(stage=stage, instructions=instructions, payload=payload, schema=schema)
 
@@ -122,12 +126,19 @@ def perform(operator, brief, data, ask, *, writer=None):
     origins = list(module.SOURCES)
     if operator in methods.ROLES:
         dispatch = ask
-        result, selection = module.run(brief, data, private, writer)
+        result, selection = module.run(brief, data, private, writer, edition=edition)
         if writer not in ("compare", "library"):
             origins = []
     else:
         dispatch = methods.writer(ask, operator, writer)
-        result = module.run(brief, data, private)
+        if room:
+            need(writer == "standard", "Room drafts use the reviewed platform method.")
+            result = rooms.run(brief, data, private)
+            origins = list(rooms.ORIGINS[data["platform"]])
+        elif operator in ("creators", "paid", "social", "seo", "store_check", "community"):
+            result = module.run(brief, data, private, edition=edition)
+        else:
+            result = module.run(brief, data, private)
         if writer == "library":
             origins.extend(methods.sources(operator))
     validate(public_text(result), RESULT)

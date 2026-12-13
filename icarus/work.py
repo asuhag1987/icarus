@@ -29,6 +29,11 @@ def prepare(spec):
             need(nonempty(row.setdefault(k,"unknown")), "Check source metadata.")
     validate_sources(sources)
     for n, job in enumerate(jobs,1):
+        if isinstance(job,dict) and job.get("operator") in ("reddit","discord"):
+            data = job.setdefault("data", {})
+            need(isinstance(data,dict) and data.get("platform", job["operator"]) == job["operator"],
+                 "Match the community placement to the requested platform.")
+            data["platform"], job["operator"] = job["operator"], "community"
         need(isinstance(job,dict) and set(job) <= {"operator","question","deliverable","data",
              "cash","minutes","after","writer"} and nonempty(job.get("operator"))
              and (job["operator"] in operators.TEAM or job["operator"]=="specialist")
@@ -48,7 +53,7 @@ def prepare(spec):
     return public_text(dict(spec,sources=sources,cash=cash,minutes=spec.get("minutes",0)))
 
 
-def run_jobs(spec, as_of, ask, calls=0):
+def run_jobs(spec, as_of, ask, calls=0, *, edition=2):
     """Collect independent pending calls together. Downstream jobs wait for their inputs."""
     from .lead import _Transport
     used, results = set(), []
@@ -86,7 +91,7 @@ def run_jobs(spec, as_of, ask, calls=0):
                 brief["sources"]=operators.visible(brief["sources"])
                 result=drafting.specialist(brief,job["data"],drafting.writer(worker,mode))
             else:
-                result=operators.perform(key,brief,job["data"],worker,writer=mode)
+                result=operators.perform(key,brief,job["data"],worker,writer=mode,edition=edition)
             results.append(dict(result, allocation=allocation, **({"writer":mode} if "writer" in job else {})))
         except Pending:
             results.append(None)
@@ -118,7 +123,7 @@ class Work:
         need((not model and calls==0) or (nonempty(model) and type(calls) is int and 1<=calls<=119),
              "Pair an API model with an explicit call allowance. Omit both for host mode.")
         app = cls(root,uuid.uuid4().hex[:12])
-        setup = dict(id=app.run, mode="API" if model else "ChatGPT", created=timestamp(),
+        setup = dict(id=app.run, specialist_edition=2, mode="API" if model else "ChatGPT", created=timestamp(),
                      profile=dict(phase="prelaunch"), adaptive=dict(model=model,calls=calls,closed=True),
                      spec=prepare(spec))
         app.folder.mkdir(parents=True,exist_ok=False,mode=0o700)
@@ -136,7 +141,8 @@ class Work:
             record = self.folder/"report.json"
             exchange = Exchange(self.folder,self.run,callback(self) if live and not record.exists() else None)
             exchange.import_batch(files)
-            rows=run_jobs(spec,config["created"],exchange.ask,config["adaptive"]["calls"])
+            rows=run_jobs(spec,config["created"],exchange.ask,config["adaptive"]["calls"],
+                          edition=config.get("specialist_edition",1))
             if record.exists():
                 need(not exchange.queue and _load(record)["results"]==rows,"Cannot reproduce this work.")
             _seal(exchange.log,exchange.replies)

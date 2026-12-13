@@ -99,7 +99,7 @@
               3500
             ],
             "quote_usd": 95,
-            "rights": "One organic video, no paid usage",
+            "distribution": true, "rights": "One organic video, no paid usage",
             "contact": "Business form on S5"
           },
           {
@@ -111,7 +111,7 @@
               17000
             ],
             "quote_usd": 170,
-            "rights": "One organic video",
+            "distribution": true, "rights": "One organic video",
             "contact": "Studio form on S6"
           }
         ]

@@ -71,7 +71,7 @@ def _blocked(message):
                 source_ids=[], artifacts=[])
 
 
-def run(brief, data, ask):
+def run(brief, data, ask, *, edition=2):
     need(isinstance(data, dict) and set(data) <= {"platform", "destination", "voice", "feedback", "limit"},
          "Check the social job fields.")
     limit = data.get("limit", 6000)
@@ -108,6 +108,10 @@ def run(brief, data, ask):
         elif (_urls("\n".join(draft[k] for k in fields)) != {destination} or
               destination not in _urls(draft["post"] + "\n" + draft["path"])):
             reason = "Use only the approved destination. Include it in the post or exact reader path."
+        elif (edition >= 2 and draft["platform"].strip().casefold() in
+              ("youtube shorts", "tiktok", "instagram reels") and
+              (_urls(draft["post"]) or re.search(r"(?i)(?<!\w)(?:[\w-]+\.)+[a-z]{2,}\b|\w+://", draft["post"]))):
+            reason = "Keep the caption link-free. Show how to reach the profile link and put the exact URL in path."
         elif ids and not refs:
             reason = "Cite supporting evidence from the supplied sources."
         else:

@@ -97,6 +97,7 @@ def options(profile, limits, mode, turns=10, seed=None, model="", calls=0, strat
     if operate:
         from . import operators, methods
         config["operate"]=True
+        config["specialist_edition"]=2
         config["operators"]=operators.catalog()
         config["writers"]={key:methods.default(key) for key in methods.ROUTES}
         config["inputs"]=operators.inputs(inputs if inputs is not None else {})

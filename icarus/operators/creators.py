@@ -15,7 +15,7 @@ _BASE = "https://github.com/oratis/influencex/blob/97d3bcc0c650d6702b6c92b1378a3
 SOURCES = (_BASE + "instagram-discovery.js#L41-L51", _BASE + "roi-dashboard.js#L126-L135",
            "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/influencer-marketing/SKILL.md")
 _FIELDS = {"name", "source_id", "views", "quote_usd", "rights", "tags", "likes", "comments",
-           "contact", "opted_out"}
+           "contact", "opted_out", "distribution"}
 _REPLY = record(pick=TEXT, evidence=TEXT, reason=TEXT, inquiry=TEXT, creator_brief=TEXT,
                 invitation=TEXT, test=TEXT)
 # Procedure adapted from Marketing Skills: vet fit, separate distribution and
@@ -55,14 +55,14 @@ def _signals(row):
     return floor(min(60, len(set(row["tags"])) * 20) + boost + 0.5)
 
 
-def _estimate(row):
+def _estimate(row, edition=2):
     # Adapted from InfluenceX effectiveCpm. Substitute an all-in quote and the
     # median of comparable posts for actual spend and cumulative delivered views.
     views = row.get("views", [])
     typical = median(views) if views else None
     price = row.get("quote_usd")
     cost = None
-    if typical and price is not None:
+    if typical and price is not None and (edition < 2 or row.get("distribution") is True):
         cost = format(Decimal(str(price)) * 1000 / Decimal(str(typical)), ".2f")
     return dict(discovery_score=_signals(row), median_views=typical, scenario_usd_per_1k=cost)
 
@@ -87,6 +87,8 @@ def _check(row, ids):
     if row.get("quote_usd") is not None:
         _cents(row["quote_usd"])
     need(type(row.get("opted_out", False)) is bool, "Check creator eligibility.")
+    need(row.get("distribution") is None or type(row["distribution"]) is bool,
+         "Set distribution to true for a quoted creator placement, false for asset-only or null if unknown.")
     tags, views = row.get("tags", []), row.get("views", [])
     need(isinstance(tags, list) and all(map(nonempty, tags)) and isinstance(views, list)
          and all(type(n) is int and 0 <= n <= 10**12 for n in
@@ -94,7 +96,7 @@ def _check(row, ids):
          "Use matched topics and whole nonnegative creator metrics.")
 
 
-def run(brief, data, ask):
+def run(brief, data, ask, *, edition=2):
     need(isinstance(data, dict) and data.keys() <= {"candidates"}, "Supply a candidates list.")
     rows = data.get("candidates", [])
     need(isinstance(rows, list) and len(rows) <= 20, "Compare up to 20 creators per batch.")
@@ -108,15 +110,19 @@ def run(brief, data, ask):
         keys = {(k, row[k].strip().casefold()) for k in ("name", "source_id", "contact") if k in row}
         need(seen.isdisjoint(keys), "Resolve duplicate creators, routes and opt-outs before review.")
         seen.update(keys)
+        if edition >= 2 and row.get("distribution") is False:
+            continue
         if row.get("opted_out"):
             continue
         quote = row.get("quote_usd")
         if cap is not None and quote is not None and _cents(quote) > _cents(cap):
             excluded.append(sid)
             continue
-        candidates[sid] = dict(row, claim=claims[sid], **_estimate(row))
+        candidates[sid] = dict(row, claim=claims[sid], **_estimate(row, edition))
     if not candidates:
         why = "No eligible creator within the supplied limit." if rows else "No creator evidence supplied."
+        if edition >= 2 and rows and all(r.get("distribution") is False for r in rows):
+            why = "These quotes buy creative work only. No creator placement is included."
         return dict(finding=why, challenge=True, source_ids=excluded, artifacts=[],
                     work="Supply relevant creator work tied to source IDs and any public business routes. "
                          "Include comparable views, one-post quotes and rights if known. Exclude opt-outs.")
@@ -147,6 +153,8 @@ def run(brief, data, ask):
     gaps = [label for label, value in (("public business route", choice.get("contact")),
             ("all-in quote", price), ("rights", choice.get("rights")), ("cash limit", cap))
             if value is None]
+    if edition >= 2 and choice.get("distribution") is not True:
+        gaps.append("confirmation that the quote includes a post on the creator's account")
     check = "Obtain " + ", ".join(gaps) + ". " if gaps else ""
 
     def show(value):
@@ -157,6 +165,8 @@ def run(brief, data, ask):
               f" · {_sample(c.get('views', []))}"
               f" · USD per 1k historical views {show(c['scenario_usd_per_1k'])}"
               for key, c in candidates.items()]
+    if edition >= 2 and any(row.get("distribution") is False and not row.get("opted_out") for row in rows):
+        prices.append("Asset-only quotes omitted from distribution comparisons.")
     if excluded:
         prices.append("Over the cash limit — " + ", ".join(excluded))
     prices.append(f"Selected {sid} · {choice['name']} · {reply['evidence']}")

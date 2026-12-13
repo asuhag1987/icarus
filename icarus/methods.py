@@ -105,7 +105,7 @@ class Desk:
         self.ID, self.DESCRIPTION = job, ROLES[job]
         self.SOURCES = tuple(sources(job))
 
-    def run(self, brief, data, ask, mode):
+    def run(self, brief, data, ask, mode, *, edition=2):
         from .session import Pending
         need(set(data) <= {"gaps"} and isinstance(data.get("gaps",""),str),
              "Supply facts in the brief and sources. Only gaps is optional here.")
@@ -114,6 +114,8 @@ class Desk:
                           topic="", learn=False)
 
         def private(stage, **kw):
+            if edition >= 2 and stage == "specialist":
+                kw["payload"] = dict(kw["payload"], job=self.DESCRIPTION, as_of=brief["as_of"])
             return ask(stage=self.ID+"_"+stage, **kw)
 
         def draft(method):

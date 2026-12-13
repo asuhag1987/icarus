@@ -50,8 +50,8 @@ def _window(days, end, cap):
     return result
 
 
-def _terms(data, brief):
-    need(isinstance(data, dict) and set(data) <= {"daily", "daily_cap_usd", "platform", "destination"},
+def _terms(data, brief, edition=2):
+    need(isinstance(data, dict) and set(data) <= {"daily", "daily_cap_usd", "platform", "destination", "expansion"},
          "Supply one campaign with USD data.")
     if "destination" in data:
         try:
@@ -95,7 +95,24 @@ def _terms(data, brief):
     consider = bool(cap and delta is not None and delta <= 0 and
                     Decimal(now["spend_usd"]) * 100 >= 7 * cap and
                     Decimal(now["spend_usd"]) * prev["starts"] <= Decimal(prev["spend_usd"]) * now["starts"])
-    new_limit = consider or (not days and "daily_cap_usd" not in data)
+    # An improving cost ratio alone cannot authorize a larger planning limit.
+    # Check the predeclared decision rule against both closed periods.
+    if edition >= 2:
+        policy = data.get("expansion", {})
+        need(isinstance(policy, dict) and set(policy) <= {
+            "min_weekly_starts", "comparable", "mature", "max_daily_usd"},
+            "Check the declared expansion policy.")
+        for key in ("comparable", "mature"):
+            need(type(policy.get(key, False)) is bool, "Use boolean window checks.")
+        floor = policy.get("min_weekly_starts")
+        need(floor is None or type(floor) is int and floor > 0,
+             "Use a positive predeclared weekly first-use minimum.")
+        bound = _cents(policy.get("max_daily_usd", 0))
+        consider = bool(consider and policy.get("comparable") and policy.get("mature")
+                        and floor and min(now["starts"], prev["starts"]) >= floor and bound > cap)
+        if consider:
+            cap = bound
+    new_limit = (edition < 2 and consider) or (not days and "daily_cap_usd" not in data)
     return dict(current=now, previous=prev, cold_start=not days,
                 relative_cost_change=str(delta) if delta is not None else None,
                 expansion_candidate=consider, max_total_cents=ceiling,
@@ -131,8 +148,8 @@ first uses, stop condition and precise reversal. No forecasts or invented accoun
 Limit reason and access to 350 characters each and other text fields to 600 each."""
 
 
-def run(brief, data, ask):
-    terms = _terms(data, brief)
+def run(brief, data, ask, *, edition=2):
+    terms = _terms(data, brief, edition)
     ids = validate_sources(brief["sources"])
     payload = public_text(dict(brief=brief, conditions=terms,
                                setup={k:v for k,v in data.items() if k != "daily"}))
@@ -180,13 +197,21 @@ def run(brief, data, ask):
     if not brief["remaining"]["minutes"]:
         missing += " Supply available setup minutes."
     schedule = f"Daily cap USD {Decimal(rate)/100:.2f} for {days} days." if rate else "No flight scheduled."
-    settings = "\n\n".join([summary + missing, schedule, gate, reply["platform"], reply["settings"],
-                            "Required before launch\n"+reply["access"], "Decision\n"+reply["stop"],
-                            "Reversal\n"+reply["reversal"]])
+    fields = [summary + missing, schedule, gate, reply["platform"], reply["settings"],
+              "Required before launch\n"+reply["access"]]
+    if edition < 2:
+        fields.append("Decision\n"+reply["stop"])
+    fields.append("Reversal\n"+reply["reversal"])
+    settings = "\n\n".join(fields)
     production = (f"Setup estimate · {setup} minutes\n\n{reply['production']}"
                   f"\n\nFirst-use attribution\n{reply['attribution']}")
     if data.get("daily"):
         settings += f"\n\nPrior daily cap (USD) — {data.get('daily_cap_usd', 'unknown')}"
+        if edition >= 2:
+            if terms["expansion_candidate"]:
+                settings += "\nWithin the supplied expansion policy. Any increase still needs approval."
+            else:
+                settings += "\nNo increase. Verify comparable mature windows, the agreed first-use minimum and new cap."
         for w in (terms["previous"], terms["current"]):
             settings += f"\nWeek ending {w['end']} — {w['days']}/7 days"
             if w["days"] == 7:

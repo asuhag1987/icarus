@@ -81,7 +81,8 @@ class Paid(unittest.TestCase):
                 paid.run(BRIEF, SETUP, lambda **_:dict(DRAFT,**change))
 
     def test_coverage_and_cost_direction(self):
-        data = dict(SETUP,daily=rows(),daily_cap_usd=8)
+        data = dict(SETUP,daily=rows(),daily_cap_usd=8,
+                    expansion=dict(min_weekly_starts=7, comparable=True, mature=True, max_daily_usd=10))
         def ask(**task):
             terms = task["payload"]["conditions"]
             self.assertEqual(terms["current"]["cost_per_start_usd"],"4.000000")

@@ -122,7 +122,7 @@ def _hold(reason):
                      "Use source IDs and opaque network:handle keys. No messages sent.")
 
 
-def run(brief, data, ask):
+def run(brief, data, ask, *, edition=2):
     blocked = suppressed_sources(data, brief["sources"])
     posts = data.get("posts", [])
     if not posts or "exclude" not in data:
@@ -131,6 +131,12 @@ def run(brief, data, ask):
     today = fog.parse_day(brief["as_of"])
     need(today is not None, "Supply the date of this review.")
     rows, skips = _candidates(posts, sources, blocked, data.get("max_age_days", 30), today)
+    if edition >= 2:
+        for sid, row in list(rows.items()):
+            rule_date = fog.parse_day(sources[row["rules_id"]].get("published"))
+            if rule_date and rule_date > today:
+                del rows[sid]
+                skips.append(f"{sid} future rules")
     if not rows:
         return _hold("No current eligible requests. " + " | ".join(skips))
     destination = data.get("destination", "")

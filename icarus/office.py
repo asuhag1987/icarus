@@ -252,7 +252,8 @@ def run(setup,parent,ask,records):
                         from . import operators
                         config=setup["adaptive"]
                         need(not assignment["learn"], "Use a separate consultation for method research.")
-                        need(operators.catalog().get(key)==config["operators"][key],
+                        edition=config.get("specialist_edition",1)
+                        need(operators.catalog(edition).get(key)==config["operators"][key],
                              "Operator revision changed. Use the original worker.")
                         allocation=ctx["budget"]["by_experiment"][entry["experiment"]]
                         rows=state["sources"]
@@ -264,7 +265,7 @@ def run(setup,parent,ask,records):
                                    remaining=dict(cash=allocation["initial"],minutes=move["minutes"]))
                         method=config.get("writers",{}).get(key)
                         result=operators.perform(key,brief,config["inputs"].get(key,{}),worker,
-                                                 writer=method or "standard")
+                                                 writer=method or "standard",edition=edition)
                         if method:
                             result["writer"]=method
                         entry["expert"]=dict(result,role=key)

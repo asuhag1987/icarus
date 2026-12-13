@@ -140,12 +140,12 @@ def _analyze(pages):
                 continue
             metrics = (f"{clicks} clicks / {views} impressions · {clicks/views:.2%} CTR · "
                        f"average position {pos if pos is not None else 'unknown'}")
-            ranked.append((views-clicks, views, url, query, metrics, title))
+            ranked.append((views-clicks, views, url, query, metrics, title, pos))
     ranked.sort(key=lambda r: (-r[0], -r[1], r[2], r[3]))
     return ranked, holds
 
 
-def run(brief, data, ask):
+def run(brief, data, ask, *, edition=2):
     pages = data.get("pages", [])
     need(set(data) <= {"pages", "destination", "cta"} and isinstance(pages, list)
          and len(pages) <= 20, "Supply up to 20 pages, a destination and CTA.")
@@ -164,14 +164,23 @@ def run(brief, data, ask):
                     work="Supply an opted-in public HTTP 200 page with noindex checked and "
                          "query-level clicks and positive impressions from one reporting window.",
                     challenge=True, source_ids=[], artifacts=artifacts)
-    gap, _, url, query, metrics, title = ranked[0]
+    gap, _, url, query, metrics, title, position = ranked[0]
     finding = f"{url} · “{query}” · {metrics}. {gap} impressions without a click."
-    order = [f"{u} · {q}\n{m} · {g} without a click" for g, _, u, q, m, _ in ranked[:3]]
+    order = [f"{u} · {q}\n{m} · {g} without a click" for g, _, u, q, m, _, _ in ranked[:3]]
     artifacts.insert(0, dict(title=f"Search priorities · showing {len(order)} of {len(ranked)}",
                              body="\n\n".join(order)))
     change = "Keep the title and test the invitation after the opening answer."
     if gap and (not title or query.casefold() not in title.casefold()):
         change = f"Check that the page answers this query before testing <title>{escape(query)}</title>."
+    if edition >= 2:
+        if position is None:
+            change = "Check average position and search intent before proposing a title test."
+        elif position > 10:
+            change = "Review ranking, intent and the page's answer before testing a title. Compare similar positions."
+        else:
+            change = "Compare click rates at similar positions by device and market first. " + change
+        if any(r[3].casefold() == query.casefold() for r in ranked[1:]):
+            change += " Other pages also appear for this query. Compare their intent and canonical URLs."
     ready = bool(cta and target and target != _key(url))
     route = (f'After the first useful answer, place <a href="{escape(destination)}">{escape(cta)}</a>'
              if ready else "Supply an approved CTA and a distinct HTTPS trial destination.")

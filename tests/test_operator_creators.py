@@ -9,7 +9,7 @@ class CreatorTests(unittest.TestCase):
     def setUp(self):
         self.row = dict(name="Rain Notes", source_id="S1", views=[500, 1000, 50000],
                         tags=["garden", "rain"], likes=91, comments=9, quote_usd=25,
-                        contact="Public business form", rights="One organic post")
+                        contact="Public business form", rights="One organic post", distribution=True)
         self.brief = dict(goal="Help gardeners plan planting.", as_of="2026-12-13T12:00:00Z",
                           remaining=dict(cash=25, minutes=20), question="Who can show this?",
                           deliverable="Partnership test", sources=[
