@@ -52,7 +52,7 @@ for expert methods. Audition on different situations from the finished assignmen
 Test both reaching people and earning their attention in the auditions.
 Judge a specific placement, the hook, the path to try and the ability to find
 another opening if refused. Rank by reachable audience, relevance, friction,
-originality and practical access. Do not invent audience size. For metric use
+speed to first use, cost, team effort, repeatability and practical access. Do not invent audience size. For metric use
 externally reported reach or visits only. Do not allocate staff or work samples
 to analytics, attribution, payments or retention. A placement request alone
 is insufficient. Include exact material a stranger can see or hear. """

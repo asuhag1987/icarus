@@ -18,10 +18,12 @@ def arguments():
     for command in ("demo","start","live"):
         cmd=sub.add_parser(command)
         cmd.add_argument("--count",type=int,choices=range(1,6))
-        cmd.add_argument("--cash",type=float,default=100 if command=="demo" else 0)
-        cmd.add_argument("--minutes",type=int,default=120)
+        cmd.add_argument("--cash",type=float,default=100 if command=="demo" else None)
+        cmd.add_argument("--minutes",type=int,default=120 if command=="demo" else None)
         if command!="demo":
             cmd.add_argument("--mission",type=Path)
+            cmd.add_argument("--assume-live",action="store_true",
+                             help="Compare seven-day growth options. Request missing resources. Planning only.")
             cmd.add_argument("--turns",type=int,help="Maximum prelaunch decisions, including revisions.")
             cmd.add_argument("--evidence",type=Path,help="Use supplied research only, without web calls.")
         if command=="live":
@@ -79,6 +81,7 @@ def adaptive(session,args):
     from icarus import lead
     from icarus.session import _load
     cmd=args.command
+    strategy="strategy" in session.current()["setup"]["adaptive"]
     if cmd in ("report","status","qualify"):
         need(cmd!="qualify" or not (args.analytics or args.model or args.answers or args.allow_calls),
              "Select a fixed legacy study for analytics.")
@@ -88,13 +91,25 @@ def adaptive(session,args):
             lead.report(session,state)
         if cmd=="qualify":
             state=lead.verify_run(session)
-            print("Verified replay. Simulated observations only.")
+            print("Verified planning record. No market results." if strategy else
+                  "Verified replay. Simulated observations only.")
         files=sorted((session.folder/"requests").glob("*.json"))
     else:
         need(cmd in ("start","live","pending","reply","observe"),
              "This is a private decision exercise. No delivery or measurement.")
         observation=read(args.file) if cmd=="observe" else None
         state,files=session.decide(files=getattr(args,"files",()),observation=observation)
+    if strategy:
+        print("PLAN",session.run,state["status"])
+        for entry in state["history"]:
+            if entry.get("review",{}).get("approved"):
+                print("Proposed first test",entry["plan"]["pick"])
+            elif "review" in entry:
+                print("Revision",entry["review"]["reason"])
+        if files:
+            print(*files,sep="\n")
+        print(session.folder/"Team.html")
+        return
     print("SIMULATION",session.run,state["status"],state["remaining"])
     for i,entry in enumerate(state["history"],1):
         m=entry["move"]
@@ -140,9 +155,20 @@ def main(argv=None,root=ROOT):
             need(path.is_file(),"Supply a mandate with --mission. See README.md.")
             profile=read(path)
             mode="ChatGPT" if cmd=="start" else "API"
+            if args.assume_live:
+                need(profile.get("phase")=="prelaunch" and args.turns is None,
+                     "Use a private prelaunch mandate without --turns for planning.")
+                strategy=dict(cash=args.cash,hours=None if args.minutes is None else args.minutes/60)
+                args.cash=args.minutes=0
+            else:
+                strategy=None
+                if args.minutes is None:
+                    args.minutes=120
+                if args.cash is None:
+                    args.cash=0
         if cmd!="demo" and profile.get("phase")=="prelaunch":
             need(args.count is None,"Prelaunch staffing is dynamic. Bound decisions with --turns.")
-            options=dict(turns=10 if args.turns is None else args.turns,
+            options=dict(strategy=strategy,turns=10 if args.turns is None else args.turns,
                          seed=read(args.evidence) if args.evidence else None,
                          model=getattr(args,"model",""),calls=getattr(args,"allow_calls",0))
             if args.evidence:

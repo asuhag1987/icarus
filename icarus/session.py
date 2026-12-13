@@ -158,8 +158,8 @@ class Session:
             data=specification(app.run,count,profile,limits,skills,created or timestamp(),mode,history)
         if mission is not None:
             path = Path(mission).resolve()
-            data["mission"] = ("private/mission.json" if path == (app.root/"private/mission.json").resolve()
-                               else str(path))
+            base=app.root.resolve()
+            data["mission"]=str(path.relative_to(base)) if path.is_relative_to(base) else str(path)
             app.check_mission(data)
         if adaptive is None and not app.demo and profile.get("phase") == "prelaunch":
             from .drill import previous
@@ -172,6 +172,14 @@ class Session:
             need(not app.folder.exists(),"Run already exists.")
             app.folder.mkdir(mode=0o700)
             _seal(app.config,dict(setup=data,veterans=veterans))
+            if ("strategy" in data.get("adaptive",{}) and (app.home/"current.json").is_file()
+                    and not (app.home/"rehearsal.json").exists()):
+                previous=cls(root,read(app.home/"current.json")["id"])
+                old=previous.current()["setup"]
+                if old["profile"].get("phase")=="prelaunch" and "strategy" not in old.get("adaptive",{}):
+                    put(app.home/"rehearsal.json",dict(id=previous.run))
+            if "strategy" not in data.get("adaptive",{}) and profile.get("phase")=="prelaunch":
+                put(app.home/"rehearsal.json",dict(id=app.run))
             put(app.home/"current.json",dict(id=app.run))
         return app
 

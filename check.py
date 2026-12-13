@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 def snapshot(root, display=False, private=False):
     principles = (root / "AGENTS.md").read_text(encoding="utf-8")
     need(principles.strip(), "Missing build instructions.")
-    files = [root / "private" / name for name in ("mission.json", "ICARUS-CONTEXT.md")]
+    files = [root / "private" / name for name in ("mission.json", "ICARUS-CONTEXT.md", "launch.json")]
     notes = [p.read_text(encoding="utf-8") if p.exists() else None for p in files]
     if display:
         print(principles, flush=True)
@@ -48,6 +48,19 @@ def acquisition_check(root, *, required=False):
     if pointer.is_file():
         s=Session(root,read(pointer)["id"])
         setup=s.current()["setup"]
+        if "strategy" in setup.get("adaptive",{}):
+            from icarus.lead import verify_run
+            from icarus.session import _load
+            if (s.folder/"lead.json").is_file() and _load(s.folder/"lead.json")["status"]=="Reviewed plan":
+                verify_run(s)
+                print("Launch plan replayed. This does not establish acquisition.")
+            previous=pointer.with_name("rehearsal.json")
+            if not previous.is_file():
+                need(not required,failure)
+                print(failure)
+                return
+            s=Session(root,read(previous)["id"])
+            setup=s.current()["setup"]
         if "adaptive" in setup and setup["profile"]==profile and (s.folder/"lead.json").is_file():
             from icarus.lead import latest_attempt, verify_run
             from icarus.session import _load

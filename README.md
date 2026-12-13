@@ -2,6 +2,25 @@
 
 Icarus gives one Head of Growth responsibility for getting new people to discover a product and come try it. In prelaunch mode it makes one decision at a time. A failed attempt returns to the lead with the evidence and unused resources. A worker can challenge the assignment before the team invests more. No channel, audience or worker is mandatory.
 
+## Plan for launch before assigning work
+
+Use Python 3.10+ on Linux or macOS. Create a private JSON file such as `private/launch.json`. Set `phase` to `prelaunch` to keep delivery disabled. In `decision_context` describe the product as available, the goal, market and known constraints. Give `public_question` a standalone research question safe to share publicly. Leave past experiments, scoring keys and suggested tactics out of both fields.
+
+```sh
+python3 crew.py start --assume-live --mission private/launch.json
+python3 crew.py reply /path/to/answers/*.json
+python3 crew.py status
+python3 crew.py qualify
+```
+
+Use the host protocol below. Submit the entire outstanding batch together. Give the decision and the independent review to separate agents. Repeat until the run closes. Alternatively use `crew.py live --assume-live --mission private/launch.json --model "$MODEL" --allow-calls 10` with the provider setup below. Four isolated public assignments investigate comparable launches, benchmarks, replication limits and lower-cost counterexamples. A closed `--evidence FILE` run skips those searches.
+
+The Head compares materially different approaches on the same first seven days from approval. A start is a new person taking their first action in the product. The report separates the earliest likely start, volume, cash per start and starts per team hour. These are scenarios. Public results rarely establish the rate at which new visitors will take that action. The Head must identify assumptions, request concrete resources and name evidence that would change the decision. No route gets automatic credit for novelty or popularity.
+
+For planning only, omitted `--cash` and `--minutes` mean no cap has been supplied. Explicit values are hard ceilings in USD and total team minutes over the week. A zero limit is binding. An absent limit never authorizes an expense. Every feasible comparison includes labor. The software checks source references, ranges, unit rates, timing, limits and dominated choices. An independent reviewer challenges the underlying assumptions, acquisition mechanisms and arithmetic. The Head gets up to three drafts. Only `Reviewed plan` passed review. `Needs revision` or `Insufficient evidence` means there is no approved proposal. Replay checks the record irrespective of the verdict.
+
+Open the printed `Team.html` for assumptions, evidence, the first test, resource asks, thresholds and reviewer feedback. Planning cannot dispatch work, receive execution observations or satisfy the separate acquisition rehearsal check. Use the run ID to return to an earlier record.
+
 ## Start a private rehearsal
 
 Use Python 3.10+ on Linux or macOS. Create `private/mission.json` with three strings. Set `phase` to `prelaunch`. Put the objective, product facts, authority and current constraints in `decision_context`. Put a standalone, safe-to-publish research question in `public_question`. The private folder stays out of Git. There are no external marketing actions in this mode.
@@ -64,7 +83,7 @@ python3 crew.py qualify --analytics --answers /path/to/answers/*.json
 The first command emits independent requests. Use the same host protocol as preparation. Submit each full batch until the command prints Qualification.html. Give a worker only its own JSON. Use the same ticket for receipt recovery. Keep the answer key, other trials, and service files private. Reopening a completed run costs no calls.
 
 1. Diagnose the capability and minimum access from the assignment and audition. The current test service covers ordered funnels, original campaign attribution and paid retention. Hold unrelated tasks for a suitable test.
-2. Only the public topic labels and consulted public repository paths enter method searches. Look for primary references, then inspect three to five distinct GitHub owners and procedures. Check each file, repository stars, maintenance, license, issue or PR comments, and practitioner reports including Reddit and X. Mark missing evidence unknown. Host limits are five web operations for references, ten for the shortlist and eight per file review. Report consulted URLs exactly. A host attests retrieval. The API checks URLs against tool results. Neither proves that every summary is accurate.
+2. Only the public topic labels and consulted public repository paths enter method searches. Look for primary references, then inspect three to five distinct GitHub owners and procedures. Check each file, repository stars, maintenance, license, issue or PR comments, and independent practitioner reports in relevant communities. Mark missing evidence unknown. Host limits are five web operations for references, ten for the shortlist and eight per file review. Report consulted URLs exactly. A host attests retrieval. The API checks URLs against tool results. Neither proves that every summary is accurate.
 3. Compare every file. If two credible methods remain, write original individual procedures and a combined one. Never install or execute the retrieved material. Test them against a generalist. Each receives the same five synthetic cases through a private SQLite service. The evaluator checks actual writes, counts, decisions, denied access, lost receipts and unresolved writes before revealing method IDs. A deliberately weak control must fail. All five cases must pass. Ties favor the generalist, then a single file in shortlist order, then the combination.
 4. A matching prelaunch plan gets the most recent test findings. Only a winning procedure from revision-specific files can compete again for the same role and deliverable with an unchanged brief and catalog. It still faces a fresh audition. No automatic installation, live promotion or claim of business results follows.
 

@@ -6,6 +6,12 @@ result or a challenge from a specialist. Test for that behavior directly.
 An invitation, an audience and permission to reach it are different things.
 Preserve the distinction between evidence of interest, access and arrival.
 
+Compare the strongest established approach with credible alternatives.
+Judge speed to first use and to volume, marginal cash, team time, confidence
+and repeatability on a common outcome. Novelty earns no points. Distinguish
+resources worth requesting for launch from authorized limits in a rehearsal.
+A proposal never authorizes an action.
+
 Keep the founder's objective separate from hypotheses, prior campaigns and test
 fixtures. No mandatory tactic, role, format, job count or distribution channel.
 Allow the lead to do the work, research, bring in a specialist, change course or
