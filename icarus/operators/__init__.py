@@ -1,11 +1,13 @@
 """Approved local specialists. Jobs carry data, never code or tool permissions."""
 from copy import deepcopy
 
+from .. import methods
 from ..evidence import need, nonempty, public_text, validate_sources
 from ..model import TEXT, array, record, validate
-from . import community, creators, paid, patterns, seo, social
+from . import ad_research, community, creators, paid, patterns, seo, social, store_check
 
-TEAM = {m.ID: m for m in (community, creators, paid, patterns, seo, social)}
+TEAM = {m.ID: m for m in (ad_research, community, creators, paid, patterns, seo, social, store_check)}
+TEAM.update((job, methods.Desk(job)) for job in methods.ROLES)
 RESULT = record(finding=TEXT, work=TEXT, challenge={"type":"boolean"},
                 source_ids=array(TEXT), artifacts=array(record(title=TEXT, body=TEXT)))
 
@@ -84,10 +86,13 @@ def visible(sources):
     return [r for r in sources if r["url"] != "https://excluded.invalid/"+r["id"]]
 
 
-def perform(operator, brief, data, ask):
+def perform(operator, brief, data, ask, *, writer=None):
     """Use the same implementation whether selected by the founder or the lead."""
     need(operator in TEAM and isinstance(data,dict), "Unknown operator or invalid job data.")
     module = TEAM[operator]
+    if writer is None:
+        writer = methods.default(operator)
+    need(methods.allowed(operator, writer), "No reviewed method for this job.")
     validate_sources(brief["sources"])
     public_text([brief,data])
     brief, data = deepcopy(brief), deepcopy(data)
@@ -109,11 +114,22 @@ def perform(operator, brief, data, ask):
         prefix = "creator" if operator == "creators" else operator
         need(stage.startswith(prefix+"_"),
              "Specialists may request private model work only.")
-        return ask(stage=stage, instructions=instructions,
-                   payload=dict(payload, operator=operator, upstream=list(module.SOURCES)),
-                   schema=schema)
+        if operator not in methods.ROLES:
+            payload = dict(payload, operator=operator, upstream=list(module.SOURCES))
+        return dispatch(stage=stage, instructions=instructions, payload=payload, schema=schema)
 
-    result = module.run(brief, data, private)
+    selection = None
+    origins = list(module.SOURCES)
+    if operator in methods.ROLES:
+        dispatch = ask
+        result, selection = module.run(brief, data, private, writer)
+        if writer not in ("compare", "library"):
+            origins = []
+    else:
+        dispatch = methods.writer(ask, operator, writer)
+        result = module.run(brief, data, private)
+        if writer == "library":
+            origins.extend(methods.sources(operator))
     validate(public_text(result), RESULT)
     refs = result["source_ids"]
     need(len(set(refs)) == len(refs) and set(refs) <= ids, "Unknown or repeated evidence.")
@@ -122,4 +138,6 @@ def perform(operator, brief, data, ask):
     need((result["challenge"] or result["artifacts"]) and
          all(nonempty(a["title"]) and nonempty(a["body"]) for a in result["artifacts"]),
          "Return actual work or give a specific blocker.")
-    return dict(result, operator=operator, question=brief["question"], origins=list(module.SOURCES))
+    if selection:
+        result["comparison"] = selection
+    return dict(result, operator=operator, question=brief["question"], origins=origins)

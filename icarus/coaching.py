@@ -33,6 +33,9 @@ def _request(job, run):
     elif not specialist["eligible"]:
         gap = "Specialist below the qualification threshold"
         request = "Source a reviewed alternative and test it on a fresh equivalent task."
+    elif audition["winner"] is None:
+        gap = "Eligible methods tied"
+        request = "Hold the decision and compare tied methods on a new blind sample."
     else:
         gap = "Insufficient advantage over the generalist"
         request = "Keep the generalist unless a different method earns its place in a blind retest."

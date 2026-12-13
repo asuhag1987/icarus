@@ -95,9 +95,10 @@ def options(profile, limits, mode, turns=10, seed=None, model="", calls=0, strat
         config["compare"]=True
     need(inputs is None or (operate and seed is not None), "Private inputs need a fixed evidence set.")
     if operate:
-        from . import operators
+        from . import operators, methods
         config["operate"]=True
         config["operators"]=operators.catalog()
+        config["writers"]={key:methods.default(key) for key in methods.ROUTES}
         config["inputs"]=operators.inputs(inputs if inputs is not None else {})
         if inputs:
             protected=operators.protect(checked_seed["sources"],inputs.items(),profile.get("decision_context",""))
@@ -160,7 +161,8 @@ def short(entry):
     # Keep decisions and evidence visible without resending raw research transcripts.
     out=dict(move={k:v for k,v in entry["move"].items() if v or k in ("minutes","cash")})
     if "expert" in entry:
-        out["expert"]={k:v for k,v in entry["expert"].items() if k not in ("evidence","origins")}
+        out["expert"]={k:v for k,v in entry["expert"].items()
+                       if k not in ("evidence","origins","comparison")}
         expert=out["expert"]
         if len(encode(expert.get("artifacts",[])))>8000:
             expert["artifacts"]=[dict(title=a["title"],body=a["body"][:300])

@@ -140,7 +140,7 @@ def advance(session,files=(),*,callback=None,mode="Host"):
         session.check_skills(setup)
         if not marker.exists():
             _seal(marker,dict(team=digest(state),mission=digest(setup["profile"]),created=timestamp(),
-                              seed=secrets.token_hex(16),mode=mode))
+                              seed=secrets.token_hex(16),mode=mode,selection="equal"))
         cfg=_load(marker)
         need(cfg["team"]==digest(state) and
              cfg["mission"]==digest(setup["profile"]), "Training inputs changed.")
@@ -158,7 +158,7 @@ def advance(session,files=(),*,callback=None,mode="Host"):
             rows=_batch(rows,lambda j:_research(j,ask,cfg["created"]))
             rows=_batch(rows,lambda j:_train(j,ask))
             from .lab_exam import compete
-            rows=_batch(rows,lambda j:compete(folder,cfg["seed"],j,ask))
+            rows=_batch(rows,lambda j:compete(folder,cfg["seed"],j,ask,legacy="selection" not in cfg))
         except Pending:
             session.check_mission(setup)
             _seal(ex.log,ex.replies)
@@ -201,7 +201,9 @@ def previous(home, profile, skills):
 
 
 def _lesson(row, worker):
-    winner = row["winner"]
+    # A historical tie may have been resolved by name or shortlist order. Do
+    # not turn it into a preference when creating a new team.
+    winner = row["winner"] if sum(c["qualified"] for c in row["candidates"]) == 1 else None
     method = row["method"]
     def misses(candidate):
         fields = set()

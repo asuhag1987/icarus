@@ -1,0 +1,270 @@
+{
+  "social": {
+    "briefs": 12,
+    "means": {
+      "generalist": 93.33,
+      "incumbent": 87.67,
+      "adapted": 86.62,
+      "library": 90.42
+    },
+    "per_judge": [
+      {
+        "generalist": 93.17,
+        "incumbent": 87.58,
+        "adapted": 86.33,
+        "library": 91.08
+      },
+      {
+        "generalist": 93.5,
+        "incumbent": 87.75,
+        "adapted": 86.92,
+        "library": 89.75
+      }
+    ],
+    "eligible": {
+      "generalist": true,
+      "incumbent": true,
+      "adapted": true,
+      "library": true
+    },
+    "recommendation": "generalist"
+  },
+  "ad_analysis": {
+    "briefs": 2,
+    "means": {
+      "generalist": 89.5,
+      "incumbent": 90.75,
+      "library": 95.0
+    },
+    "per_judge": [
+      {
+        "generalist": 88.5,
+        "incumbent": 89.0,
+        "library": 94.5
+      },
+      {
+        "generalist": 90.5,
+        "incumbent": 92.5,
+        "library": 95.5
+      }
+    ],
+    "eligible": {
+      "generalist": true,
+      "incumbent": true,
+      "library": true
+    },
+    "recommendation": "library"
+  },
+  "listening": {
+    "briefs": 2,
+    "means": {
+      "generalist": 90.0,
+      "incumbent": 95.5,
+      "library": 94.5
+    },
+    "per_judge": [
+      {
+        "generalist": 90.5,
+        "incumbent": 95.0,
+        "library": 94.0
+      },
+      {
+        "generalist": 89.5,
+        "incumbent": 96.0,
+        "library": 95.0
+      }
+    ],
+    "eligible": {
+      "generalist": true,
+      "incumbent": true,
+      "library": true
+    },
+    "recommendation": "incumbent"
+  },
+  "store_copy": {
+    "briefs": 2,
+    "means": {
+      "generalist": 86.5,
+      "incumbent": 93.0,
+      "library": 90.75
+    },
+    "per_judge": [
+      {
+        "generalist": 85.5,
+        "incumbent": 91.0,
+        "library": 90.5
+      },
+      {
+        "generalist": 87.5,
+        "incumbent": 95.0,
+        "library": 91.0
+      }
+    ],
+    "eligible": {
+      "generalist": true,
+      "incumbent": true,
+      "library": true
+    },
+    "recommendation": "incumbent"
+  },
+  "creator_scout": {
+    "briefs": 2,
+    "means": {
+      "generalist": 95.5,
+      "incumbent": 92.75,
+      "library": 93.0
+    },
+    "per_judge": [
+      {
+        "generalist": 95.0,
+        "incumbent": 91.0,
+        "library": 93.5
+      },
+      {
+        "generalist": 96.0,
+        "incumbent": 94.5,
+        "library": 92.5
+      }
+    ],
+    "eligible": {
+      "generalist": true,
+      "incumbent": true,
+      "library": true
+    },
+    "recommendation": "generalist"
+  },
+  "localization": {
+    "briefs": 2,
+    "means": {
+      "generalist": 91.5,
+      "incumbent": 93.0,
+      "library": 95.25
+    },
+    "per_judge": [
+      {
+        "generalist": 91.0,
+        "incumbent": 93.0,
+        "library": 94.5
+      },
+      {
+        "generalist": 92.0,
+        "incumbent": 93.0,
+        "library": 96.0
+      }
+    ],
+    "eligible": {
+      "generalist": true,
+      "incumbent": true,
+      "library": true
+    },
+    "recommendation": "library"
+  },
+  "partnerships": {
+    "briefs": 2,
+    "means": {
+      "generalist": 93.25,
+      "incumbent": 91.0,
+      "library": 93.5
+    },
+    "per_judge": [
+      {
+        "generalist": 92.0,
+        "incumbent": 92.5,
+        "library": 93.0
+      },
+      {
+        "generalist": 94.5,
+        "incumbent": 89.5,
+        "library": 94.0
+      }
+    ],
+    "eligible": {
+      "generalist": true,
+      "incumbent": true,
+      "library": true
+    },
+    "recommendation": null
+  },
+  "ai_search": {
+    "briefs": 2,
+    "means": {
+      "generalist": 93.75,
+      "incumbent": 92.5,
+      "library": 91.0
+    },
+    "per_judge": [
+      {
+        "generalist": 95.0,
+        "incumbent": 91.5,
+        "library": 91.5
+      },
+      {
+        "generalist": 92.5,
+        "incumbent": 93.5,
+        "library": 90.5
+      }
+    ],
+    "eligible": {
+      "generalist": true,
+      "incumbent": true,
+      "library": true
+    },
+    "recommendation": null
+  },
+  "search_copy": {
+    "briefs": 2,
+    "means": {
+      "generalist": 92.75,
+      "incumbent": 94.25,
+      "library": 96.5
+    },
+    "per_judge": [
+      {
+        "generalist": 92.5,
+        "incumbent": 94.5,
+        "library": 96.0
+      },
+      {
+        "generalist": 93.0,
+        "incumbent": 94.0,
+        "library": 97.0
+      }
+    ],
+    "eligible": {
+      "generalist": true,
+      "incumbent": true,
+      "library": true
+    },
+    "recommendation": "library"
+  },
+  "paid": {
+    "briefs": 3,
+    "means": {
+      "generalist": 98.0,
+      "incumbent": 94.33,
+      "Marketing Skills": 93.67,
+      "platform": 92.5
+    },
+    "per_judge": [
+      {
+        "generalist": 97.67,
+        "incumbent": 93.33,
+        "Marketing Skills": 93.0,
+        "platform": 92.33
+      },
+      {
+        "generalist": 98.33,
+        "incumbent": 95.33,
+        "Marketing Skills": 94.33,
+        "platform": 92.67
+      }
+    ],
+    "eligible": {
+      "generalist": true,
+      "incumbent": true,
+      "Marketing Skills": true,
+      "platform": true
+    },
+    "recommendation": "generalist"
+  }
+}

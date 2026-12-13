@@ -1,0 +1,121 @@
+{
+  "revision": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+  "by_job": {
+    "ad_analysis": [
+      "reverse-engineer-marketing",
+      "hidden-signals"
+    ],
+    "listening": [
+      "social",
+      "listening"
+    ],
+    "store_copy": [
+      "aso",
+      "apple-specs",
+      "google-play-specs"
+    ],
+    "creator_scout": [
+      "influencer-marketing",
+      "ugc-creator-program"
+    ],
+    "localization": [
+      "copywriting",
+      "international-seo"
+    ],
+    "partnerships": [
+      "co-marketing",
+      "partnership-types"
+    ],
+    "ai_search": [
+      "ai-seo",
+      "answer-accuracy"
+    ],
+    "search_copy": [
+      "seo-audit",
+      "title-tags"
+    ],
+    "social": [
+      "social",
+      "platforms",
+      "short-form-video"
+    ]
+  },
+  "files": {
+    "reverse-engineer-marketing": {
+      "source": "skills/reverse-engineer-marketing/SKILL.md",
+      "sha256": "94d6c05325429d4de25397c634ba2146652b53e8bf06b22ec982d16462967f33"
+    },
+    "hidden-signals": {
+      "source": "skills/reverse-engineer-marketing/references/hidden-signals.md",
+      "sha256": "1b0c355019fcdf4ae319211a983b2c926f1094a47cd286604fc3879539a8ec57"
+    },
+    "social": {
+      "source": "skills/social/SKILL.md",
+      "sha256": "3186ee1abb1f62016555ee04166d04065730826752418621868a7b2a44d88460"
+    },
+    "listening": {
+      "source": "skills/social/references/listening.md",
+      "sha256": "59db8bc4b2d8520b39698c07cf9561795fe1850fea217e3aa33d7821b56b2211"
+    },
+    "aso": {
+      "source": "skills/aso/SKILL.md",
+      "sha256": "6ac626df25669b4072244e067c197eda372635d6352e6206809bc5b135e28a15"
+    },
+    "apple-specs": {
+      "source": "skills/aso/references/apple-specs.md",
+      "sha256": "92a14c9ddc613466d8a028ffea31dbcd7974e616017b781287b63b0ccba4812d"
+    },
+    "google-play-specs": {
+      "source": "skills/aso/references/google-play-specs.md",
+      "sha256": "8a47707817aa40684f51ccc16e8b718ca6acaa27e3b1a00d2fdc21dd63b6ad9e"
+    },
+    "influencer-marketing": {
+      "source": "skills/influencer-marketing/SKILL.md",
+      "sha256": "367e9ee7a88ca9280206858e76d795dc89eaea2a2ddaa6786ece8a089c11e4e5"
+    },
+    "ugc-creator-program": {
+      "source": "skills/influencer-marketing/references/ugc-creator-program.md",
+      "sha256": "8bb429d14c0e6a7f631a79652152de67a19e071c82d9a7b55543fd0cc7ad038b"
+    },
+    "copywriting": {
+      "source": "skills/copywriting/SKILL.md",
+      "sha256": "209ca5af0bd4ee9564167ceb2d7e30f7a04da9da5a95c6f533a664469475a3c1"
+    },
+    "international-seo": {
+      "source": "skills/seo-audit/references/international-seo.md",
+      "sha256": "0f5a081ecbf134030ccc0157a66f3dd0474b651c4f0a4422e5739605ddc1d432"
+    },
+    "co-marketing": {
+      "source": "skills/co-marketing/SKILL.md",
+      "sha256": "906c48e61f49c7c94e4e0c3bfdad9556c31b8c9312b55bb762df393dfa205adc"
+    },
+    "partnership-types": {
+      "source": "skills/co-marketing/references/partnership-types.md",
+      "sha256": "1f9d48e29097149530bdfe7b1c553f4b35f64486be86a2c72ca9165c6c2298c4"
+    },
+    "ai-seo": {
+      "source": "skills/ai-seo/SKILL.md",
+      "sha256": "7349f8b38c0b49b10e104b215b08c257ab225ca45c144feb8da6bb9ccb57961c"
+    },
+    "answer-accuracy": {
+      "source": "skills/ai-seo/references/answer-accuracy.md",
+      "sha256": "4d72463ec0adbde5054350c367e8f3d22a3c941bcf5b5cd822d492813481fd0c"
+    },
+    "seo-audit": {
+      "source": "skills/seo-audit/SKILL.md",
+      "sha256": "050b9f238dc28061f76dc6645cd43b628f3adbc9de53983d6cc1d55a9692fcde"
+    },
+    "title-tags": {
+      "source": "skills/seo-audit/references/title-tags.md",
+      "sha256": "c40b3c6af3600ca15670db8eb81000c7ca6fa25265a6550ccc630f53db3fcf51"
+    },
+    "platforms": {
+      "source": "skills/social/references/platforms.md",
+      "sha256": "bb8c2f466184518a1290edbea99eef6b7dcad8e1f8091453d4dc5a21831b66b9"
+    },
+    "short-form-video": {
+      "source": "skills/social/references/short-form-video.md",
+      "sha256": "065366f6280fa9f0102e8a4949cbfd331dce670eb461c48d11f5df4596651142"
+    }
+  }
+}

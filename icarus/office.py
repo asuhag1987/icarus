@@ -262,7 +262,11 @@ def run(setup,parent,ask,records):
                         brief=dict(goal=ctx["goal"], sources=rows, as_of=setup["created"],
                                    question=assignment["question"],deliverable=assignment["deliverable"],
                                    remaining=dict(cash=allocation["initial"],minutes=move["minutes"]))
-                        result=operators.perform(key,brief,config["inputs"].get(key,{}),worker)
+                        method=config.get("writers",{}).get(key)
+                        result=operators.perform(key,brief,config["inputs"].get(key,{}),worker,
+                                                 writer=method or "standard")
+                        if method:
+                            result["writer"]=method
                         entry["expert"]=dict(result,role=key)
                     else:
                         entry["expert"]=consult(worker,deepcopy(ctx),assignment,setup["created"])

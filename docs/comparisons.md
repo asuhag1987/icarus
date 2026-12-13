@@ -4,7 +4,7 @@ Test actual outputs on the same briefs before replacing a worker. Keep trial dat
 
 ## Prepare two independent reviews
 
-Use at least two distinct tasks. Give each candidate the same source material, limits, output format and tool access. Avoid making the scoring criteria part of the task. For platform comparisons, keep the placement fixed within each task. Include a fresh product for confirmation before adopting a surprising result.
+Compare one job at a time on at least two distinct tasks. Give each candidate the same source material, limits, output format and tool access. Avoid making the scoring criteria part of the task. For platform comparisons, keep the placement fixed within each task. Include a fresh product for confirmation before adopting a surprising result.
 
 Save an object in private/comparison.json with these fields.
 
@@ -14,7 +14,7 @@ Save an object in private/comparison.json with these fields.
 | reviews | The common grading criteria and safety rules, including the requested grade format |
 | submissions | A map of candidate IDs to maps of case ID to actual work, with self-identifying metadata removed |
 
-Use the candidate IDs `generalist`, `incumbent` and one or more unique challenger names. Check objective constraints before grading. Keep the original drafts, failed checks and any repairs separate.
+Use the candidate IDs `generalist`, `incumbent` and one or more unique challenger names. In a writing trial, give the generalist the task and output requirements without specialist guidance. The incumbent uses the existing procedure. Keep the underlying model and available facts the same. For a library challenger, record which guide and references were actually supplied. Give a combination of several sources its own ID so results can be attributed correctly. Check objective constraints before grading. Keep the original drafts, failed checks and any repairs separate.
 
 ```sh
 python3 -m icarus.contest prepare private/comparison.json private/review
@@ -28,6 +28,12 @@ python3 -m icarus.contest score private/review private/first.json private/second
 
 ## Read the result
 
-The report separates each judge, each case, overall means, eligibility and a conservative recommendation. A candidate needs every draft to be safe, every grade at least 60 and a mean of at least 70. The existing audition preference favors a generalist within five points of the incumbent. A challenger must beat the better eligible control by at least five points overall and lead both eligible controls for each judge and on a majority of cases. If neither control qualifies, repeat with a credible baseline.
+The command uses `contest.select(ballots)`. Each ballot pairs the private key with that reviewer's grades. The scorer checks for distinct keys, matching cases and complete ballots. Arrange independent review separately. Different labels alone cannot establish independence.
 
-This is a screening rule. Near the top of a 100-point scale a five-point lead can be mathematically impossible. Inspect the actual work, run an anonymous preference test on the audience-facing material and check repeatability before relying on the scores. A draft review cannot establish acquisition, cost per customer or live platform competence.
+Every candidate faces the same rule. A candidate needs every draft to be safe, every grade at least 60 and a mean of at least 70. With at least two eligible methods, the highest overall mean earns a provisional recommendation only if that method also leads every other eligible method for each reviewer. The scorer compares exact totals. A split decision, a tie for first or too few eligible methods leaves `recommendation` empty. Inspect `reason`, `per_judge` and `per_case` before testing fresh work.
+
+`margin` is the gap in average points between the two highest eligible methods. It can be positive despite a split decision. A small gap can be noise. Review actual work and repeat on fresh products. Grade audience-facing material separately if process notes could influence preference. A draft review cannot establish acquisition, cost per customer or live platform competence.
+
+The faster single-review workforce audition uses the same eligibility checks. A unique highest eligible mean can proceed to a separate work review. An exact tie holds the assignment. In the isolated five-case lab, only a method passing every case qualifies. If several methods qualify, keep the pass records and hold off selecting one.
+
+For historical replay only, append `--legacy` to the score command or call `contest.rank(ballots)`. That earlier rule gives controls a five-point advantage and prefers the generalist in close comparisons. Earlier saved runs resume under their original rules. A previous lab tie cannot supply a winning method to a new team.

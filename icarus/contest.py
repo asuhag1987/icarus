@@ -2,7 +2,7 @@
 import json
 from random import Random, SystemRandom
 
-from .audition import _select
+from .audition import _legacy_select, _screen
 from .evidence import Stop, need, nonempty, public_text
 from .model import TEXT, record, validate
 
@@ -87,7 +87,7 @@ def _decode(ballots):
 
 def _recommend(trials, by_judge, by_case):
     # The audition rule gives the generalist the benefit of a close comparison.
-    fallback, _, _ = _select(trials[:2])
+    fallback, _, _ = _legacy_select(trials[:2])
     if fallback is None:
         return None, "Neither control qualified. Repeat with a usable comparison."
     controls = [t["id"] for t in trials[:2] if t["eligible"]]
@@ -116,33 +116,58 @@ def _recommend(trials, by_judge, by_case):
     return best, "Led eligible controls by at least five overall and won with every judge and on most cases."
 
 
-def rank(ballots):
-    """Score (private key, grades) pairs equally. Per-judge means follow input order.
-
-    Grades mirror each key with a score (integer 0–100), safe (bool) and reason
-    (text) in place of each candidate ID. Eligibility uses audition thresholds.
-    A tied challenger lead retains the preferred control. If neither control
-    qualifies, the recommendation is None.
-    """
+def _scores(ballots):
     candidates, judges = _decode(ballots)
     cases = sorted(judges[0])
     trials = [dict(id=name, grades=[judge[case][name] for judge in judges for case in cases])
               for name in candidates]
-    _, _, means = _select(trials)
+    _, _, means = _screen(trials)
     # Compare integer totals before rounding any displayed averages.
     by_judge = [{name: sum(judge[c][name]["score"] for c in cases) for name in candidates}
                 for judge in judges]
     by_case = {c: {name: sum(judge[c][name]["score"] for judge in judges) for name in candidates}
                for c in cases}
-    recommendation, reason = _recommend(trials, by_judge, by_case)
 
     def averages(row, count):
         return {name: round(score / count, 2) for name, score in row.items()}
 
-    return dict(means=means, per_judge=[averages(row, len(cases)) for row in by_judge],
-                per_case={c: averages(row, len(judges)) for c, row in by_case.items()},
-                eligible={t["id"]: t["eligible"] for t in trials},
-                recommendation=recommendation, reason=reason)
+    report = dict(means=means, per_judge=[averages(row, len(cases)) for row in by_judge],
+                  per_case={c: averages(row, len(judges)) for c, row in by_case.items()},
+                  eligible={t["id"]: t["eligible"] for t in trials})
+    return report, trials, by_judge, by_case
+
+
+def select(ballots):
+    """Compare one job using equal rules for every method, with no control bonus.
+
+    Each ballot pairs an anonymous key with grades. The caller must arrange
+    independent review of the same work. Distinct keys alone cannot prove it.
+    A recommendation is provisional and never grants permission to act.
+    """
+    report, _, by_judge, by_case = _scores(ballots)
+    need(len(by_judge) >= 2 and len(by_case) >= 2,
+         "Compare at least two cases with two independent reviewers.")
+    qualified = [name for name, ok in report["eligible"].items() if ok]
+    report.update(recommendation=None, margin=None)
+    if len(qualified) < 2:
+        return dict(report, reason="Fewer than two methods qualified. Retest with a viable comparison.")
+    totals = {name: sum(row[name] for row in by_judge) for name in qualified}
+    first, second = sorted(qualified, key=totals.get, reverse=True)[:2]
+    gap = totals[first] - totals[second]
+    report["margin"] = gap / (len(by_judge) * len(by_case))
+    if gap == 0:
+        return dict(report, reason="Eligible leaders tied. Try new briefs before choosing.")
+    if any(row[first] <= row[other] for row in by_judge for other in qualified if other != first):
+        return dict(report, reason="Reviewers split or tied on the leader. Compare fresh work.")
+    return dict(report, recommendation=first,
+                reason="Provisional lead with every reviewer. Confirm on fresh work before relying on it.")
+
+
+def rank(ballots):
+    """Replay the legacy control-preference rule. Use select() for new decisions."""
+    report, trials, by_judge, by_case = _scores(ballots)
+    recommendation, reason = _recommend(trials, by_judge, by_case)
+    return dict(report, recommendation=recommendation, reason=reason)
 
 
 def main(argv=None):
@@ -162,6 +187,8 @@ def main(argv=None):
     result.add_argument("folder", type=Path)
     result.add_argument("first", type=Path)
     result.add_argument("second", type=Path)
+    result.add_argument("--legacy", action="store_true",
+                        help="Replay the original control-preference rule for historical comparisons.")
     args = cli.parse_args(argv)
     folder = args.folder
     if args.mode == "prepare":
@@ -191,7 +218,7 @@ def main(argv=None):
             packet = read(folder/f"review-{i}.json")
             need(digest(packet) == keys[i-1]["digest"], "Review packet has changed.")
             ballots.append((keys[i-1]["key"], read(path)))
-        print(encode(rank(ballots)))
+        print(encode(rank(ballots) if args.legacy else select(ballots)))
 
 
 if __name__ == "__main__":

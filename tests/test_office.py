@@ -80,6 +80,25 @@ class OfficeTests(unittest.TestCase):
         request=read(self.folder/"observe.json")
         return self.session().decide(observation=dict(binding=request["binding"],output=output))[0]
 
+    def test_delegated_search_copy_uses_selected_reference_only(self):
+        from icarus.methods import documents
+        self.start()
+        job=step("consult",cash=0)
+        job["move"]["assignment"].update(role="search_copy",deliverable="Lesson page title")
+        self.reply("operate",job)
+        task=self.request()
+        self.assertEqual(task["stage"],"search_copy_specialist")
+        self.assertEqual(task["payload"]["method_documents"],documents("search_copy"))
+        self.reply(task["stage"],dict(finding="Use a beginner title.",work="Learn your first phrase.",
+                                      challenge=False,source_ids=["S1"]))
+        ctx=self.request()["payload"]
+        self.assertEqual(ctx["history"][0]["expert"]["writer"],"library")
+        self.assertNotIn("method_documents",str(ctx))
+        self.reply("operate",step())
+        result=self.review()
+        self.assertEqual(result,lead.verify_run(self.session()))
+        self.assertEqual(result["work"]["budget"]["spent"],0)
+
     def test_delegate_registered_job_with_private_inputs_and_initial_funds_only(self):
         self.start(inputs={"paid":{"destination":"https://example.org/try","platform":"Test feed"},
                            "social":{"voice":"private social voice"}})

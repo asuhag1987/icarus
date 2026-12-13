@@ -122,14 +122,16 @@ def _route(key, label):
 def _trial(payload):
     route = _route("role", payload["role"]["title"])
     trained = not payload["instruction"].startswith("Use general")
-    # This fixture includes a tie and a case in which no worker is ready.
+    # Exercise both a baseline lead and a case in which no worker is ready.
     if route["place"] == "market":
         answers = ("Ask a visitor for an opinion.", "Pause and wait for news.")
     else:
         answers = [route["clue"], "Pause the offer. Check the route before restarting."]
         if trained or route["place"] == "bakery":
             answers[0] += " Compare starts per visitor with the usual invitation."
-            answers[1] += " Exclude interrupted visits."
+            # The fictional bakery specialist misses interrupted visits in the count.
+            if route["place"] != "bakery" or not trained:
+                answers[1] += " Exclude interrupted visits."
     return dict(answers=[dict(case=t["case"], answer=a) for t, a in zip(payload["tasks"], answers)])
 
 

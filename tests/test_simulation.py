@@ -8,7 +8,7 @@ from icarus.audition import audition
 from icarus.evidence import Stop
 from icarus.model import RESEARCH_SCHEMA, validate
 from icarus.simulation import ask, profile, results
-from icarus.workforce import ASSET, BASE, PLAN, REVIEW
+from icarus.workforce import ASSET, BASE, PLAN, REVIEW, evidence, specification, work
 
 
 class Simulation(TestCase):
@@ -36,7 +36,7 @@ class Simulation(TestCase):
             self.assertTrue(set(job["skills"]) <= self.methods)
             self.assertEqual(ask("plan", "", {"count": i+1}, PLAN)["jobs"], self.jobs[:i+1])
 
-    def test_real_selection_rules_cover_tie_specialist_and_hold(self):
+    def test_real_selection_rules_cover_baseline_specialist_and_hold(self):
         winners = set()
         for job in self.jobs:
             candidates = [dict(id="generalist", instruction=BASE),
@@ -49,6 +49,29 @@ class Simulation(TestCase):
                 else:
                     self.assertEqual(trial["winner"], first)
         self.assertEqual(winners, {None, "specialist", "generalist"})
+
+    def test_workforce_holds_exact_tie_and_replays_historical_choice(self):
+        setup = specification("fixture", 1, self.goal, dict(cash=100, minutes=120),
+                              [], "2026-01-01", "Simulation")
+        facts = evidence(ask("research", "", self.goal, RESEARCH_SCHEMA))
+        calls = []
+
+        def tied(stage, instructions, payload, schema):
+            calls.append(stage)
+            reply = ask(stage, instructions, payload, schema)
+            if stage == "judge":
+                for grade in reply["grades"]:
+                    grade["score"] = 90
+            return reply
+
+        job = work(setup, 0, self.jobs[0], facts, tied, [], "")
+        self.assertEqual(job["status"], "Held")
+        self.assertIsNone(job["audition"]["winner"])
+        self.assertNotIn("produce", calls)
+        del setup["audition_rule"]
+        old = work(setup, 0, self.jobs[0], facts, tied, [], "")
+        self.assertEqual(old["audition"]["winner"], "generalist")
+        self.assertEqual(old["status"], "Prepared")
 
     def test_output_review_and_simulated_results(self):
         for i, job in enumerate(self.jobs):

@@ -84,7 +84,7 @@ def _grade(case, audit, choice, recovery):
                 **{k:audit[k] for k in ("writes","attempts","lookups")})
 
 
-def compete(folder,seed,job,ask):
+def compete(folder,seed,job,ask,*,legacy=False):
     if not job["method"]:
         return job
     kind=job["diagnosis"]["kind"]
@@ -161,8 +161,15 @@ def compete(folder,seed,job,ask):
     decoded={labels[label]:dict(id=labels[label],**record) for label,record in grades.items()}
     need(not decoded["control"]["qualified"],"The weak control passed. Discard the test.")
     job["candidates"]=[decoded[k] for k in methods]
-    job["winner"]=next((k for k in methods if decoded[k]["qualified"]),None)
-    job["reason"]=("All five cases are required. Ties favor the generalist, then a single "
-                   "source in shortlist order, then the combined procedure." if job["winner"]
-                   else "Nobody passed every case. Hold this assignment for retraining.")
+    passed = [k for k in methods if decoded[k]["qualified"]]
+    job["winner"] = passed[0] if passed and (legacy or len(passed) == 1) else None
+    if not passed:
+        job["reason"] = "Nobody passed every case. Hold this assignment for retraining."
+    elif legacy:
+        job["reason"] = ("All five cases are required. Ties favor the generalist, then a single "
+                         "source in shortlist order, then the combined procedure.")
+    elif len(passed) > 1:
+        job["reason"] = "Multiple methods passed every case. Hold this tie and test fresh cases."
+    else:
+        job["reason"] = "Only one method passed all five cases."
     return job

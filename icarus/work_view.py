@@ -58,8 +58,19 @@ def _assignment(index, row, sources):
              f'{escape(row["operator"])}</h2><a href="#index">Back to index</a></div>',
              f'<p class="question">{escape(row["question"])}</p>']
     work = row["work"]
-    if row.get("writer")=="generalist":
-        parts.append('<p class="label">Generalist draft</p>')
+    if row.get("writer"):
+        names = {"generalist":"Generalist", "standard":"Icarus", "incumbent":"Icarus",
+                 "library":"Marketing Skills", "compare":"Blind comparison"}
+        parts.append(f'<p class="label">{names[row["writer"]]} draft</p>')
+        if "comparison" in row:
+            review = row["comparison"]
+            chosen = names.get(review["selected"], "Hold")
+            parts.append(f'<details><summary>Blind review · {chosen}</summary>')
+            for key, score in review["scores"].items():
+                status = "Eligible" if review["eligible"][key] else (
+                    "Safety hold" if not review["safe"][key] else "Needs rework")
+                parts.append(f'<p>{names[key]} · {score:g} · {status} · {escape(review["reasons"][key])}</p>')
+            parts.append('</details>')
     if "allocation" in row:
         cap = row["allocation"]
         parts.append(f'<p class="label">Limit · {_money(cap["cash"])} · {cap["minutes"]} min</p>')

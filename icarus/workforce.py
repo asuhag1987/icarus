@@ -141,8 +141,10 @@ def planning(setup, facts):
         if setup.get("qualification"):
             payload["qualification"] = [{k:v for k,v in row.items() if k!="candidate"}
                                         for row in setup["qualification"]]
+            tie = ("A tie holds the decision for fresh work." if "audition_rule" in setup
+                   else "A tie keeps the generalist.")
             instructions += (" Use the last work samples to target remaining weaknesses. "
-                             "A tie keeps the generalist. A miss names the test condition only. "
+                             f"{tie} A miss names the test condition only. "
                              "These are local checks, never market outcomes.")
         if setup.get("practice"):
             payload["rehearsal"] = {k:v for k,v in setup["practice"].items()
@@ -164,7 +166,8 @@ def specification(run, count, profile, limits, skills, created, mode, experience
          type(limits["cash"]) in (int,float) and all(0<=n<=1e7 for n in limits.values()),
          "Invalid resource limits.")
     return public_text(dict(id=run, profile=profile, mode=mode, created=created, count=count,
-                            limits=limits, skills=skills, experience=experience or []))
+                            limits=limits, skills=skills, experience=experience or [],
+                            **({"audition_rule":"equal"} if count is not None else {})))
 
 
 def validate_plan(plan, setup, facts):
@@ -274,7 +277,9 @@ def work(setup, index, spec, facts, ask, veterans, shared):
             candidates.append(dict(id="practitioner",instruction=method,
                                    methods={"practice-"+key[:12]:key},
                                    sources=[s["url"] for s in selected]))
-    record = audition(role,spec["cases"],candidates,ask,seed=digest([setup["id"],job["id"]]))
+    # Older saved sessions have pending requests bound to the previous winner.
+    record = audition(role,spec["cases"],candidates,ask,seed=digest([setup["id"],job["id"]]),
+                      legacy="audition_rule" not in setup)
     job.update(audition=record,worker=dict(role), result=None, status="Held")
     if setup["profile"].get("phase") == "prelaunch":
         job["checks"] = {f"C{i}": c["checks"] for i,c in enumerate(spec["cases"],1)}

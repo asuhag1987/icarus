@@ -3,7 +3,7 @@ import uuid
 from copy import deepcopy
 from pathlib import Path
 
-from . import operators, drafting
+from . import operators, drafting, methods
 from .commitments import _cents
 from .evidence import Stop, digest, encode, need, nonempty, public_text, read, validate_sources
 from .runner import locked, save, timestamp
@@ -32,9 +32,12 @@ def prepare(spec):
         need(isinstance(job,dict) and set(job) <= {"operator","question","deliverable","data",
              "cash","minutes","after","writer"} and nonempty(job.get("operator"))
              and (job["operator"] in operators.TEAM or job["operator"]=="specialist")
-             and job.get("writer","standard") in ("standard","generalist")
+             and methods.allowed(job["operator"],job.get("writer","standard"))
+             and not ("writer" in job and job["operator"] in methods.DETERMINISTIC)
              and nonempty(job.get("question")) and nonempty(job.setdefault("deliverable",job["question"]))
              and isinstance(job.setdefault("data",{}),dict), "Check job, operator and assignment.")
+        if job["operator"] in methods.ROUTES:
+            job.setdefault("writer", methods.default(job["operator"]))
         after = job.setdefault("after",0)
         need(type(after) is int and 0 <= after < n, "after must reference an earlier job number.")
         cents -= _cents(job.setdefault("cash",cash if len(jobs)==1 else 0))
@@ -79,12 +82,11 @@ def run_jobs(spec, as_of, ask, calls=0):
                      remaining=allocation)
         mode=job.get("writer","standard")
         try:
-            write=drafting.writer(worker,mode)
             if key=="specialist":
                 brief["sources"]=operators.visible(brief["sources"])
-                result=drafting.specialist(brief,job["data"],write)
+                result=drafting.specialist(brief,job["data"],drafting.writer(worker,mode))
             else:
-                result=operators.perform(key,brief,job["data"],write)
+                result=operators.perform(key,brief,job["data"],worker,writer=mode)
             results.append(dict(result, allocation=allocation, **({"writer":mode} if "writer" in job else {})))
         except Pending:
             results.append(None)
@@ -152,7 +154,10 @@ def demo(root):
     """Exercise the real workers and validators with fixed, fictional model replies."""
     from .work_view import render
     examples = Path(__file__).resolve().parents[1]/"examples"
-    spec = prepare(read(examples/"brief.json"))
+    recording = read(examples/"brief.json")
+    for job in recording["jobs"]:
+        job["writer"] = "standard"
+    spec = prepare(recording)
     replay = read(examples/"answers.json")
     answers = replay["recorded"]
 

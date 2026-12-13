@@ -53,3 +53,8 @@ licenses/MIT-components.txt for their respective notices and licenses.
 
 The SEO operator adapts URL matching and test cases from Claude SEO.
 See licenses/seo-MIT.txt for the original notice and revision.
+
+The text references in references/marketing are from Marketing Skills by
+Corey Haines, copyright 2025. See references/marketing/LICENSE for the MIT
+license and index.json for revision, paths and local digests. Trailing
+whitespace was normalized. No upstream executable is included.

@@ -105,12 +105,19 @@ class AcquisitionLoop(unittest.TestCase):
                 return evidence()
             if task["stage"]=="synthesize":
                 return decision()
-            return simulation.rehearsal(**task)
+            reply=simulation.rehearsal(**task)
+            if task["stage"]=="trial" and task["payload"]["instruction"]==decision()["instruction"]:
+                # The generic fixture gives all trained methods identical work.
+                # Give this one a distinct omission for the blind judge to find.
+                closure=next(row for row in reply["answers"] if row["case"]=="C2")
+                closure["answer"]="Pause the offer. Check the route before restarting."
+            return reply
         self.team.advance(callback=study)
         state=self.team.read()
         self.assertTrue(verified(state))
         job=state["jobs"][0]
-        self.assertIn("practitioner",job["audition"]["scores"])
+        self.assertEqual(job["audition"]["scores"]["practitioner"],82.5)
+        self.assertEqual(job["audition"]["winner"],"specialist")
         self.assertEqual(sum(1 for item in observed if item["stage"]=="trial"),3)
         judge=next(t for t in observed if t["stage"]=="judge")
         self.assertNotIn("Lee Jones",encode(judge))
@@ -120,6 +127,7 @@ class AcquisitionLoop(unittest.TestCase):
         self.assertIn("Lee Jones",page)
         prior=self.new().current()["setup"]["practice_lessons"]
         self.assertEqual(len(prior),1)
+        self.assertIn("Handling of interrupted visits is missing.",prior[0]["text"])
         self.assertNotIn("Lee Jones",encode(prior))
         self.assertNotIn("answers",encode(prior))
 

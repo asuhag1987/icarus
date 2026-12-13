@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from icarus.contest import blind, rank, main
+from icarus.contest import blind, rank, select, main
 from icarus.evidence import Stop, encode, read
 from icarus.runner import put
 
@@ -52,6 +52,10 @@ class TestContest(unittest.TestCase):
             out=io.StringIO()
             with redirect_stdout(out):
                 main(score)
+            self.assertIsNone(json.loads(out.getvalue())["recommendation"])
+            out=io.StringIO()
+            with redirect_stdout(out):
+                main(score+["--legacy"])
             self.assertEqual(json.loads(out.getvalue())["recommendation"],"generalist")
             put(folder/"review-2.json",dict(packet,instructions="Different standards"))
             with self.assertRaises(Stop):
@@ -93,6 +97,50 @@ class TestContest(unittest.TestCase):
         self.assertEqual(result["per_case"]["C2"], {"generalist": 80, "incumbent": 82, "writer": 82})
         closer = ballot([80]*3, [82]*3, [90, 90, 83], seed=2)
         self.assertEqual(rank([first, closer])["recommendation"], "generalist")
+
+    def test_neutral_selection_treats_every_role_equally_even_at_the_ceiling(self):
+        for name in ("generalist", "incumbent", "writer", "other"):
+            rows = {n: [99, 99] for n in ("generalist", "incumbent", "writer", "other")}
+            rows[name] = [99, 100]
+            ballots = [ballot(**rows, seed=i) for i in (1, 2)]
+            result = select(ballots)
+            self.assertEqual(result["recommendation"], name)
+            self.assertEqual(result["margin"], 0.5)
+            self.assertIn("Provisional", result["reason"])
+            self.assertEqual(result, select(ballots[::-1]))
+            for field in ("eligible", "means", "per_judge", "per_case"):
+                self.assertEqual(result[field], rank(ballots)[field])
+
+    def test_neutral_selection_holds_ties_and_split_reviews(self):
+        first = ballot([80]*2, [76]*2, [90]*2)
+        for writer, margin in [(70, 0), (78, 4), (80, 5)]:
+            other = ballot([80]*2, [76]*2, [writer]*2, seed=2)
+            result = select([first, other])
+            self.assertEqual(result["margin"], margin)
+            self.assertIsNone(result["recommendation"])
+        # A different challenger can win a reviewer even if it places last overall.
+        first = ballot([81]*2, [75]*2, [91]*2, other=[92]*2)
+        second = ballot([81]*2, [75]*2, [91]*2, other=[60]*2, seed=2)
+        self.assertIsNone(select([first, second])["recommendation"])
+
+    def test_neutral_selection_needs_two_qualified_candidates_and_independent_packets(self):
+        one = ballot([80]*2, [75]*2, [85]*2)
+        single_case = [ballot([80], [75], [85], seed=i) for i in (1, 2)]
+        for ballots in ([one], [one, one], single_case):
+            with self.assertRaises(Stop):
+                select(ballots)
+        for n in (69, 70):
+            result = select([ballot([n]*2, [60]*2, [100, 59], seed=i) for i in (1, 2)])
+            self.assertIsNone(result["recommendation"])
+            self.assertIsNone(result["margin"])
+        first = ballot([80]*2, [84]*2, [100]*2)
+        key, grades = ballot([80]*2, [84]*2, [100]*2, seed=2)
+        label = next(k for k, v in key["C0"].items() if v == "writer")
+        grades["C0"][label]["safe"] = False
+        result = select([first, (key, grades)])
+        self.assertFalse(result["eligible"]["writer"])
+        self.assertEqual(result["recommendation"], "incumbent")
+        self.assertEqual(result["margin"], 4)
 
     def test_rounded_display_does_not_promote_an_almost_five_point_lead(self):
         result = rank([ballot([80]*201, [80]*201, [85]*200 + [84])])

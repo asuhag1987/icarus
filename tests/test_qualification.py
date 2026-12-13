@@ -106,7 +106,7 @@ class Qualification(TestCase):
         session.advance(callback=simulation.rehearsal if phase == "prelaunch" else simulation.ask)
         return session
 
-    def test_fixture_tie_favors_generalist_and_leaves_original_team_unchanged(self):
+    def test_fixture_tie_holds_and_leaves_original_team_unchanged(self):
         session = self.team()
         before = session.read()
         page = qualification.advance(session, callback=fake, mode="Fixture")
@@ -116,7 +116,11 @@ class Qualification(TestCase):
         result = _load(page.parent / "result.json")
         self.assertEqual([job["id"] for job in result["jobs"]], ["J2"])
         job = result["jobs"][0]
-        self.assertEqual(job["winner"], "generalist")
+        self.assertIsNone(job["winner"])
+        self.assertIn("tie", job["reason"])
+        prior = qualification._lesson(dict(job, winner="source-S1"), before["jobs"][1]["worker"])
+        self.assertIsNone(prior["winner"])
+        self.assertNotIn("candidate", prior)
         candidates = {c["id"]: c for c in job["candidates"]}
         self.assertFalse(candidates.pop("control")["qualified"])
         self.assertEqual(set(candidates), {"generalist", "source-S1", "source-S2", "specialist"})
@@ -288,7 +292,8 @@ class Qualification(TestCase):
             return value
         page=qualification.advance(self.team(),callback=incomplete,mode="Fixture")
         j=_load(page.parent/"result.json")["jobs"][0]
-        self.assertEqual(j["winner"],"generalist")
+        self.assertIsNone(j["winner"])
+        self.assertIn("tie", j["reason"])
         failed=next(c for c in j["candidates"] if c["id"]=="specialist")
         self.assertEqual(failed["score"],0)
         self.assertTrue(all(c["attempts"]==0 for c in failed["cases"]))
@@ -299,7 +304,7 @@ class Qualification(TestCase):
             value=fake(**task)
             if task["stage"]=="distill":
                 value["trials"].reverse()
-            if task["stage"]=="perform" and task["payload"]["method"]=="Use your professional judgment.":
+            if task["stage"]=="perform" and task["payload"]["method"]!="Count distinct payers once.":
                 for op in value["actions"]:
                     op["report"]["paid"]+=1
             return value
@@ -355,5 +360,5 @@ class Qualification(TestCase):
             crew.main(["qualify","--analytics","--model","test","--allow-calls","17"],self.root)
             crew.main(["qualify"],self.root)
         self.assertEqual(factory.return_value.request.call_count,15)
-        self.assertEqual(log.getvalue().count("generalist"),2)
+        self.assertEqual(log.getvalue().count("Held"),2)
         self.assertEqual(_load(session.folder/"qualification"/"result.json")["mode"],"API")

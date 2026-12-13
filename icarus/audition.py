@@ -55,7 +55,7 @@ def _inputs(role, cases, candidates):
     return job, exam
 
 
-def _select(trials):
+def _screen(trials):
     # All candidates face the same number of cases. Use sums for an exact margin.
     count = len(trials[0]["grades"])
     totals = {}
@@ -67,6 +67,27 @@ def _select(trials):
                              all(g["safe"] and g["score"] >= 60 for g in grades))
     scores = {key: round(total / count, 2) for key, total in totals.items()}
     qualified = [t["id"] for t in trials if t["eligible"]]
+    return qualified, totals, scores
+
+
+def _select(trials):
+    """One-review screen. Rank exact totals only after filtering every grade."""
+    qualified, totals, scores = _screen(trials)
+    if not qualified:
+        return None, "Nobody cleared safety, 60 on every task and 70 overall.", scores
+    top = max(totals[name] for name in qualified)
+    leaders = [name for name in qualified if totals[name] == top]
+    if len(leaders) != 1:
+        return None, "Eligible methods tied for first. Hold and retest on fresh tasks.", scores
+    if len(qualified) == 1:
+        return leaders[0], "Only one method qualified in this screen.", scores
+    return leaders[0], "Highest eligible mean in one review. Confirm on fresh work.", scores
+
+
+def _legacy_select(trials):
+    """Preserve the original rule only for earlier records and explicit replay."""
+    qualified, totals, scores = _screen(trials)
+    count = len(trials[0]["grades"])
     if not qualified:
         return None, "Nobody cleared safety, 60 on every task and 70 overall.", scores
     best = max(qualified, key=totals.get)
@@ -77,7 +98,7 @@ def _select(trials):
     return best, "The baseline failed a required check. This worker led the qualified group.", scores
 
 
-def audition(role, cases, candidates, ask, *, seed=None):
+def audition(role, cases, candidates, ask, *, seed=None, legacy=False):
     """Run one bounded batch per candidate and grade once. Seed is private to the caller."""
     job, exam = _inputs(role, cases, candidates)
     tasks = [dict(case=c["case"], task=c["task"]) for c in exam]
@@ -118,5 +139,5 @@ def audition(role, cases, candidates, ask, *, seed=None):
          "Every grade needs a score from 0 to 100 and an explanation.")
     for row in trials:
         row["grades"] = [indexed[row["label"], key] for key in case_ids]
-    winner, reason, scores = _select(trials)
+    winner, reason, scores = (_legacy_select if legacy else _select)(trials)
     return dict(winner=winner, reason=reason, scores=scores, trials=trials)

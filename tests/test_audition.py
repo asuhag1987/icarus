@@ -78,11 +78,22 @@ class TestAudition(unittest.TestCase):
         self.assertNotEqual(judge["submissions"], self.judgments[-1]["submissions"])
         self.assertEqual(alternate["winner"], result["winner"])
 
-    def test_baseline_wins_ties_and_small_improvements(self):
+    def test_identity_never_changes_a_small_lead_or_breaks_a_tie(self):
+        for index, worker in enumerate(ROSTER):
+            self.scores = [[90, 90] for _ in ROSTER]
+            self.scores[index][0] += 1
+            self.assertEqual(self.run_trial()["winner"], worker["id"])
+            self.scores[index][0] -= 2
+            result = self.run_trial()
+            self.assertIsNone(result["winner"])
+            self.assertIn("tied", result["reason"])
+
+    def test_old_sessions_replay_the_legacy_preference(self):
         self.scores = [[80, 80], [80, 80], [85, 84]]
-        self.assertEqual(self.run_trial()["winner"], "generalist")
-        self.scores[-1][1] = 85
         self.assertEqual(self.run_trial()["winner"], "planner")
+        old = audition(ROLE, CASES, ROSTER, self.ask, seed=131, legacy=True)
+        self.assertEqual(old["winner"], "generalist")
+        self.assertIn("five points", old["reason"])
 
     def test_safety_and_case_floor_override_high_average(self):
         self.scores = [[60, 80], [100, 59], [100, 100]]

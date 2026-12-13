@@ -22,18 +22,27 @@ class CoachingTests(TestCase):
                 id=f"J{i}", worker=spec["role"], attempted_skills=spec["skills"],
                 checks=checks, audition=attempt))
 
-    def test_requests_for_tie_and_no_hire_only(self):
+    def test_requests_for_baseline_lead_and_no_hire_only(self):
         original = deepcopy(self.state)
-        tie, hold = lessons(self.state)
+        lead, hold = lessons(self.state)
         self.assertEqual(original, self.state)
-        self.assertEqual((tie["job"], tie["winner"], tie["specialist"], tie["generalist"]),
-                         ("J2", "generalist", 90, 90))
-        self.assertIn("generalist", tie["skill_request"])
+        self.assertEqual((lead["job"], lead["winner"], lead["specialist"], lead["generalist"]),
+                         ("J2", "generalist", 75, 90))
+        self.assertIn("generalist", lead["skill_request"])
         self.assertEqual((hold["run"], hold["job"], hold["winner"]), ("test01", "J5", None))
         self.assertEqual(hold["title"], "Field researcher")
         self.assertEqual(hold["attempted_skills"], ["audience-interview"])
         self.assertIn("alternative", hold["skill_request"])
         self.assertEqual(hold["check_targets"], self.state["jobs"][4]["checks"][hold["case"]])
+
+    def test_exact_tie_never_instructs_planner_to_hire_by_name(self):
+        votes = self.state["jobs"][1]["audition"]
+        votes["winner"] = None
+        votes["trials"][1]["grades"][1]["score"] = 90
+        entry = lessons(self.state)[0]
+        self.assertIn("tied", entry["gap"])
+        self.assertIn("Hold", entry["skill_request"])
+        self.assertNotIn("generalist", entry["skill_request"])
 
     def test_unsafe_case_first_even_if_score_high(self):
         specialist = self.state["jobs"][4]["audition"]["trials"][1]
@@ -54,10 +63,10 @@ class CoachingTests(TestCase):
     def test_no_work_or_unreviewed_notes_cross_into_planning(self):
         job = self.state["jobs"][1]
         job["worker"].update(title="https://example.invalid", instruction="hidden instruction")
-        job["checks"]["C1"] = ["Keep this.", "https://example.invalid", "x"*2000]
+        job["checks"]["C2"] = ["Keep this.", "https://example.invalid", "x"*2000]
         for trial in job["audition"]["trials"]:
-            trial["grades"][0]["reason"] = "hidden reason"
-            trial["answers"][0]["answer"] = "hidden answer"
+            trial["grades"][1]["reason"] = "hidden reason"
+            trial["answers"][1]["answer"] = "hidden answer"
         entry = lessons(self.state)[0]
         self.assertEqual(entry["check_targets"], ["Keep this."])
         for value in ("hidden", "example.invalid", "x"*101, "label", "method_digest"):

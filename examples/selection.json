@@ -1,0 +1,31 @@
+{
+  "goal": "Fictional rehearsal. Get new adult runners to try FinishSplit. Enter a target time and choose 5 km or 10 km. The tool displays the required minutes per kilometre. For 30 minutes over 5 km it shows 6:00/km. The English and Mexican Spanish trial works without an account at https://finishsplit.example/try. A first try means a new visitor sees a result.",
+  "cash": 45,
+  "minutes": 75,
+  "sources": [
+    {
+      "url": "https://sport.example/club",
+      "market": "MX",
+      "claim": "An adult running club in Mexico City is open to reviewing a free warm-up idea for its 40-person group. The instructor can show a QR code on site. No access to the membership list."
+    },
+    {
+      "url": "https://sport.example/organizer",
+      "market": "MX",
+      "claim": "A local event offers an email insertion for $40 plus $1 for every click without a cap. An organizer claims 3,000 recipients. Opens and overlap unknown."
+    }
+  ],
+  "jobs": [
+    {
+      "operator": "partnerships",
+      "question": "Which partner should we try? Write the actual approach in English for our review, the shared experience, and a check of incremental first tries. Do not contact anyone.",
+      "minutes": 50,
+      "cash": 45
+    },
+    {
+      "operator": "localization",
+      "after": 1,
+      "question": "Adapt the approved product facts and proposed partner experience into a 15-second spoken invitation in Mexican Spanish. Include the next action. Give the organizer a separate verification note in English.",
+      "minutes": 25
+    }
+  ]
+}

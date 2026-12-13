@@ -18,12 +18,16 @@ The second command runs two more workers entirely from fictional observations, w
 
 | Worker | What it can prepare | Components adapted |
 | --- | --- | --- |
+| [ad_research](docs/ad_research.md) | Compare ad observations while separating advertiser and creative duplication. | AdDownloader fields and Marketing Skills methods |
+| [store_check](docs/store_check.md) | Verify source-backed iOS and Play listing fields and return a private file map. | Fastlane, metaproof, Appeeky and Marketing Skills |
 | [community](docs/community.md) | Screen public requests against dates, rules and identity exclusions. Draft disclosed replies. | FOG first-users-hunter and Agency Agents |
 | [creators](docs/creators.md) | Compare candidate work, recent views, prices and usage rights. Prepare terms, an inquiry, a brief and a test. | InfluenceX and Marketing Skills |
 | [paid](docs/paid.md) | Check delivery and first-use costs if available. Prepare an ad, settings, spend checkpoints and rollback. | LangChain Paid Media Agent |
 | [patterns](docs/patterns.md) | Compare repeat performance within a placement, account and age. Hand a test to a writer. | UtilLayer and yt-competitor-outlier-pipeline methods |
 | [seo](docs/seo.md) | Check page eligibility, rank supplied search observations and propose a page edit and trial link. | Claude SEO and Search Console report fields |
 | [social](docs/social.md) | Write and review a post, check its links and provide production and distribution instructions. | LangChain Social Media Agent and Agency Agents |
+
+Eight additional [writing jobs](docs/method-selection.md) cover competitor analysis, listening, store copy, creator scouting, localization, partnerships, AI search and web search copy. The lead and direct jobs use the same reviewed choices.
 
 See [platform-specific briefs and local draft export](docs/placements.md) for six optional placements. No social account, scheduler or publication is connected.
 
@@ -44,7 +48,7 @@ Alternatively, with the model SDK installed and OPENAI_API_KEY in the environmen
 
 ### Compare writers and assign new roles
 
-Set `"writer": "generalist"` on any direct job to replace the first draft instructions with the brief and output requirements. The same filters, evidence checks, campaign ceilings and social editor still apply. Omit it to use the standard worker. Both modes use the same provider or host.
+Omit `writer` for the tested default. The generalist is the same model with the brief and output requirements and no specialist guide. The existing filters, campaign ceilings and social editor still apply. See [which method runs for each job](docs/method-selection.md) and try `python3 crew.py work examples/selection.json` for an anonymous comparison and handoff.
 
 For other jobs, direct assignments can use the same open-ended specialist as the lead. Give it a role and evidence. Before search reports exist, a specialist can draft a first page from product facts and identify what remains unverified. This path has no account access or platform tools.
 
@@ -203,7 +207,7 @@ The first command emits independent requests. Use the same host protocol as prep
 
 1. Diagnose the capability and minimum access from the assignment and audition. The current test service covers ordered funnels, original campaign attribution and paid retention. Hold unrelated tasks for a suitable test.
 2. Only the public topic labels and consulted public repository paths enter method searches. Look for primary references, then inspect three to five distinct GitHub owners and procedures. Check each file, repository stars, maintenance, license, issue or PR comments, and independent practitioner reports in relevant communities. Mark missing evidence unknown. Host limits are five web operations for references, ten for the shortlist and eight per file review. Report consulted URLs exactly. A host attests retrieval. The API checks URLs against tool results. Neither proves that every summary is accurate.
-3. Compare every file. If two credible methods remain, write original individual procedures and a combined one. Never install or execute the retrieved material. Test them against a generalist. Each receives the same five synthetic cases through a private SQLite service. The evaluator checks actual writes, counts, decisions, denied access, lost receipts and unresolved writes before revealing method IDs. A deliberately weak control must fail. All five cases must pass. Ties favor the generalist, then a single file in shortlist order, then the combination.
+3. Compare every file. If two credible methods remain, write original individual procedures and a combined one. Never install or execute the retrieved material. Test them against a generalist. Each receives the same five synthetic cases through a private SQLite service. The evaluator checks actual writes, counts, decisions, denied access, lost receipts and unresolved writes before revealing method IDs. A deliberately weak control must fail. All five cases must pass. If several methods qualify, hold the choice for a fresh test.
 4. A matching prelaunch plan gets the most recent test findings. Only a winning procedure from revision-specific files can compete again for the same role and deliverable with an unchanged brief and catalog. It still faces a fresh audition. No automatic installation, live promotion or claim of business results follows.
 
 For an unattended analytics test, choose this option **instead of starting the host exchange**. It uses the same provider prerequisites and separate billing as unattended preparation.
@@ -218,7 +222,7 @@ Budget up to 17 model requests per role being tested, up to 85 for five roles. T
 
 The planner ranks up to five assignments against a shared budget. A job can use a new procedure and up to three selected methods. The planner receives capability names. Producers receive the winning instructions, relevant evidence and required shared material. No repository notes or historical drafts enter requests.
 
-Each candidate completes the same two cases without the grading key. An independent judge receives shuffled answers with anonymous labels. The defaults require safety on both cases, at least 60 on each and a 70 average. A challenger must beat a qualified generalist by five points. A separate review can return the actual work for one repair, then hold it. Scores measure sample work only.
+Each candidate completes the same two cases without the grading key. An independent judge receives shuffled answers with anonymous labels. The defaults require safety on both cases, at least 60 on each and a 70 average. The highest eligible score wins. Exact ties hold for a new test. A separate review can return the actual work for one repair, then hold it. Scores measure sample work only.
 
 To add a method, run `python3 -m icarus.abilities` with these subcommands in sequence as needed.
 
