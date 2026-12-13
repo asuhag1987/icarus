@@ -11,7 +11,7 @@ python3 -m unittest discover -s tests
 python3 crew.py demo
 ```
 
-For a real assignment, put two nonempty strings in `private/mission.json`. Write `public_question` as a standalone question safe to research online. Use `decision_context` for the objective, constraints, evidence needed and known access. Keep credentials outside both. Private files are ignored by Git and stored locally in plain text.
+For an assignment, put two nonempty strings in `private/mission.json`. Write `public_question` as a standalone question safe to research online. Use `decision_context` for the objective, constraints, evidence needed and known access. Add `"phase": "prelaunch"` to test the team before release. Each worker rehearses a concrete operation and handles a failure. The reviewer checks both paths. A rehearsal cannot send, reserve or record real outcomes. Start a new run for live work only when authorized. Omitting the phase retains the existing operating workflow. Keep credentials outside both. Private files are ignored by Git and stored locally in plain text.
 
 ```sh
 python3 crew.py start --count 3 --cash 0 --minutes 120

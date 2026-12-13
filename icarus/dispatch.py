@@ -16,6 +16,7 @@ _MAIL = re.compile(r"To: (\S+)\nSubject: ([^\n]+)\n\n(.+)", re.S)
 
 
 def _preview(state, job_id, sender, route):
+    need(state.get("phase", "operating") == "operating", "Prelaunch runs cannot send or reserve.")
     need(route in ("host", "smtp"), "Choose a single delivery route.")
     need(state.get("mode") in ("ChatGPT", "API") and not state.get("stale"),
          "Only current, unsimulated work can be submitted.")

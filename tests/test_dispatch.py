@@ -54,6 +54,13 @@ class DispatchTest(unittest.TestCase):
         self.assertFalse(self.d.path.exists())
         self.deliver.assert_not_called()
 
+    def test_prelaunch_blocks_even_a_prepared_email(self):
+        self.s["phase"]="prelaunch"
+        with self.assertRaisesRegex(Stop, "Prelaunch"):
+            self.d.send(self.s,"J1",SENDER,"any-code")
+        self.deliver.assert_not_called()
+        self.assertFalse(self.d.path.exists())
+
     def test_confirmation_binds_full_state_sender_and_route(self):
         p = self.d.preview(self.s, "J1", SENDER, "host")
         for addr, route in ((TO,"host"), (SENDER,"smtp")):

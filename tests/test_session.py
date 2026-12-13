@@ -88,6 +88,55 @@ class Flow(TestCase):
         with self.assertRaises(Stop):
             s.advance(batch)
 
+    def test_prelaunch_rehearsal_does_not_enter_real_results(self):
+        profile=dict(sim.profile(),phase="prelaunch")
+        session=self.new(1,"API",profile=profile)
+        def run(stage,instructions,payload,schema):
+            if stage=="research":
+                self.assertNotIn("phase",payload)
+                self.assertNotIn(profile["decision_context"],encode(payload))
+            if stage=="plan":
+                self.assertIn("before launch", instructions)
+            if stage=="produce":
+                self.assertIn("failure responses", instructions)
+                sample=sim.ask(stage,instructions,payload,schema)
+                return dict(sample,
+                    accepted=dict(response="Receipt A1",next_action="Check A1 before any retry."),
+                    blocked=dict(response="Access denied",next_action="Pause and release the time."))
+            if stage=="review":
+                self.assertIn("draft alone cannot pass", instructions)
+            return sim.ask(stage,instructions,payload,schema)
+        session.advance(callback=run)
+        self.assertEqual(session.read()["jobs"][0]["status"],"Rehearsed")
+        page=session.report().read_text()
+        for text in ("Prelaunch rehearsal", "Receipt A1", "Pause and release the time."):
+            self.assertIn(text,page)
+        self.assertTrue((session.folder/"J1.txt").exists())
+        packet=dict(rows=[],as_of="2026-01-06T00:00:00Z",min_hours=24,max_hours=168,
+                    require_continue=False,cost=0,placement="fake",placed_at="2026-01-02T00:00:00Z")
+        self.assertTrue(session.measure("J1",packet)["preview"])
+        with self.assertRaisesRegex(Stop, "Rehearsals"):
+            session.measure("J1",packet,record=True)
+        self.assertEqual(self.new(profile=profile).current()["setup"]["experience"],[])
+
+    def test_prelaunch_rejects_draft_or_identical_reactions_before_review(self):
+        for draft_only in (True,False):
+            def incomplete(stage,instructions,payload,schema):
+                self.assertNotEqual(stage,"review")
+                response=sim.ask(stage,instructions,payload,schema)
+                if stage=="produce" and not draft_only:
+                    response.update(accepted=dict(response="OK",next_action="Submit again."),
+                                    blocked=dict(response="Denied",next_action="submit again. "))
+                return response
+            session=self.new(1,"API",profile=dict(sim.profile(),phase="prelaunch"))
+            with self.assertRaises(Stop):
+                session.advance(callback=incomplete)
+            self.assertFalse(session.record.exists())
+
+    def test_unknown_phase_cannot_enable_operations(self):
+        with self.assertRaises(Stop):
+            self.new(profile=dict(sim.profile(),phase="prelauch"))
+
     def test_invalid_batch_cannot_poison_session(self):
         s=self.new()
         paths=s.advance()

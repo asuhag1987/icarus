@@ -90,6 +90,10 @@ def _job(i, job, simulation, source_index):
     content = _field(label, output.get("asset"), "asset")
     if not content:
         content = '<p class="asset">No work product recorded.</p>'
+    for key, caption in (("accepted", "Simulated acceptance"), ("blocked", "Simulated block")):
+        if key in output:
+            path = output[key]
+            content += _field(caption, path["response"] + "\n" + path["next_action"])
     content += _outcome(job.get("result"), sim)
     steps = "".join(f"<li>{_text(step)}</li>" for step in output.get("steps") or [])
     if steps:
@@ -125,6 +129,8 @@ def render(state):
     simulation = mode == "Simulation"
     notice = ("Simulated run. Outcomes are fictional. No external actions." if simulation
               else "Private snapshot. This report cannot send, publish or authorize spending.")
+    if state.get("phase") == "prelaunch":
+        notice = "Prelaunch rehearsal. Responses are hypothetical. No placement or actual subscriber results."
     sources = [s for s in state.get("sources") or [] if isinstance(s, dict)]
     source_index = {s.get("id") or f"S{i}": i for i, s in enumerate(sources, 1)}
     jobs = [_job(n, job, simulation, source_index) for n, job in enumerate(state.get("jobs") or [], 1)]

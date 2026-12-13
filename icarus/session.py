@@ -189,7 +189,7 @@ class Session:
         target=self.folder/"Team.html"
         save(target,render(state))
         for j in state["jobs"]:
-            if j["status"] in ("Prepared","Simulated","Measured"):
+            if j["status"] in ("Prepared","Simulated","Measured","Rehearsed"):
                 save(self.folder/(j["id"]+".txt"),j["output"]["asset"])
         return target
 
@@ -203,7 +203,9 @@ class Session:
         with locked(self.folder):
             state=self.read()
             job=next((j for j in state["jobs"] if j["id"]==job_id),None)
-            need(job and job["status"] in ("Prepared","Measured"),"A reviewed job is required.")
+            need(not record or state.get("phase") != "prelaunch",
+                 "Rehearsals cannot record real outcomes.")
+            need(job and job["status"] in ("Prepared","Measured","Rehearsed"),"A reviewed job is required.")
             times=("min_hours","max_hours","require_continue")
             window={k:export[k] for k in times}
             rows,tag=export["rows"],self.run+"-"+job_id
