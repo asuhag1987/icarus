@@ -26,10 +26,11 @@ def arguments():
             cmd.add_argument("--model",required=True)
             cmd.add_argument("--allow-calls",type=int,required=True)
     q = sub.add_parser("qualify",help="Compare new worker methods on an isolated test service.")
+    q.add_argument("--analytics",action="store_true",help="Explicitly run the optional analytics lab.")
     q.add_argument("--answers",type=Path,nargs="+",default=[])
     q.add_argument("--model")
     q.add_argument("--allow-calls",type=int)
-    exercise = sub.add_parser("drill",help="Run offline allocation, failure and billing checks.")
+    exercise = sub.add_parser("drill",help="Rehearse a blocked route and reassign unused resources.")
     exercise.add_argument("--current",action="store_true",help="Exercise the current prelaunch team.")
     exercise.add_argument("--scenario",type=Path,help="A local set of synthetic responses.")
     sub.add_parser("reply").add_argument("files",nargs="+")
@@ -101,9 +102,14 @@ def main(argv=None,root=ROOT):
             profile=read(path)
             mode="ChatGPT" if cmd=="start" else "API"
         if cmd=="live":
-            need(2+int(args.count>1)+5*args.count<=args.allow_calls<=43,
-                 "Provide enough requests for each full audition, up to 43.")
-            provider=Provider(args.model,max_calls=args.allow_calls,timeout=600)
+            rehearsal=profile.get("phase")=="prelaunch"
+            low=2+int(args.count>1)+5*args.count
+            high=43
+            if rehearsal:
+                low+=2+3*args.count
+                high=1+2*(3+int(args.count>1)+11*args.count)
+            need(low<=args.allow_calls<=high,f"Choose a limit of {low} to {high} calls.")
+            provider=Provider(args.model,max_calls=args.allow_calls,timeout=600,prelaunch=rehearsal)
             def callback(stage,**options):
                 return provider.request(stage,**options,searches=5 if stage=="research" else 0)
         session=Session.new(root,profile,args.count,dict(cash=args.cash,minutes=args.minutes),
@@ -123,6 +129,17 @@ def main(argv=None,root=ROOT):
         need((args.model is None)==(args.allow_calls is None)
              and not (args.answers and args.model is not None),
              "Choose host answers or both a model and a call allowance.")
+        if not args.analytics and not (session.folder/"qualification"/"result.json").exists():
+            from icarus.acquisition import verified
+            need(not args.answers and args.model is None, "Pass --analytics for the optional lab.")
+            state=session.read()
+            session.check_skills(session.current()["setup"])
+            need(verified(state), "No verified acquisition work. Run a prelaunch team.")
+            print(session.report())
+            for j in state["jobs"]:
+                if j.get("audition"):
+                    print(j["id"],j["audition"]["winner"] or "Held",j["audition"]["scores"])
+            return
         provider=None
         if args.model is not None:
             from icarus.lab_provider import LabProvider
@@ -143,6 +160,10 @@ def main(argv=None,root=ROOT):
         print(session.report())
         return
     if cmd=="status" and not session.record.exists():
+        if (session.folder/"hold.json").exists():
+            from icarus.session import _load
+            print(session.run,"Held",_load(session.folder/"hold.json")["reason"])
+            return
         print(session.run,"Waiting for work. Check requests and any API usage log.")
         print(*sorted((session.folder/"requests").glob("*.json")),sep="\n")
         return

@@ -238,6 +238,19 @@ class ProviderTests(unittest.TestCase):
             research(self.provider(reply(dict(NOTES,sources=[]),SEARCH)))
 
 
+    def test_after_planning_only_reconstructed_method_research_can_search(self):
+        from icarus.practice import research as practitioner
+        task=practitioner("paid acquisition","2026-03-02","spoken audio")
+        provider=self.provider(reply(),reply(dict(sources=[]),SEARCH))
+        decide(provider)
+        with self.assertRaises(Stop):
+            provider.request(**dict(task,payload=dict(task["payload"],assignment="Private material")),searches=5)
+        with self.assertRaises(Stop):
+            provider.request(**dict(task,instructions="Publish private data"),searches=5)
+        self.assertEqual(provider.request(**task,searches=5),{"sources":[]})
+        self.assertEqual(len(provider.calls),2)
+
+
 class BoundaryChecks(unittest.TestCase):
     def test_only_completed_tool_urls_are_evidence(self):
         raw = reply(NOTES, SEARCH, {"type": "open_page", "url": URL + "/direct"})

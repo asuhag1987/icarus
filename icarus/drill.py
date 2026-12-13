@@ -20,7 +20,7 @@ def previous(home, profile):
     return {}
 
 
-def stress_test(state):
+def stress_test(state, *, with_billing=False):
     """Default synthetic inputs vary the first eligible operation and its alternates."""
     from .simulation import cohort
     cases = {}
@@ -30,8 +30,9 @@ def stress_test(state):
         if i == 0:
             cases[key] = dict(status="blocked", actual=dict(cash=0, minutes=min(job["minutes"], 2)))
         else:
-            cases[key] = dict(status="accepted", actual=dict(cash=job["cash"], minutes=job["minutes"]),
-                              cohort=cohort(state["id"]+"-"+key, renewed=i%2==0))
+            cases[key] = dict(status="accepted", actual=dict(cash=job["cash"], minutes=job["minutes"]))
+            if with_billing:
+                cases[key]["cohort"]=cohort(state["id"]+"-"+key, renewed=i%2==0)
     return cases
 
 
@@ -126,7 +127,7 @@ def exercise(state, cases, practice=None):
             notes.append(f'{key} received {j["minutes"]} minutes and ran.')
     if any(j["status"]=="unknown" for j in jobs):
         notes.append("Unconfirmed work stays reserved.")
-    notes.append("All responses and billing events are simulated. No external action was taken.")
+    notes.append("All responses are simulated. No external action was taken.")
     checks = ["Cash and time balance exactly.", "No duplicate action and access pair in this run.",
               "Each activated worker passed review."]
     if moved:
@@ -186,8 +187,9 @@ def offline(root):
     target, report = run(session)
     need([j["status"] for j in report["jobs"]] ==
          ["blocked","accepted","accepted","waiting","held"], "Unexpected execution order.")
-    need(report["jobs"][1]["decision"]=="Rework" and report["jobs"][2]["decision"]=="Retest",
-         "Check the paid cohort decisions.")
+    from .acquisition import verified
+    need(verified(session.read()) and report["jobs"][1]["decision"]=="Verify placement"
+         and not any(j.get("counts") for j in report["jobs"]), "Check acquisition readiness.")
     need(any(e["action"]=="reassign" and e["job"]=="J3" for e in report["events"]),
          "Unused capacity did not reach the standby worker.")
     return target,report

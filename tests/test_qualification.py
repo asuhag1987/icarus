@@ -351,8 +351,8 @@ class Qualification(TestCase):
             return LabProvider(folder,model,limit,factory)
         with patch("icarus.lab_provider.LabProvider",side_effect=client), redirect_stdout(StringIO()) as log:
             with self.assertRaises(Stop):
-                crew.main(["qualify","--model","test"],self.root)
-            crew.main(["qualify","--model","test","--allow-calls","17"],self.root)
+                crew.main(["qualify","--analytics","--model","test"],self.root)
+            crew.main(["qualify","--analytics","--model","test","--allow-calls","17"],self.root)
             crew.main(["qualify"],self.root)
         self.assertEqual(factory.return_value.request.call_count,15)
         self.assertEqual(log.getvalue().count("generalist"),2)

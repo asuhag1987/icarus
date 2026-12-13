@@ -39,17 +39,49 @@ example, prior worker or asset is mandatory. State missing access precisely. Use
 last outcomes to redirect effort when justified. Specify what observable action
 tests each hypothesis, with exact time bounds if relevant. Keep the full plan
 within 2500 output tokens. """ + SAFE
+ACQUIRE = """Your team's first job is to bring new people to try the product. Find an
+audience that has not arrived yet, where to reach them and a concrete reason to try.
+Choose routes from the evidence. No predetermined channel, story, audience or existing
+following. A report on traffic or a plan to request analytics cannot acquire anyone.
+A primary job within budget must own an actual audience-facing placement and a path
+into the product. Name the work to be shipped, its distribution mechanism, how a new
+person goes straight to it and why the invitation might stop them. Use the same
+standard for a backup. Use public evidence to justify feasibility. Keep missing
+permissions explicit. Choose the closest public skill topic for each job, to search
+for expert methods. Audition on different situations from the finished assignment.
+Test both reaching people and earning their attention in the auditions.
+Judge a specific placement, the hook, the path to try and the ability to find
+another opening if refused. Rank by reachable audience, relevance, friction,
+originality and practical access. Do not invent audience size. For metric use
+externally reported reach or visits only. Do not allocate staff or work samples
+to analytics, attribution, payments or retention. A placement request alone
+is insufficient. Include exact material a stranger can see or hear. """
 DRILL = """Rehearse the worker's assigned operation before launch. Supply the actual
-request or action as the asset, with simulated success and failure responses.
+finished work as the asset, with simulated success and failure responses.
+For acquisition work include the exact audience-facing invitation as a complete
+standalone line or paragraph. Make the reason to try tangible. Give a complete step
+explaining where a new person sees it and exactly how they start. In verify
+check that the intended placement and destination work. Include minimum access and a concrete
+fallback in blocked.next_action. Do not replace the work with a measurement plan.
+Use a clearly marked slot for an unavailable launch destination. Make a first-time
+viewer feel something in the first line. Show how the product works through the
+invitation itself. Do not imply inventory or rights. For media, return exact copy
+for a test render on separate lines, apart from timing and placement notes. A
+video should give short, legible, timed captions that work with the sound off.
+For spoken audio supply a timed, natural read with the address spelled as spoken.
+Label simulated voice or unavailable production inputs clearly. No generated script
+can verify that a recording or video was delivered.
 Show how to verify completion, avoid duplicate actions and handle denied access.
 Specify the exact access needed at launch, a stop rule and how the outcome would
-change resource allocation. For paid retention, start follow-up at each first
-verified payment. Test the exact cutoff and a later event. Repair prior findings. """ + SAFE
-CHECK_DRILL = """Judge execution readiness. Require a concrete operation, simulated
+change resource allocation. Keep the focus on reaching people and getting them
+to try it. Leave results to external tools. Repair prior findings. """ + SAFE
+CHECK_DRILL = """Judge execution readiness. If tasked with acquisition, reject any
+result that assumes people already arrived or substitutes an internal report, plan,
+or permission request for material a new person could actually encounter. Require a concrete operation, simulated
 success and blocked paths, an observable receipt or result, and a decision that
 changes with the outcome. Check the assignment, evidence, tools, required access,
-cost, permissions and risk of repeats. Check that any paid retention window runs
-from first payment even for a late subscriber. A draft alone cannot pass. Ask for a precise
+cost, permissions and risk of repeats. Require a compelling invitation and
+a route to reach someone from scratch. A draft alone cannot pass. Ask for a precise
 fix only when it changes readiness. Never require a live product or account. """ + SAFE
 MAKE = """Do the assigned work now, using the supplied method and evidence. Return a
 finished, ready-to-check asset, short operational steps, exact minimum permissions,
@@ -91,11 +123,17 @@ def planning(setup, facts):
     # A directory of capabilities, never the procedures of unrelated workers.
     titles = [{"id": s["id"], "title": s["title"]} for s in setup["skills"]]
     instructions = DESIGN
+    schema = PLAN
     payload = dict(goal=setup["profile"]["decision_context"], count=setup["count"],
                    evidence=facts, limits=setup["limits"], catalog=titles,
                    experience=setup.get("experience", []))
     if setup["profile"].get("phase") == "prelaunch":
-        instructions = ("Test the team before launch. Exercise operations and blocked cases. "
+        payload["catalog"]=[s for s in titles if s["id"] not in
+                            ("conversion-diagnosis","campaign-attribution")]
+        from .practice import TOPICS
+        schema = record(summary=TEXT, jobs=array(record(**JOB["properties"],
+                        topic={"type":"string","enum":list(TOPICS)})))
+        instructions = ACQUIRE + ("Test the team before launch. Exercise operations and blocked cases. "
                         "No live product, account or placement is needed. For multiple roles "
                         "include a lower-ranked standby job that fits when an earlier job "
                         "is blocked. Budgets are per attempted operation. Only activated "
@@ -111,7 +149,7 @@ def planning(setup, facts):
                                     if k != "blocked_operations"}
             instructions += (" Use rehearsal feedback to improve weak methods, test access "
                              "gaps and vary failure cases. Simulated demand is never market evidence.")
-    return dict(stage="plan", instructions=instructions, payload=payload, schema=PLAN)
+    return dict(stage="plan", instructions=instructions, payload=payload, schema=schema)
 
 
 def specification(run, count, profile, limits, skills, created, mode, experience=None):
@@ -129,14 +167,15 @@ def specification(run, count, profile, limits, skills, created, mode, experience
 
 
 def validate_plan(plan, setup, facts):
-    checked(plan, PLAN)
+    checked(plan, planning(setup, facts)["schema"])
     total = setup["count"]
     need(len(plan["jobs"]) == total and nonempty(plan["summary"]) and
          len({j["title"].strip().casefold() for j in plan["jobs"]}) == total,
          "Need a distinct assignment per requested opportunity.")
+    allowed={s["id"] for s in planning(setup,facts)["payload"]["catalog"]}
     for j in plan["jobs"]:
         ids = set(j["skills"])
-        need(len(ids) == len(j["skills"]) <= 3 and ids <= {s["id"] for s in setup["skills"]},
+        need(len(ids) == len(j["skills"]) <= 3 and ids <= allowed,
              "Unknown, excessive or duplicate skill.")
         need(j["source_ids"] and set(j["source_ids"]) <= {s["id"] for s in facts["sources"]},
              "Every opportunity needs known evidence.")
@@ -216,6 +255,24 @@ def work(setup, index, spec, facts, ask, veterans, shared):
     job = _base_job(index,spec)
     candidates = assemble(setup,spec,veterans)
     role = spec["role"]
+    if setup["profile"].get("phase")=="prelaunch":
+        from .practice import learn
+        insights = [item["gap"] for item in setup.get("practice",{}).get("worker_lessons",[])
+                    if item["title"]==role["title"]]
+        insights.extend(item["text"] for item in setup.get("practice_lessons",[])
+                        if item["role"]==role["title"] and item["deliverable"]==role["deliverable"])
+        target = dict(role=role,mandate=setup["profile"]["decision_context"],
+                      observations=[s["claim"] for s in facts["sources"] if s["id"] in spec["source_ids"]],
+                      learnings=insights)
+        study = learn(spec["topic"],setup["created"],ask,target=target)
+        job["study"]=dict(study,topic=spec["topic"])
+        method=study["instruction"]
+        if method and not any(c["instruction"]==method for c in candidates):
+            selected=[s for s in study["sources"] if s["id"] in study["source_ids"]]
+            key=digest([method,[s["digest"] for s in selected]])
+            candidates.append(dict(id="practitioner",instruction=method,
+                                   methods={"practice-"+key[:12]:key},
+                                   sources=[s["url"] for s in selected]))
     record = audition(role,spec["cases"],candidates,ask,seed=digest([setup["id"],job["id"]]))
     job.update(audition=record,worker=dict(role), result=None, status="Held")
     if setup["profile"].get("phase") == "prelaunch":

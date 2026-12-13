@@ -1,6 +1,6 @@
 # Icarus
 
-Give Icarus a growth objective and a resource limit. It researches opportunities, tests workers against a generalist and rehearses what happens when a route succeeds, blocks or returns no confirmation. Reviewed work grants no distribution authority.
+Icarus builds a growth team to get a product in front of new people and give them a reason to try it. In prelaunch mode it must show the exact material, a specific opportunity to place it and how someone gets to the product. A plan or an internal report alone cannot pass. No action is authorized by a rehearsal.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ Use Python 3.10+ on Linux or macOS. The offline drill uses a fictional team, blo
 python3 crew.py drill
 ```
 
-For development, run `python3 check.py start --show`, reread decisions with `python3 check.py review --show` at each checkpoint and run `python3 check.py finish --show` at handoff. The check rejects changed instructions and runs tests and the offline drill. Only use `--show` in a private terminal. The build lead judges whether the work advances the mandate.
+For development, run `python3 check.py start --show`, reread decisions with `python3 check.py review --show` at each checkpoint and run `python3 check.py finish --show` at handoff. The check rejects changed instructions and runs tests and the offline drill. Only use `--show` in a private terminal. For a private prelaunch brief, finish also verifies the current team’s reviewed invitation against the exported work. Public checks use fictional jobs.
 
 ## Prepare the team
 
@@ -29,14 +29,23 @@ Start prints independent JSON requests for an agent host. Give each fresh worker
 For an unattended preparation run, install `requirements.txt` and set `OPENAI_API_KEY` locally. This option sends the assigned material to the model provider and incurs provider charges. The campaign cash cap is separate. Choose a model supporting web search and structured outputs.
 
 ```sh
-python3 crew.py live --model "$MODEL" --count 3 --cash 0 --minutes 120 --allow-calls 27
+python3 crew.py live --model "$MODEL" --count 2 --cash 0 --minutes 120 --allow-calls 30
 ```
 
-Allow up to 10 requests for one assignment or 3 + 8 per assignment for two to five. Each request has a 3,000 output token cap. No automatic provider retries. Check the private usage log after interruptions.
+The example sets a hard ceiling for one run. In prelaunch mode allow up to 29 calls for one job or 9 + 22 per job for two to five, including one possible replan. A smaller allowance can stop early. For operating runs the ceiling is 43. Each request caps output at 3,000 tokens. Provider calls have no automatic retries. Check the private usage log after interruptions.
+
+## What a prelaunch team must deliver
+
+1. An independent reviewer checks the proposed assignments and audition tasks against the brief. At least one funded job must reach people who have not already arrived.
+2. Each worker investigates how practitioners do the job. Public search receives a topic and, when applicable, a medium from a fixed vocabulary. Only private synthesis sees the assignment and relevant learnings. The worker compares sources, explains limitations and writes a procedure for testing. An article, original experiment, practitioner guide, timestamped transcript or source file can contribute. No repository is required.
+3. A method needs at least two credible sources. Otherwise the system abstains. Each derived method competes against the generalist and the proposed specialist on the same unseen assignments. A fresh judge receives anonymous answers. A method needs a five-point advantage over a qualified generalist. These grades measure work samples. They cannot prove market demand.
+4. A separate reviewer inspects the actual material and source-supported route to reach someone. It must quote what that person would see or hear and locate the direct path to try, access conditions and fallback. A failed plan or deliverable can trigger one replan. A second failure closes the run on hold. No billing or customer data is required.
+
+Open Team.html and the J files for the work. Run `python3 crew.py qualify` to reopen the acquisition comparison. Check the source links, locators, constraints and limitations in the worker details. The host must read the source. Automated mode verifies URLs against research results. These checks cannot certify expertise or prove the truth of a claim. Media scripts are text unless a producer separately renders them. Any simulated URL, voice or account must be replaced or cleared before launch.
 
 ## Rehearse the selected team
 
-After a prelaunch run completes, use `python3 crew.py drill --current`. This runs a deterministic stress test. It denies the first eligible operation and supplies fictional payment histories to the others. Use `--scenario FILE` on the first invocation to substitute your own synthetic responses.
+After a prelaunch run completes, use `python3 crew.py drill --current`. This runs a deterministic stress test. It denies the first eligible operation and simulates placement receipts for the others. Use `--scenario FILE` on the first invocation to substitute your own synthetic responses.
 
 The file is a JSON object keyed by each reviewed job ID, including standby jobs. Each value has `status` (accepted, blocked or unknown) and `actual` (cash and whole minutes). Accepted jobs can also supply a synthetic `cohort` with `rows`, `as_of` and `horizon_days` using the subscription format below. Scenario IDs and receipts are local. There is no platform connection.
 
@@ -44,13 +53,13 @@ Workers rehearse individually before execution resources are reserved. Blocked o
 
 The next prelaunch plan for the identical brief receives compact trial weaknesses and operational decisions. Identical blocked operations move behind alternatives for the next exercise. Fictional subscriber counts never enter live planning. Editing the mandate invalidates pending work. Start a new team after a change.
 
-## Find and test missing skills
+## Optional specialist analytics tests
 
-Run this on a completed prelaunch team where a specialist lost or nobody qualified.
+This separate lab applies only to an explicitly requested analytics task. It is outside the default acquisition workflow. Use a completed prelaunch team with a relevant specialist gap.
 
 ```sh
-python3 crew.py qualify
-python3 crew.py qualify --answers /path/to/answers/*.json
+python3 crew.py qualify --analytics
+python3 crew.py qualify --analytics --answers /path/to/answers/*.json
 ```
 
 The first command emits independent requests. Use the same host protocol as preparation. Submit each full batch until the command prints Qualification.html. Give a worker only its own JSON. Use the same ticket for receipt recovery. Keep the answer key, other trials, and service files private. Reopening a completed run costs no calls.
@@ -60,10 +69,10 @@ The first command emits independent requests. Use the same host protocol as prep
 3. Compare every file. If two credible methods remain, write original individual procedures and a combined one. Never install or execute the retrieved material. Test them against a generalist. Each receives the same five synthetic cases through a private SQLite service. The evaluator checks actual writes, counts, decisions, denied access, lost receipts and unresolved writes before revealing method IDs. A deliberately weak control must fail. All five cases must pass. Ties favor the generalist, then a single file in shortlist order, then the combination.
 4. A matching prelaunch plan gets the most recent test findings. Only a winning procedure from revision-specific files can compete again for the same role and deliverable with an unchanged brief and catalog. It still faces a fresh audition. No automatic installation, live promotion or claim of business results follows.
 
-For an unattended qualification, choose this option **instead of starting the host exchange**. It uses the same provider prerequisites and separate billing as unattended preparation.
+For an unattended analytics test, choose this option **instead of starting the host exchange**. It uses the same provider prerequisites and separate billing as unattended preparation.
 
 ```sh
-python3 crew.py qualify --model "$MODEL" --allow-calls 34
+python3 crew.py qualify --analytics --model "$MODEL" --allow-calls 34
 ```
 
 Budget up to 17 model requests per role being tested, up to 85 for five roles. The example covers two. Web tools may incur separate charges. The limit and model stay fixed across restarts. A low limit can leave work incomplete. Inspect the private qualification meter before resuming. Already attempted requests without a valid saved reply are never automatically sent again. Correct the cause and use a fresh rehearsal for a new test.

@@ -25,6 +25,43 @@ def snapshot(root, display=False, private=False):
     return digest([principles, *notes])
 
 
+def acquisition_check(root, *, required=False):
+    """A private prelaunch checkout must show what could bring in a new user."""
+    from icarus.evidence import read
+    from icarus.session import Session
+    from icarus.acquisition import verified
+    brief = root / "private" / "mission.json"
+    if not brief.exists():
+        return
+    try:
+        profile=read(brief)
+        if not isinstance(profile,dict):
+            raise ValueError
+    except ValueError:
+        need(not required, "Invalid private mandate.")
+        print("Cannot check acquisition until the mandate is valid.")
+        return
+    if profile.get("phase")!="prelaunch":
+        return
+    failure="Acquisition unproven. Require a reviewed route, audience-facing work and a path to try."
+    pointer=brief.parent / "teams" / "current.json"
+    if pointer.is_file():
+        s=Session(root,read(pointer)["id"])
+        setup=s.current()["setup"]
+        if s.record.is_file() and setup["profile"]==read(brief):
+            s.check_skills(setup)
+            state=s.read()
+            if verified(state) and state["goal"]==setup["profile"]["decision_context"]:
+                item=next(j for j in state["jobs"] if j["id"]==state["acquisition"]["job"])
+                asset=s.folder/(item["id"]+".txt")
+                if asset.is_file() and asset.read_text(encoding="utf-8")==item["output"]["asset"]+"\n":
+                    print("Acquisition rehearsal verified. No market results inferred.")
+                    return
+                failure="The reviewed invitation is missing or changed. Rebuild the team report."
+    need(not required,failure)
+    print(failure)
+
+
 def main(argv=None, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("start", "review", "finish"))
@@ -38,16 +75,20 @@ def main(argv=None, root=ROOT):
         current = snapshot(root, display=True, private=args.show)
         if args.stage == "start":
             save(marker, current)
+            acquisition_check(root)
             print("Checkpoint started. Which capability will the test demonstrate?")
             return
         need(marker.is_file(), "Run check.py start before reviewing a build.")
         need(marker.read_text().strip() == current, stale)
         if args.stage == "review":
+            acquisition_check(root)
             print("Mandate unchanged. Does this change advance the chosen capability?")
             return
+        acquisition_check(root, required=True)
         for command in (["-m", "unittest", "discover", "-s", "tests"], ["crew.py", "drill"]):
             subprocess.run([sys.executable, *command], cwd=root, check=True)
             need(snapshot(root) == current, stale)
+        acquisition_check(root, required=True)
         print("Mandate unchanged. Tests and offline drill passed.")
 
 

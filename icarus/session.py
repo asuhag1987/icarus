@@ -11,6 +11,10 @@ from .workforce import (checked, evidence, planning, question, specification, te
                         validate_plan, assess)
 
 
+class AcquisitionHold(Stop):
+    """A rejected repair closes this run, without committing an approved team."""
+
+
 class Pending(Exception):
     pass
 
@@ -68,9 +72,16 @@ class Exchange:
             if task["stage"]=="research":
                 n=packet.get("operations")
                 urls=packet.get("urls")
-                from . import lab_sources, portfolio
+                from . import lab_sources, portfolio, practice
                 limit=5
-                if task["schema"] in (lab_sources.SCHEMA, portfolio.AUDIT):
+                if task["schema"] == practice.SCHEMA:
+                    need(practice.public_task({k:v for k,v in task.items() if k!="binding"})
+                         and set(packet)=={"binding","output","operations","urls"}
+                         and type(urls) is list and len(urls)<=50
+                         and all(isinstance(u,str) for u in urls), "Check public practice research.")
+                    practice.validate_sources(value)
+                    sources=value["sources"]
+                elif task["schema"] in (lab_sources.SCHEMA, portfolio.AUDIT):
                     need(set(packet)=={"binding","output","operations","urls"} and
                          type(urls) is list and len(urls)<=50 and all(isinstance(u,str) for u in urls),
                          "Supply only consulted public pages and the research reply.")
@@ -96,6 +107,9 @@ class Exchange:
                      "Report public operations and source URLs.")
             else:
                 need(set(packet)=={"binding","output"},"No tools on private stages.")
+                if task["stage"]=="synthesize":
+                    from .practice import validate_method
+                    validate_method(value,task["payload"]["sources"])
             incoming[token]=dict(packet,stage=task["stage"])
         need(set(incoming)==set(queue),"Submit all outstanding requests as one batch.")
         self.replies.update(incoming)
@@ -139,6 +153,8 @@ class Session:
             from .qualification import previous as prior_trials
             data["practice"] = previous(app.home, profile)
             data["qualification"] = prior_trials(app.home, profile, skills)
+            from .practice import previous as practice_lessons
+            data["practice_lessons"]=practice_lessons(app.home, profile)
         with locked(app.home):
             need(not app.folder.exists(),"Run already exists.")
             app.folder.mkdir(mode=0o700)
@@ -194,6 +210,9 @@ class Session:
         need((callback is None)==(data["mode"]=="ChatGPT"),"Wrong provider for this run.")
         with locked(self.folder):
             need(not self.record.exists(),"This team completed. Use its report.")
+            hold=self.folder/"hold.json"
+            if hold.exists():
+                raise AcquisitionHold(_load(hold)["reason"])
             ex=Exchange(self.folder,self.run,callback)
             ex.import_batch(files)
 
@@ -203,9 +222,18 @@ class Session:
 
             try:
                 facts=evidence(ask(**question(data["profile"],data["created"])))
-                plan=validate_plan(ask(**planning(data,facts)),data,facts)
-                state=team(data,plan,facts,ask,cfg["veterans"])
+                if data["profile"].get("phase")=="prelaunch":
+                    state=self._rehearse(data,facts,ask,cfg["veterans"])
+                else:
+                    plan=validate_plan(ask(**planning(data,facts)),data,facts)
+                    state=team(data,plan,facts,ask,cfg["veterans"])
                 self.check_skills(data)
+            except AcquisitionHold as error:
+                self.check_mission(data)
+                _seal(ex.log,ex.replies)
+                _seal(hold,dict(reason=str(error)))
+                ex.export()
+                raise
             except Pending:
                 self.check_mission(data)
                 _seal(ex.log,ex.replies)
@@ -222,6 +250,29 @@ class Session:
             _seal(self.record,state)
             ex.export()
             return []
+
+    @staticmethod
+    def _rehearse(data,facts,ask,veterans):
+        from .acquisition import plan_review, proof, verified
+        failures=[]
+        for attempt in range(2):
+            task=planning(data,facts)
+            if failures:
+                task["payload"]["repair"]=dict(finding=failures[-1],previous=plan["summary"])
+                task["instructions"]+=" Repair the acquisition failure. Replace misplaced assignments."
+            plan=validate_plan(ask(**task),data,facts)
+            review=plan_review(data,plan,facts,ask)
+            if not review["approved"]:
+                failures.append(review["reason"])
+                continue
+            state=team(data,plan,facts,ask,veterans)
+            state["plan_check"]=review
+            state["repairs"]=failures.copy()
+            state["acquisition"]=proof(data,state,ask)
+            if verified(state):
+                return state
+            failures.append(state["acquisition"]["reason"])
+        raise AcquisitionHold("Acquisition check failed twice. No team accepted. "+failures[-1])
 
     def read(self):
         self.current()

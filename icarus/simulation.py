@@ -40,7 +40,7 @@ _ROUTES = (
         evidence="The bakehouse can stamp a short invitation on takeout bags.",
         hypothesis="People waiting for bread may be curious about the oven across the square.",
         access="Baker’s consent for one run of 80 bags and an impression proof.",
-        skill="campaign-attribution", role="Local partnerships coordinator",
+        skill="experiment-design", role="Local partnerships coordinator",
         brief="Draft a bag stamp and describe how to reconcile bags given out with visits.",
         method="Give this counter its own short link. Count bags issued, excluding spoiled stock.",
         clue="Which oven baked for a whole street?",
@@ -69,7 +69,7 @@ _ROUTES = (
         evidence="The town archive has offered one caption slot under a cleared photograph of the river.",
         hypothesis="A before-and-after photograph may persuade archive visitors to visit the river in person.",
         access="Use rights for one photograph, caption permission and a tested mobile link.",
-        skill="conversion-diagnosis", role="Visitor journey analyst",
+        skill="creative-testing", role="Visitor journey analyst",
         brief="Supply a caption and a check for where the path from photo to walk breaks.",
         method="Count unique caption viewers, tagged visits and first steps separately to locate drop-off.",
         clue="What happened to the bridge?",
@@ -160,6 +160,10 @@ def _judge(payload):
 def ask(stage, instructions, payload, schema):
     """Return deterministic fictional responses using the same wire format as the provider."""
     if stage == "research":
+        from .practice import SCHEMA
+        if schema==SCHEMA:
+            # No real practitioner evidence exists for this synthetic run.
+            return dict(sources=[])
         return dict(sources=[dict(url="https://walks.example.org/" + r["place"],
                                   claim="Fictional. " + r["evidence"], published="unknown",
                                   market="Bellwick exercise") for r in _ROUTES],
@@ -169,16 +173,36 @@ def ask(stage, instructions, payload, schema):
     if stage == "plan":
         n = payload["count"]
         need(type(n) is int and 1 <= n <= 5, "Choose one to five opportunities.")
+        jobs=[_job(r, i) for i, r in enumerate(_ROUTES[:n])]
+        if schema and "topic" in schema["properties"]["jobs"]["items"]["properties"]:
+            for job in jobs:
+                job["topic"]="acquisition creative"
         return dict(summary="Test distinct routes to a second walk. All evidence and results are simulated.",
-                    jobs=[_job(r, i) for i, r in enumerate(_ROUTES[:n])])
+                    jobs=jobs)
+    if stage in ("plan_review","acquisition_review"):
+        job=payload["jobs"][0]
+        route=payload["sources"][0]["claim"]
+        if (job.get("deliverable") if stage=="plan_review" else job["output"]["asset"]) != (
+            _ROUTES[0]["brief"] if stage=="plan_review" else _ROUTES[0]["asset"]):
+            return {k:(False if k=="approved" else "Outside the exercise." if k=="reason" else "")
+                    for k in schema["properties"]}
+        answer=dict(approved=True,reason="The exercise puts an invitation on a library receipt.",
+                    job=job["id"],source=job["source_ids"][0])
+        if stage=="acquisition_review":
+            out=job["output"]
+            answer.update(route=route,invitation=out["asset"].splitlines()[0],
+                          trial=out["steps"][0],access=out["access"],
+                          fallback=out["blocked"]["next_action"])
+        return answer
     if stage == "trial":
         return _trial(payload)
     if stage == "judge":
         return _judge(payload)
     if stage == "produce":
         r = _route("title", payload["job"]["title"])
-        return dict(asset=r["asset"], steps=[r["step"], "Check the first and second walk events."],
-                    verify="Verify the route tag survives both walk starts and count each adult once.",
+        return dict(asset=r["asset"], steps=[r["step"]+" The reader opens the tagged link and starts a walk.",
+                                                "Check the first and second walk events."],
+                    verify="Check the proof and open the invitation link on a phone.",
                     stop=r["stop"], access=r["access"])
     if stage == "review":
         r = _route("title", payload["job"]["title"])
@@ -201,7 +225,7 @@ def rehearsal(stage, instructions, payload, schema):
         key = payload["job"]["id"]
         item.update(
             accepted=dict(response=f"Simulated placement {key} confirmed.",
-                          next_action="Match the receipt and count attributed subscriptions once."),
+                          next_action="Match the receipt and test the invitation on a phone."),
             blocked=dict(response="Simulated placement permission denied.",
                          next_action="Release unused resources. Verify permission before a retest."))
     return item

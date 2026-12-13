@@ -47,10 +47,11 @@ def _check_sources(result, urls):
 
 
 class Provider:
-    """The caller authorizes a run. Only the first request may conduct research."""
+    """After discovery only validated, public practice searches may use the web."""
 
-    def __init__(self, model: str, *, max_calls=5, timeout=300, client_factory=official_client):
-        need(type(max_calls) is int and 1 <= max_calls <= 43, "Allow one to 43 requests.")
+    def __init__(self, model: str, *, max_calls=5, timeout=300, client_factory=official_client, prelaunch=False):
+        limit = 119 if prelaunch else 43
+        need(type(max_calls) is int and 1 <= max_calls <= limit, f"Allow one to {limit} requests.")
         need(type(timeout) in (int, float) and 0 < timeout <= 600, "Invalid provider time limit.")
         need(nonempty(model) and re.fullmatch(r"[a-zA-Z0-9_.:-]{1,120}", model), "Invalid model name.")
         self._model = public_text(model)
@@ -74,6 +75,9 @@ class Provider:
         need(nonempty(instructions) and isinstance(payload, dict)
              and isinstance(schema, dict) and schema.get("type") == "object", "Invalid request.")
         web = stage == "research"
+        from . import practice
+        skill_search = web and schema==practice.SCHEMA and practice.public_task(
+            dict(stage=stage,instructions=instructions,payload=payload,schema=schema))
         limit = 5
         if web and type(searches) is int and searches > 5:
             from . import portfolio
@@ -97,7 +101,7 @@ class Provider:
         # Reserve before I/O. A failed or ambiguous request can still incur usage.
         with self._lock:
             need(self._count < self._max_calls, "Request allowance exhausted.")
-            need(not web or self._count == 0, "Only the first request may research.")
+            need(not web or self._count == 0 or skill_search, "Only approved public tasks may research.")
             remaining = self._end - time.monotonic()
             need(remaining > 0, "Time limit reached.")
             self._count += 1
@@ -121,7 +125,9 @@ class Provider:
             validate(result, schema)
             if web:
                 from .lab_sources import SCHEMA
-                if schema==SCHEMA and result.get("sources")==[]:
+                if skill_search and result.get("sources")==[]:
+                    practice.validate_sources(result)
+                elif schema==SCHEMA and result.get("sources")==[]:
                     from .lab_provider import _public_request
                     need(_public_request(dict(stage=stage,instructions=instructions,
                                               payload=payload,schema=schema)),

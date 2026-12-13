@@ -37,7 +37,7 @@ class Drill(TestCase):
     def test_reassign_only_on_confirmed_release(self):
         s=self.team()
         data=s.read()
-        cases=drill.stress_test(data)
+        cases=drill.stress_test(data,with_billing=True)
         normal=drill.exercise(data,cases)
         self.assertEqual(normal["spent"],dict(cash=12,minutes=47))
         self.assertEqual(normal["remaining"],dict(cash=8,minutes=0))
@@ -131,11 +131,11 @@ class Drill(TestCase):
 
     def test_reject_wrong_receipts_or_mixed_cohorts(self):
         session=self.team()
-        cases=drill.stress_test(session.read())
+        cases=drill.stress_test(session.read(),with_billing=True)
         cases["J2"]["cohort"]["rows"][0]["job"]="other"
         with self.assertRaises(Stop):
             drill.run(session,cases)
-        cases=drill.stress_test(session.read())
+        cases=drill.stress_test(session.read(),with_billing=True)
         cases["J1"]["cohort"]=cases["J2"]["cohort"]
         with self.assertRaises(Stop):
             drill.run(session,cases)

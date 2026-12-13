@@ -60,6 +60,27 @@ def _evaluation(worker, audition):
     return f"<details><summary>Worker and audition</summary>{info}</details>" if info else ""
 
 
+def _study(job):
+    item = job.get("study")
+    if not item:
+        return ""
+    verdicts = {r["id"]: r["verdict"] for r in item["verdicts"]}
+    body = _field("Capability", item["topic"]) + _field("Method tested", item["instruction"])
+    body += _field("Rationale", item["reason"])
+    for row in item["sources"]:
+        key=row["id"]
+        tag="Used" if key in item["source_ids"] else "Reviewed"
+        body += (f'<h3>{tag} · {_text(key)} · {_text(row["kind"])}</h3>'
+                 f'<p><strong>{_text(row["title"])}</strong> · {_text(row["author"])}<br>'
+                 f'{_link(row["url"])} · {_text(row["locator"])}</p>')
+        body += _field("Evidence",row["provenance"])
+        body += _field("Technique",row["technique"])
+        body += _field("Limit",row["limitation"])
+        body += _field("Test",row["test"])
+        body += _field("Decision",verdicts.get(key))
+    return f'<details><summary>What the worker learned</summary>{body}</details>'
+
+
 def _outcome(result, simulated):
     if not result:
         return ""
@@ -105,7 +126,7 @@ def _job(i, job, simulation, source_index):
     steps = "".join(f"<li>{_text(step)}</li>" for step in output.get("steps") or [])
     if steps:
         content += f"<details><summary>Execution steps</summary><ol>{steps}</ol></details>"
-    content += _evaluation(worker, audition)
+    content += _evaluation(worker, audition) + _study(job)
     facts = _facts([("USD planned", job.get("cash"), "$"), ("Minutes", job.get("minutes"), "")])
     side = _field("Next action", next_step, "action") + _field("Access", job.get("access") or output.get("access"))
     side += _field("Measure", job.get("metric") or worker.get("metric"))
@@ -152,6 +173,15 @@ def render(state):
                      f'<p>{_text(s.get("claim"))}</p></li>')
     summary = state.get("summary")
     intro = f"<p>{_text(summary)}</p>" if summary else ""
+    if state.get("acquisition"):
+        from .acquisition import verified
+        if verified(state):
+            review = state["acquisition"]
+            intro = (_field("What a new person sees or hears",review["invitation"],"asset")
+                     + _field("How they try it",review["trial"])
+                     + _field("Independent review",review["reason"]) + intro)
+        else:
+            notice = "Acquisition evidence could not be verified. Hold this work."
     headline, _, brief = goal.partition(". ")
     if brief:
         goal = headline + "."
