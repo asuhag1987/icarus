@@ -131,7 +131,9 @@ def perform(operator, brief, data, ask, *, writer=None, edition=2):
     if operator in methods.ROLES:
         dispatch = ask
         result, selection = module.run(brief, data, private, writer, edition=edition)
-        if writer not in ("compare", "library"):
+        if writer == "focused":
+            origins = methods.sources(operator, focused=True)
+        elif writer not in ("compare", "library"):
             origins = []
     else:
         dispatch = methods.writer(ask, operator, writer)

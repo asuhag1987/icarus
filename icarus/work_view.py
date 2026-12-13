@@ -60,7 +60,7 @@ def _assignment(index, row, sources):
     work = row["work"]
     if row.get("writer"):
         names = {"generalist":"Generalist", "standard":"Icarus", "incumbent":"Icarus",
-                 "library":"Marketing Skills", "compare":"Blind comparison"}
+                 "library":"Marketing Skills", "focused":"Single guide", "compare":"Blind comparison"}
         parts.append(f'<p class="label">{names[row["writer"]]} draft</p>')
         if "comparison" in row:
             review = row["comparison"]

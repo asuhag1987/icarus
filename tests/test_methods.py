@@ -42,6 +42,22 @@ class Methods(TestCase):
         with self.assertRaises(Stop):
             operators.perform("listening",brief,{"source_ids":["S2"]},lambda **_:reply("Wrong evidence"))
 
+    def test_single_reference_option_only_loads_one_document(self):
+        spec = read(EXAMPLES / "desk-trial.json")
+        for job in spec["jobs"]:
+            job["writer"] = "focused"
+        def answer(payload, **_):
+            self.assertEqual(len(payload["method_documents"]),1)
+            self.assertIn(payload["method_documents"][0],methods.documents(payload["assignment"]["role"]))
+            return dict(reply("Test the copy."),source_ids=[payload["sources"][0]["id"]])
+        rows = work.run_jobs(work.prepare(spec),"2026-12-14",answer)
+        self.assertEqual(len(rows),8)
+        for row in rows:
+            self.assertFalse(row["challenge"])
+            self.assertEqual(row["origins"],methods.sources(row["operator"],True))
+            self.assertEqual(len(row["origins"]),1)
+        self.assertFalse(methods.allowed("paid","focused"))
+
     def test_older_runs_keep_the_old_validation_before_dispatch(self):
         for job, data, message in (("search_copy",{"source_ids":[]}, "Only gaps is optional here"),
                                    ("paid",{"expansion":{}}, "Supply one campaign with USD data")):

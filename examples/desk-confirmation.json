@@ -1,0 +1,192 @@
+{
+  "goal": "Fictional rehearsal. LeafMark is a free browser tool. Pick a date to check a plant's soil and save a reminder to a calendar. First use means saving the first reminder. Trial destination https://leaf.example/try . Private work only.",
+  "minutes": 160,
+  "cash": 120,
+  "sources": [
+    {
+      "url": "https://evidence.example/sample/1",
+      "claim": "R1 asks how to tell basil needs water. Helpful replies permitted, no promotions."
+    },
+    {
+      "url": "https://evidence.example/sample/2",
+      "claim": "R2 restates R1 and is a syndication of the same post."
+    },
+    {
+      "url": "https://evidence.example/sample/3",
+      "claim": "R3 wants a printable plant watering calendar. Replies closed."
+    },
+    {
+      "url": "https://evidence.example/sample/4",
+      "claim": "R4 asks if wilting always means dry soil. No product recommendations."
+    },
+    {
+      "url": "https://evidence.example/sample/5",
+      "claim": "Moss: USD 80 for a video file. No distribution. Median 19,000 views."
+    },
+    {
+      "url": "https://evidence.example/sample/6",
+      "claim": "Fern: USD 120 for one disclosed linked post. Three matching videos got 820, 950 and 54,000 views. No reposting rights."
+    },
+    {
+      "url": "https://evidence.example/sample/7",
+      "claim": "Aster: USD 70 for a disclosed linked post. Three relevant videos were all boosted and got 1,500 views each. No organic data."
+    },
+    {
+      "url": "https://evidence.example/sample/8",
+      "claim": "Library list: 700 members, 600 use our tool. Can include one free linked line tomorrow. No tracking parameters allowed."
+    },
+    {
+      "url": "https://evidence.example/sample/9",
+      "claim": "Balcony club: 900 members, 120 already use it. Free event in nine days. No earlier slots."
+    },
+    {
+      "url": "https://evidence.example/sample/10",
+      "claim": "No fees or private member data permitted."
+    },
+    {
+      "url": "https://evidence.example/sample/11",
+      "claim": "Three reposts of a competitor's wilting plant reveal. No performance numbers."
+    },
+    {
+      "url": "https://evidence.example/sample/12",
+      "claim": "One independent calendar demonstration, also no metrics."
+    },
+    {
+      "url": "https://evidence.example/sample/13",
+      "claim": "Use only a phone and two screen recordings of our date picker and reminder. No plant footage."
+    },
+    {
+      "url": "https://evidence.example/sample/14",
+      "claim": "Searchers ask when to water basil. Timing depends on soil and conditions. The tool has no sensors."
+    },
+    {
+      "url": "https://evidence.example/sample/15",
+      "claim": "Our approved advice is to check soil first and water only when needed."
+    },
+    {
+      "url": "https://evidence.example/sample/16",
+      "claim": "One saved response cites an obsolete landing page saying the service texts you automatically."
+    },
+    {
+      "url": "https://evidence.example/sample/17",
+      "claim": "One accurate saved response says calendar export. Its citation links to an unrelated page."
+    },
+    {
+      "url": "https://evidence.example/sample/18",
+      "claim": "Official help describes a calendar file. There are no texts, sensors or watering predictions."
+    },
+    {
+      "url": "https://evidence.example/sample/19",
+      "claim": "US listing for LeafMark. The feature is a date picker for the next soil check. No reminders by SMS."
+    },
+    {
+      "url": "https://evidence.example/sample/20",
+      "claim": "First screenshot shows a highlighted date and Save to calendar. The publisher owns the screenshot."
+    },
+    {
+      "url": "https://evidence.example/sample/21",
+      "claim": "The page and date picker are in Spanish. The download button says Save in English."
+    },
+    {
+      "url": "https://evidence.example/sample/22",
+      "claim": "A separate link button is available. The trial is free."
+    }
+  ],
+  "jobs": [
+    {
+      "operator": "listening",
+      "question": "Name the repeated need and write one permissible response, if justified.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ]
+      }
+    },
+    {
+      "operator": "creator_scout",
+      "question": "Choose one under USD 120 to get new trials. Give the private approach, brief and measurement.",
+      "minutes": 20,
+      "cash": 120,
+      "data": {
+        "source_ids": [
+          "S5",
+          "S6",
+          "S7"
+        ]
+      }
+    },
+    {
+      "operator": "partnerships",
+      "question": "Select one route for a test in the next four days, then draft the request.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S8",
+          "S9",
+          "S10"
+        ]
+      }
+    },
+    {
+      "operator": "ad_analysis",
+      "question": "Give two distinct openings for an original video test, one comparison and a stopping decision.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S11",
+          "S12",
+          "S13"
+        ]
+      }
+    },
+    {
+      "operator": "search_copy",
+      "question": "Give a title under 50 characters, opening answer, exact linked words plant check reminder, and one test.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S14",
+          "S15"
+        ]
+      }
+    },
+    {
+      "operator": "ai_search",
+      "question": "Diagnose the two observations, write the correction and describe a verification.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S16",
+          "S17",
+          "S18"
+        ]
+      }
+    },
+    {
+      "operator": "store_copy",
+      "question": "Give an iOS name, subtitle, first screenshot line and one test in the same language.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S19",
+          "S20"
+        ]
+      }
+    },
+    {
+      "operator": "localization",
+      "question": "Write one invitation in Spanish for Mexico, at most 65 visible characters excluding the separate button. Include a private review note.",
+      "minutes": 20,
+      "data": {
+        "source_ids": [
+          "S21",
+          "S22"
+        ]
+      }
+    }
+  ]
+}
