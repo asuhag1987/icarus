@@ -126,11 +126,13 @@ def run(brief, data, ask):
     reply = ask(stage="creator_review", instructions=_REVIEW, payload=public_text(payload), schema=_REPLY)
     validate(public_text(reply), _REPLY)
     need(nonempty(reply["reason"]) and len(reply["reason"]) <= 450 and
-         nonempty(reply["test"]) and len(reply["test"]) <= 300, "Explain the choice and test.")
+         len(reply["test"]) <= 300, "Explain the choice and test.")
     sid = reply["pick"]
     if not sid:
+        # A reasoned refusal can stand alone. Never turn a refusal into a trial.
         return dict(finding=reply["reason"], challenge=True, source_ids=list(candidates),
-                    work=reply["test"], artifacts=[])
+                    work=reply["test"].strip() or "Declined. No inquiry or booking.", artifacts=[])
+    need(nonempty(reply["test"]), "Explain the choice and test.")
     need(sid in candidates and nonempty(reply["evidence"]) and reply["evidence"] in claims[sid],
          "Verify the selected creator against their source.")
     need(all(nonempty(reply[k]) for k in ("inquiry", "creator_brief", "invitation"))

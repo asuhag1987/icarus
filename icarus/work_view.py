@@ -58,6 +58,8 @@ def _assignment(index, row, sources):
              f'{escape(row["operator"])}</h2><a href="#index">Back to index</a></div>',
              f'<p class="question">{escape(row["question"])}</p>']
     work = row["work"]
+    if row.get("writer")=="generalist":
+        parts.append('<p class="label">Generalist draft</p>')
     if "allocation" in row:
         cap = row["allocation"]
         parts.append(f'<p class="label">Limit · {_money(cap["cash"])} · {cap["minutes"]} min</p>')

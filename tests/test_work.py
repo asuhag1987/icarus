@@ -147,3 +147,42 @@ class Assignments(TestCase):
         ready=work.prepare(self.spec)
         self.assertNotIn(self.spec["sources"][0]["claim"],str(ready))
         self.assertNotIn(self.spec["sources"][3]["claim"],str(ready))
+
+    def test_generalist_can_write_with_existing_checks_and_editor(self):
+        for job in self.spec["jobs"]:
+            job["writer"]="generalist"
+        self.tape["paid_campaign"][0]["daily_cents"]=999999
+        seen=[]
+        def ask(stage, instructions, payload, **rest):
+            seen.append(stage)
+            if stage=="social_review":
+                self.assertIn("Reject ambiguity",instructions)
+            else:
+                self.assertIn("Use judgment",instructions)
+                self.assertNotIn("upstream",payload)
+            return self.ask(stage, payload, **rest)
+        rows = work.run_jobs(work.prepare(self.spec),self.today,ask)
+        self.assertEqual(seen[-1],"social_review")
+        self.assertEqual([r["challenge"] for r in rows],[False,False,True,False])
+        self.assertIn("limits",rows[2]["work"])
+        self.assertEqual(rows[0]["writer"],"generalist")
+
+    def test_direct_specialist_hides_exclusions_and_respects_source_checks(self):
+        extra=dict(operator="specialist",data=dict(role="Search intent"),question="Which page?")
+        self.spec["jobs"].append(extra)
+        for mode in ["generalist","standard"]:
+            spec=work.prepare(self.spec)
+            spec["jobs"]=[dict(spec["jobs"][-1],writer=mode)]
+            def ask(stage, payload, **_):
+                self.assertEqual(stage,"specialist")
+                self.assertEqual(payload["assignment"]["role"],"Search intent")
+                self.assertNotIn(self.spec["sources"][3]["claim"],str(payload))
+                return dict(work="Edit the page",finding="A mismatch",
+                            source_ids=[sid],challenge=False)
+            for sid in ["S1","S4"]:
+                out=work.run_jobs(spec,self.today,ask)[0]
+                self.assertEqual(out["challenge"],sid=="S4")
+                self.assertEqual(bool(out["artifacts"]),sid=="S1")
+        self.spec["jobs"][0]["writer"]="remote"
+        with self.assertRaises(Stop):
+            work.prepare(self.spec)

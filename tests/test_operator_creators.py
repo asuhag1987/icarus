@@ -72,6 +72,16 @@ class CreatorTests(unittest.TestCase):
             self.assertIn(phrase, result["artifacts"][0]["body"])
             self.assertIn("USD per 1k historical views unknown", result["artifacts"][0]["body"])
 
+    def test_decline_needs_reason_but_no_test_or_outreach(self):
+        self.ask.return_value = dict(self.reply, pick="", test="", reason="No distribution rights.")
+        result = self.call(self.row)
+        self.assertTrue(result["challenge"])
+        self.assertEqual(result["finding"], "No distribution rights.")
+        self.assertEqual(result["artifacts"], [])
+        self.ask.return_value = dict(self.reply, test="")
+        with self.assertRaises(Stop):
+            self.call(self.row)
+
     def test_empty_unknown_and_over_budget(self):
         self.assertTrue(creators.run(self.brief, {}, self.ask)["challenge"])
         self.assertFalse(self.call(dict(self.row, quote_usd=25.01))["artifacts"])

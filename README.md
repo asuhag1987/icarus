@@ -35,6 +35,28 @@ The first command prints a work ID and private request files. A host can assign 
 
 Alternatively, with the model SDK installed and OPENAI_API_KEY in the environment, use `python3 crew.py work private/brief.json --model "$MODEL" --allow-calls 8`. This sends private requests to the selected model provider. Model charges are separate. The allowance counts calls, not dollars. Direct jobs use supplied evidence only. Content quality, factual interpretation and platform eligibility still need review.
 
+### Compare writers and assign new roles
+
+Set `"writer": "generalist"` on any direct job to replace the first draft instructions with the brief and output requirements. The same filters, evidence checks, campaign ceilings and social editor still apply. Omit it to use the standard worker. Both modes use the same provider or host.
+
+For jobs outside the four built-in workflows, direct assignments can use the same open-ended specialist as the lead. Give it a role and evidence. For instance, a search specialist can propose a page edit using a supplied search report. This path has no account access or platform tools.
+
+```json
+{
+  "goal": "Help new visitors find and try a free audio practice tool.",
+  "minutes": 30,
+  "sources": [
+    {"url":"https://practice.example/try","claim":"The page title is Home. The tool loops a selected section of a recording."}
+  ],
+  "jobs": [
+    {"operator":"specialist","data":{"role":"Search discoverability"},
+     "question":"Propose a title and one change we can verify. Flag missing evidence."}
+  ]
+}
+```
+
+The [blind comparison guide](docs/comparisons.md) covers comparing finished work against the current worker and a generalist before adopting a new method.
+
 ## Let the lead delegate
 
 The same workers are available to new teams using `--operate`. The lead can also do the job or ask another specialist. To bind private inputs to existing evidence, supply both `--evidence private/evidence.json` and `--inputs private/inputs.json`. The evidence file contains `sources` (up to 60 distinct pages with url, published, market and claim) and a `gaps` string. The inputs file maps worker IDs to the corresponding job data objects. Use separate public research when necessary. Excluded rows are removed from planning and worker requests without renumbering later evidence. Keep sensitive details out of shared evidence. The lead sees the work, the available fields and the remaining limits. Only the selected worker receives its input object.

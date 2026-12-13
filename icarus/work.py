@@ -3,7 +3,7 @@ import uuid
 from copy import deepcopy
 from pathlib import Path
 
-from . import operators
+from . import operators, drafting
 from .commitments import _cents
 from .evidence import Stop, digest, encode, need, nonempty, public_text, read, validate_sources
 from .runner import locked, save, timestamp
@@ -30,7 +30,9 @@ def prepare(spec):
     validate_sources(sources)
     for n, job in enumerate(jobs,1):
         need(isinstance(job,dict) and set(job) <= {"operator","question","deliverable","data",
-             "cash","minutes","after"} and nonempty(job.get("operator")) and job["operator"] in operators.TEAM
+             "cash","minutes","after","writer"} and nonempty(job.get("operator"))
+             and (job["operator"] in operators.TEAM or job["operator"]=="specialist")
+             and job.get("writer","standard") in ("standard","generalist")
              and nonempty(job.get("question")) and nonempty(job.setdefault("deliverable",job["question"]))
              and isinstance(job.setdefault("data",{}),dict), "Check job, operator and assignment.")
         after = job.setdefault("after",0)
@@ -75,9 +77,15 @@ def run_jobs(spec, as_of, ask, calls=0):
         brief = dict(goal=spec["goal"], question=job["question"], deliverable=target,
                      sources=spec["sources"], as_of=as_of,
                      remaining=allocation)
+        mode=job.get("writer","standard")
         try:
-            result = operators.perform(key,brief,job["data"],worker)
-            results.append(dict(result, allocation=allocation))
+            write=drafting.writer(worker,mode)
+            if key=="specialist":
+                brief["sources"]=operators.visible(brief["sources"])
+                result=drafting.specialist(brief,job["data"],write)
+            else:
+                result=operators.perform(key,brief,job["data"],write)
+            results.append(dict(result, allocation=allocation, **({"writer":mode} if "writer" in job else {})))
         except Pending:
             results.append(None)
         except _Transport as exc:
@@ -85,7 +93,8 @@ def run_jobs(spec, as_of, ask, calls=0):
         except Stop as exc:
             results.append(dict(operator=key, question=job["question"], allocation=allocation,
                                 challenge=True, work=str(exc), finding="Withheld after validation.",
-                                origins=list(operators.TEAM[key].SOURCES), source_ids=[], artifacts=[]))
+                                origins=list(operators.TEAM[key].SOURCES) if key in operators.TEAM else [],
+                                source_ids=[], artifacts=[]))
     return results
 
 
