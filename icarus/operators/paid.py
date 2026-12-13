@@ -8,6 +8,7 @@ required calendar coverage and constrained the proposal before export.
 from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
+from .mix import compare
 from ..commitments import _cents
 from ..evidence import Stop, need, nonempty, public_text, valid_url, validate_sources
 from ..model import TEXT, array, record, validate
@@ -53,7 +54,7 @@ def _window(days, end, cap):
 def _terms(data, brief, edition=2):
     allowed = {"daily", "daily_cap_usd", "platform", "destination"}
     if edition >= 2:
-        allowed.add("expansion")
+        allowed.update(("expansion", "mix"))
     need(isinstance(data, dict) and set(data) <= allowed,
          "Supply one campaign with USD data.")
     if "destination" in data:
@@ -100,7 +101,12 @@ def _terms(data, brief, edition=2):
                     Decimal(now["spend_usd"]) * prev["starts"] <= Decimal(prev["spend_usd"]) * now["starts"])
     # An improving cost ratio alone cannot authorize a larger planning limit.
     # Check the predeclared decision rule against both closed periods.
+    check = {}
     if edition >= 2:
+        if "mix" in data:
+            analysis = compare(data["mix"], (prev, now))
+            consider = consider and analysis["mix_check_passed"]
+            check["mix"] = analysis["finding"]
         policy = data.get("expansion", {})
         need(isinstance(policy, dict) and set(policy) <= {
             "min_weekly_starts", "comparable", "mature", "max_daily_usd"},
@@ -116,7 +122,7 @@ def _terms(data, brief, edition=2):
         if consider:
             cap = bound
     new_limit = (edition < 2 and consider) or (not days and "daily_cap_usd" not in data)
-    return dict(current=now, previous=prev, cold_start=not days,
+    return dict(**check, current=now, previous=prev, cold_start=not days,
                 relative_cost_change=str(delta) if delta is not None else None,
                 expansion_candidate=consider, max_total_cents=ceiling,
                 max_daily_cents=ceiling if new_limit else min(ceiling, cap))
@@ -152,10 +158,14 @@ Limit reason and access to 350 characters each and other text fields to 600 each
 
 
 def run(brief, data, ask, *, edition=2):
-    terms = _terms(data, brief, edition)
     ids = validate_sources(brief["sources"])
+    if edition >= 2 and set(data) == {"mix"}:
+        result = compare(data["mix"])
+        return dict(finding=result["finding"], work=result["detail"], challenge=False,
+                    source_ids=[], artifacts=[dict(title="Traffic mix", body=result["report"])])
+    terms = _terms(data, brief, edition)
     payload = public_text(dict(brief=brief, conditions=terms,
-                               setup={k:v for k,v in data.items() if k != "daily"}))
+                               setup={k:v for k,v in data.items() if k not in ("daily", "mix")}))
     reply = ask(stage="paid_campaign", instructions=_JOB, payload=payload, schema=_REPLY)
     validate(public_text(reply), _REPLY)
     for k in _REPLY["required"]:
@@ -210,6 +220,8 @@ def run(brief, data, ask, *, edition=2):
                   f"\n\nFirst-use attribution\n{reply['attribution']}")
     if data.get("daily"):
         settings += f"\n\nPrior daily cap (USD) — {data.get('daily_cap_usd', 'unknown')}"
+        if "mix" in terms:
+            settings += "\n" + terms["mix"]
         if edition >= 2:
             if terms["expansion_candidate"]:
                 settings += "\nWithin the supplied expansion policy. Any increase still needs approval."

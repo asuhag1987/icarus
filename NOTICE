@@ -58,3 +58,8 @@ The text references in references/marketing are from Marketing Skills by
 Corey Haines, copyright 2025. See references/marketing/LICENSE for the MIT
 license and index.json for revision, paths and local digests. Trailing
 whitespace was normalized. No upstream executable is included.
+
+The period totals in examples/paid-mix.json are derived from the public
+GoMarble simulation, performance-marketing-eval case 011, 128 campaign-days.
+https://github.com/gomarble-ai/performance-marketing-eval/tree/9e4ea8e5de4df10842e8b1e173dc4e69d2f10869
+See licenses/performance-marketing-eval-MIT.txt for the original notice and license.

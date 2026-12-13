@@ -1,6 +1,7 @@
 import unittest
 from datetime import date, timedelta
 
+from icarus import work
 from icarus.evidence import Stop
 from icarus.operators import paid
 
@@ -116,6 +117,45 @@ class Paid(unittest.TestCase):
         settings = row["artifacts"][1]["body"]
         self.assertIn("end of day 2",settings)
         self.assertNotIn("Check after day 4",settings)
+
+    def test_same_blended_totals_can_require_opposite_cap_decisions(self):
+        def totals(spend_a, starts_a, spend_b, starts_b):
+            return dict(A=dict(spend_usd=spend_a, starts=starts_a),
+                        B=dict(spend_usd=spend_b, starts=starts_b))
+        initial = totals(140,70,560,140)
+        shifted, improved = totals(560,224,140,28), totals(140,84,560,168)
+        data = dict(SETUP, daily_cap_usd=100,
+                    daily=[dict(r, spend_usd=100, starts=36 if i<7 else 30)
+                           for i,r in enumerate(rows())],
+                    expansion=dict(mature=True, comparable=True, min_weekly_starts=100,
+                                   max_daily_usd=120))
+        mix = dict(metric="cost_per_start", before=initial, comparable=True, complete=True)
+        received = []
+        def exercise(after, rate=10000):
+            job = dict(operator="paid",question="Review the campaign.",
+                       data=dict(data, mix=dict(mix,after=after)) if after else data)
+            spec = work.prepare(dict(goal=BRIEF["goal"],cash=500,minutes=60,jobs=[job]))
+            def ask(stage, payload, instructions, **_):
+                self.assertNotIn("mix", payload["setup"])
+                received.append((instructions, payload["conditions"]))
+                return dict(DRAFT,daily_cents=rate,source_ids=[])
+            return work.run_jobs(spec,BRIEF["as_of"],ask)[0]
+        baseline = exercise(None,12000)
+        drift = exercise(shifted)
+        gain = exercise(improved,12000)
+        self.assertEqual(baseline["writer"],"generalist")
+        self.assertEqual(len(set(i for i,_ in received)),1)
+        self.assertEqual([c["max_daily_cents"] for _,c in received],[12000,10000,12000])
+        self.assertFalse(any(r["challenge"] for r in (baseline,drift,gain)))
+        self.assertIn("USD 4.17",drift["artifacts"][1]["body"])
+        self.assertIn("No increase",drift["artifacts"][1]["body"])
+        self.assertIn("USD 2.78",gain["artifacts"][1]["body"])
+        self.assertTrue(exercise(shifted,12000)["challenge"])
+        received.clear()
+        for bad in (totals(560,224,140,29), totals(560,224,140.01,28),
+                    totals(560,224,0,28), dict(A=dict(spend_usd=700,starts=252))):
+            self.assertTrue(exercise(bad)["challenge"])
+        self.assertEqual(received,[])
 
     def test_bad_inputs_never_reach_model(self):
         for invalid in (dict(currency="EUR"),dict(destination="http://example.org"),

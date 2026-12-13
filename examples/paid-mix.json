@@ -1,0 +1,60 @@
+{
+  "goal": "Review paid traffic before considering a change. No account actions.",
+  "jobs": [
+    {
+      "operator": "paid",
+      "question": "What explains the change in click-through rate across the two reporting periods?",
+      "data": {
+        "mix": {
+          "metric": "ctr",
+          "complete": true,
+          "comparable": true,
+          "before": {
+            "lvqidlxckg_XV_QV_b2": {
+              "impressions": 18672,
+              "clicks": 48
+            },
+            "Wju26_Conversion_Search_AdwLmpad_US": {
+              "impressions": 1092,
+              "clicks": 87
+            },
+            "Wju26_Myitcksium_WdkJabhcgDkcys_US": {
+              "impressions": 862,
+              "clicks": 11
+            },
+            "Wju26_Myitcksium_UerucsZgvkxaqss_US": {
+              "impressions": 556,
+              "clicks": 15
+            },
+            "Wju26_Myitcksium_Kamkgt_US": {
+              "impressions": 40,
+              "clicks": 5
+            }
+          },
+          "after": {
+            "lvqidlxckg_XV_QV_b2": {
+              "impressions": 21180,
+              "clicks": 35
+            },
+            "Wju26_Conversion_Search_AdwLmpad_US": {
+              "impressions": 1695,
+              "clicks": 140
+            },
+            "Wju26_Myitcksium_WdkJabhcgDkcys_US": {
+              "impressions": 3674,
+              "clicks": 35
+            },
+            "Wju26_Myitcksium_UerucsZgvkxaqss_US": {
+              "impressions": 2744,
+              "clicks": 59
+            },
+            "Wju26_Myitcksium_Kamkgt_US": {
+              "impressions": 554,
+              "clicks": 14
+            }
+          }
+        }
+      }
+    }
+  ]
+}

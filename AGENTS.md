@@ -5,13 +5,14 @@ no authority to run a campaign, prospect for customers or contact them.
 Demonstrate the organisation on fictional data unless a distinct live exercise
 is requested. A founder example is never an assignment by default.
 
-Start with existing implementations. Compare whole teams, individual workers
-and simpler approaches against the job before adding code. Inspect actual
-source, maintenance, limits, evidence and reuse terms. Prefer an intact worker
-when it performs well. Keep selected components and their upstream tests or
-methods when only parts are useful. Record origins and test the combined work.
-Workers should be usable directly or delegated to. Neither the current manager
-nor the current set of workers is a requirement for a new approach.
+Start with work a leading practitioner would ship. Research expert practice,
+primary evidence and working alternatives. Inspect source, tests, maintenance,
+limits and reuse terms. Try an intact alternative before rebuilding it. Compare
+with a simpler baseline and the current worker on unseen work at similar cost.
+Diagnose missing evidence, tools and feedback before editing a skill. Never
+pile on instructions to patch failures. Keep a guide only where it earns its
+place. Prefer the simpler result on a tie. Record origins and test the handoff.
+Workers can run directly or by delegation. See docs/standard.md.
 
 Use direct specialist assignments by default. The founder owns strategy and
 decides whether to change it. Keep the lead optional. In separate evaluations
