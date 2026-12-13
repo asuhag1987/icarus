@@ -1,2 +1,2 @@
-"""Icarus. On-demand research and decision briefs."""
-VERSION = "0.1.1"
+"""Research, audition and operate a team of growth workers."""
+VERSION = "0.5.0"

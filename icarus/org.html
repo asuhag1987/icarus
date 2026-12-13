@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Icarus · Growth team · $mode</title>
+<style>
+:root{--ink:#123c34;--text:#304941;--muted:#526961;--green:#1a6755;--paper:#fbfaf6;--pale:#e9f0e9;
+ --line:#d2dcd4;--gold:#f9c577;--warm:#fcf0da;--rust:#883f1d;--font:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--paper);color:var(--text);font:1rem/1.55 "Helvetica Neue",Arial,sans-serif;
+ margin:auto;padding:0 clamp(1rem,5vw,4rem);max-width:77rem;overflow-wrap:anywhere}
+a,summary{color:var(--green);text-underline-offset:.22em;cursor:pointer}
+:focus-visible{outline:3px solid #bf571f;outline-offset:4px}
+h1,h2,h3,p,dd,dl,ol,li{margin:0}
+h1,h2{color:var(--ink);font:400 clamp(1.55rem,2.9vw,2.35rem)/1.14 var(--font);letter-spacing:-.033em;text-wrap:balance}
+h1{font-size:clamp(2rem,4.2vw,3.45rem);line-height:1.06;margin:.24em 0 .36em;letter-spacing:-.045em}
+h1.long{font-size:clamp(1.65rem,3.1vw,2.52rem);line-height:1.16}
+h3,dt,.label{font-size:.71rem;letter-spacing:.115em;line-height:1.4;font-weight:700;text-transform:uppercase;color:var(--green)}
+p{white-space:pre-line}
+small,footer{font-size:.84rem;color:var(--muted)}
+.row,.brand,.facts{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.row{justify-content:space-between}
+header,footer{padding:1.3rem 0;border-bottom:1px solid var(--line)}
+header .brand{font:bold 1.95rem/1 var(--font);color:var(--ink);letter-spacing:-.05em}
+.brand svg{width:2.3rem;height:2rem}
+.hero{margin:clamp(1.65rem,4vw,3.1rem) 0 2rem;display:grid;grid-template-columns:2.8fr minmax(15rem,1fr);gap:5%;align-items:center}
+.hero p{font-size:1.08rem;line-height:1.56}
+.budget{position:relative;isolation:isolate;color:#f8f6e8;background:var(--ink);border-radius:.85rem;
+ padding:1.35rem;overflow:hidden}
+.budget h3{color:var(--gold);margin-bottom:1rem}
+.budget>svg{position:absolute;width:6.2rem;right:0;top:0;z-index:-1}
+.budget dt{color:#c9e3d8}
+.budget p{font-size:.84rem;line-height:1.38;margin-top:1.15rem;color:#e4ede4}
+.facts{gap:.95rem 1.4rem;margin-top:.75rem;align-items:flex-start;font-variant-numeric:tabular-nums}
+.facts div{display:flex;flex-direction:column-reverse;gap:.18rem}
+.facts dd{font:1.65rem/1.12 var(--font);letter-spacing:-.035em}
+.facts dt{letter-spacing:.055em;font-size:.69rem}
+.tag{font-size:.78rem;font-weight:600;line-height:1.45;padding:.23rem .64rem;border-radius:.45rem;
+ color:var(--green);background:var(--pale)}
+.hold{background:#f5e4dc;color:var(--rust)}
+.sim{background:var(--warm);color:#754217}
+nav,.sources,article{scroll-margin-top:1rem}
+nav .row{padding:.55rem 0}
+nav .row a,.back{font-size:.87rem}
+.joblink{display:grid;align-items:center;grid-template-columns:2.3rem 1.15fr 1.5fr auto 1.3rem;
+ gap:1rem;color:inherit;border-top:1px solid var(--line);text-decoration:none;padding:.95rem .4rem}
+.joblink:last-child{border-bottom:1px solid var(--line)}
+.joblink:hover{background:var(--pale)}
+.num{font:italic 1.32rem/1 var(--font);color:var(--green)}
+.joblink small{display:block;margin-top:.15rem}
+.joblink b{font-size:1rem;line-height:1.36;color:var(--ink)}
+.joblink .what{font-size:.94rem;line-height:1.4}
+.arrow{font-size:1.25rem;color:var(--green)}
+article{padding-top:2.5rem}
+article+article,.sources{margin-top:2.5rem;border-top:1px solid var(--line)}
+article:target h2{border-left:4px solid #d88239;padding-left:.55em}
+article h2{margin:.43em 0 .25em}
+.grid{display:grid;grid-template-columns:1.63fr 1fr;gap:5%;align-items:start;margin-top:1.25rem}
+.asset{padding:clamp(1.1rem,2.7vw,2rem);border-radius:.7rem;border:1px solid var(--line);background:white}
+.asset p{white-space:pre-wrap;font-size:1.035rem;line-height:1.63;margin-top:.7rem}
+.action{border-radius:.58rem;background:var(--pale);padding:1.1rem 1.25rem}
+.action p{margin-top:.35rem}
+aside section+section,.outcome{margin-top:1.25rem}
+aside h3,.outcome h3{margin-bottom:.34rem}
+.outcome.sim{padding:1rem;border-radius:.58rem}
+.outcome.sim h3,.outcome.sim dt{color:var(--rust)}
+.outcome p{margin-top:.65rem}
+details{border-bottom:1px solid var(--line);margin-top:.35rem}
+summary{font-weight:600;padding:.85rem 0}
+details[open]{padding-bottom:1rem}
+details h3{margin:.95rem 0 .3rem}
+ol{padding-left:1.3rem}
+li+li{margin-top:.47rem}
+.score{display:grid;grid-template-columns:1fr 1.7fr 3rem;align-items:center;font-size:.9rem;gap:.7rem;margin-top:.6rem}
+meter{width:100%;height:1.12rem;accent-color:var(--green)}
+.sources{padding:1.7rem 0 1rem}
+.sources li{padding:.5rem 0}
+.sources a{display:inline-block;font-weight:600}
+footer{border-top:1px solid var(--line);border-bottom:none;margin-top:1.6rem}
+@media(max-width:48rem){
+ .hero,.grid{display:block}.hero{margin-bottom:1rem}.hero p{font-size:1rem}
+ .budget{margin-top:1rem;padding:1rem 1.2rem}.budget h3{margin-bottom:.65rem}.budget p{font-size:.84rem;margin-top:.8rem}
+ .joblink{grid-template-columns:1.8rem 1fr auto;align-items:start;gap:.35rem .6rem;padding:.88rem 0}
+ .what{grid-column:2/-1}.joblink .tag{grid-column:3;grid-row:1;max-width:6.8rem}
+ .arrow,.date{display:none}.grid{margin-top:1rem}aside{margin-top:1.25rem}
+ article{padding-top:1.7rem}article+article{margin-top:1.6rem}
+ header,footer{padding:1rem 0}.brand svg{width:2rem}header .brand{font-size:1.75rem}
+}
+@media print{
+ body{font-size:10pt;background:white;padding:0}.hero,.grid{display:block}
+ .budget{margin-top:1rem}.budget,.budget h3,.budget dt,.budget p{background:white;color:var(--ink);padding:0}
+ .budget>svg,.back,.arrow{display:none}article{break-before:page}
+ h1,h2,h3,summary{break-after:avoid}li,.facts,.action{break-inside:avoid}aside{margin-top:1rem}
+ details::details-content{display:block;content-visibility:visible}
+}
+</style>
+</head>
+<body>
+<header class="row" id="top">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 44 40">
+    <circle cx="29" cy="11" r="9" fill="#e39e4d"/>
+    <path fill="currentColor" d="M1 6.5C13 10 23 23 43 11 39 17 29 22 20 21.5 11 21 6 13 1 6.5ZM5 18c10 5 18 9 31 2-4 6-15 11-21 8C11 26 8 23 5 18Zm5 11c7 3 13 3 20 0-5 7-12 10-20 0Z"/>
+  </svg>Icarus</div>
+  <div class="row"><small class="date">$created</small><span class="tag $tone">$mode</span></div>
+</header>
+<main>
+<section class="hero">
+  <div><div class="label">Head of Growth</div><h1 class="$length">$goal</h1>$summary</div>
+  <aside class="budget">
+    <svg aria-hidden="true" viewBox="0 0 100 82">
+      <circle cx="81" cy="12" r="66" fill="none" stroke="#3d6659"/>
+      <circle cx="81" cy="12" r="46" fill="none" stroke="#558375"/>
+      <circle cx="81" cy="12" r="27" fill="#edaa54"/>
+      <path d="M22 46 Q64 40 91 51 M76 61 Q84 59 92 60" stroke="#bad4bf" fill="none"/>
+    </svg>
+    <h3>Plan limits</h3>$limits<p>$notice</p>
+  </aside>
+</section>
+<nav aria-label="Work index" id="work"><div class="row"><h3>$count</h3>$jump</div>$index</nav>
+$jobs
+$sources
+</main>
+<footer class="row"><span>Private copy · $created</span><span>Run $run</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

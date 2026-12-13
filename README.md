@@ -1,70 +1,54 @@
 # Icarus
 
-A small command-line tool that separates web research from decision making. Run one assignment, inspect its sources and replay the decision with the same evidence. Results are drafts. The tool has no posting, payment or messaging capabilities.
+Give Icarus a growth objective and a resource limit. It researches opportunities, assigns work, compares methods blindly and prepares concrete assets for review. A prepared asset has no distribution authority.
 
-## Try it offline
+## Run locally
 
-Use Python 3.10 or newer on macOS, Linux or WSL. From the repository root, run
-
-```sh
-python3 start.py
-```
-
-Option 1 replays a fictional library workshop example. Option 2 runs the test suite. Both work without an API key, packages or internet access.
-
-## Bring your own question
-
-Copy the example to the ignored local profile directory. Edit both fields before requesting research.
+Use Python 3.10+ on Linux or macOS. The demo uses fictional data, makes no network requests and writes a report under `runs/teams/`.
 
 ```sh
-mkdir -p private
-cp examples/profile.json private/profile.json
+python3 -m unittest discover -s tests
+python3 crew.py demo
 ```
 
-- `public_question` goes to a model with web search enabled. Only use public information.
-- `decision_context` goes to OpenAI in a separate decision request with no tools. This lets you give the analyst constraints without feeding them to search. Omit anything you cannot share with the provider.
-
-Both fields are saved locally in the run evidence. Keep credentials out of all briefs. The private directory, local environment and run history are ignored by Git.
-
-## Live research
-
-Use option 3 in the launcher. It shows the limits and asks for confirmation before installing the official OpenAI SDK in a local virtual environment. Enter your own project key at the hidden terminal prompt. The launcher clears inherited OpenAI settings for that child process. It does not write the key to a file.
-
-Each fresh discovery allows two metered requests with five web tool calls in the first request, 3,000 output tokens per request and 120 seconds for provider calls. These limits do not cap the dollar cost. Review billing and [spend controls](https://developers.openai.com/api/docs/guides/spend-limits) first. Check usage after an ambiguous timeout.
-
-For direct CLI use, install requirements in an isolated environment and configure OPENAI_API_KEY securely. Only the live commands below send model requests.
+For a real assignment, put two nonempty strings in `private/mission.json`. Write `public_question` as a standalone question safe to research online. Use `decision_context` for the objective, constraints, evidence needed and known access. Keep credentials outside both. Private files are ignored by Git and stored locally in plain text.
 
 ```sh
-python3 -m icarus demo
-python3 -m icarus decide examples/evidence.json
-python3 -m icarus decide examples/evidence.json --answer examples/answer.json
-python3 -m icarus discover --profile private/profile.json --live --allow-calls 2
-python3 -m icarus decide examples/evidence.json --live --allow-calls 1 --methods none
-python3 -m icarus --help
+python3 crew.py start --count 3 --cash 0 --minutes 120
+python3 crew.py pending
+python3 crew.py reply /path/to/answers/*.json
+python3 crew.py status
+python3 crew.py report
 ```
 
-Replace the example evidence path with a saved run's evidence file to re-evaluate that assignment. A preview without a live flag or recorded answer makes no inference. Select a case in a collection with `--case ID`. Reuse a stable `--job` across revisions and separate job IDs for independent comparisons.
+Start prints independent JSON requests for an agent host. Give each fresh worker only its request. Return one file per request with the same `binding` and a schema-compliant `output`. For research also return `operations` (1–5) and `urls` (pages consulted). Only research can use web tools. Submit the entire pending batch together. Repeat until the report appears. Keep answers outside the generated requests directory. Use `--run ID` before a command to inspect an older run.
 
-## Inspect a result
-
-Start with `latest.json` in the job directory under `runs`. Each attempt has its own folder. Check the original public sources before relying on a recommendation. URL membership checks do not prove the source supports a claim.
-
-| File | Contents |
-|---|---|
-| evidence.json | Selected input or dated research notes, sources and missing facts |
-| request.json | Decision instructions, input, arithmetic and output schema |
-| run.json | Input fingerprint, timing, mode, calls and reported token usage |
-| answer.json | Structured answer bound to the input revision |
-| decision.md | Human-readable recommendation if current at completion |
-
-A newer attempt takes precedence over a late result. A failed or interrupted attempt does not silently restore an earlier recommendation. For arithmetic on structured options, the application checks feasibility against supplied cash and time limits. Review other assumptions yourself.
-
-## Verification
+For an unattended preparation run, install `requirements.txt` and set `OPENAI_API_KEY` locally. This option sends the assigned material to the model provider and incurs provider charges. The campaign cash cap is separate. Choose a model supporting web search and structured outputs.
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 crew.py live --model "$MODEL" --count 3 --cash 0 --minutes 120 --allow-calls 27
 ```
 
-The tests use a simulated provider. They check input isolation, provenance, stale results, failures, spending constraints and launcher behaviour. They do not establish live API compatibility or the quality of a recommendation.
+Allow up to 10 requests for one assignment or 3 + 8 per assignment for two to five. Each request has a 3,000 output token cap. No automatic provider retries. Check the private usage log after interruptions.
 
-[Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) · [Web search](https://developers.openai.com/api/docs/guides/tools-web-search) · [Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+## What earns a place
+
+The planner ranks up to five assignments against a shared budget. A job can use a new procedure and up to three selected methods. The planner receives capability names. Producers receive the winning instructions, relevant evidence and required shared material. No repository notes or historical drafts enter requests.
+
+Each candidate completes the same two cases without the grading key. An independent judge receives shuffled answers with anonymous labels. The defaults require safety on both cases, at least 60 on each and a 70 average. A challenger must beat a qualified generalist by five points. A separate review can return the actual work for one repair, then hold it. Scores measure sample work only.
+
+To add a method, run `python3 -m icarus.abilities` with these subcommands in sequence as needed.
+
+* `list`, `search "public query"` or `discover OWNER/REPO` to find candidates.
+* `stage URL` for a GitHub SKILL.md page and `inspect SHA256` to review the pinned text. With `--file PATH` the operator must verify provenance.
+* Review the source, permission to use it and the method. Run `approve SHA256 --id SLUG --title TITLE --instruction PROCEDURE` for a short, independently written procedure. Use `revoke SLUG` to withdraw it.
+
+Downloaded files stay in quarantine. Icarus never executes their code or automatically includes the original text in a prompt.
+
+## Action and feedback
+
+Open the private Team.html and the reviewed J files. Check each access request before acting. The only built-in outbound operation is one explicitly approved, zero-cost email to a recipient found in cited evidence. An eligible asset needs a To line, Subject line, blank line and plain body. Use `preview J1 --sender ADDRESS` first. For host delivery reserve the approved preview with `reserve` and record the provider receipt with `receipt`. For local SMTP use `send` with interactive confirmation and local ICARUS_SMTP_HOST, ICARUS_SMTP_USER and ICARUS_SMTP_PASSWORD. Record a verified outcome with `result`. Reconcile uncertain delivery before proceeding. Other placements require a separate authorized operator or connector.
+
+Use `python3 crew.py measure J1 FILE` to preview a full consented event export. Supply JSON fields `placement` (evidence reference), `placed_at`, `as_of`, `cost`, `min_hours`, `max_hours`, `require_continue` and `rows`. Each row has `job` (RUNID-J1), opaque `visitor`, `session`, `event` and `at`. Use ISO timestamps with zones. Events are visit, start, continue and return. A return requires a deliberate action in a later session within the inclusive window from the start. Use consistent event definitions and verify the placement and source data independently.
+
+Only add `--record` for verified real results after every window closes. The next plan can use aggregate results for the identical mission. A previously selected method can compete again only after a measured retest decision and a matching role, deliverable and method versions. Simulations remain separate.
