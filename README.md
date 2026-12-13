@@ -2,6 +2,35 @@
 
 Icarus gives one Head of Growth responsibility for getting new people to discover a product and come try it. In prelaunch mode it makes one decision at a time. A failed attempt returns to the lead with the evidence and unused resources. A worker can challenge the assignment before the team invests more. No channel, audience or worker is mandatory.
 
+## Run a partner trial
+
+Use this optional route once there is a concrete assignment. The host does public research, assigns independent workers and records observed replies. These local tools do not scrape accounts, contact people, spend money or license content.
+
+```sh
+python3 -m icarus.casting private/observations.json
+python3 -m icarus.execution start private/job private/assignment.json
+python3 -m icarus.execution compare private/job private/answer0.json private/answer1.json
+python3 -m icarus.execution finish private/job private/verdict.json
+python3 -m icarus.execution observe private/job private/event.json
+python3 -m icarus.execution replay private/job
+```
+
+For optional discovery, supply a JSON array of snapshots with name, profile URL (`profile`), source URL (`source`), positive integer `followers`, `caution` and at least three distinct `posts` with `url`, `date` and integer `views`. Use a consistent window, include ordinary misses and document any exclusions. Inspect the underlying work and alternative explanations. Medians with and without the largest post are scouting signals. They establish neither unique reach nor value for money.
+
+1. In the assignment JSON, supply text fields `assignment`, `goal`, `facts`, `sender`, `limits`, an HTTPS `destination`, integer `slots` and a USD planning cap in `ceiling_cents` with optional `max_each_cents`. Include `craft` with a `method` and at least two distinct `sources` with `url` and `claim`.
+2. Rank the `prospects`. Each needs an `id` (capital letter and 1–3 digits), `name`, `handle`, `profile`, `contact`, `contact_url`, `mode` (email or platform), `example`, `example_url`, `evidence`, `rates`, `caution` and optionally a matching `sample` from discovery. Use HTTPS links. Keep contact details in their dedicated fields.
+3. Give each writer only its generated writer file. Both receive the evidence. One receives the proposed method too. Replies contain the original `binding` and a complete `output`. After compare, give a fresh reviewer only review.json. Choices are shuffled per recipient and the reviewer may reject both. Finish with the same reply format. Inspect Desk.html and the unsent files in outbox/. A winning draft only qualifies the copy for review.
+4. For each observed change, supply one event containing `id`, unique `receipt`, `evidence` and `kind` (sent, declined, unavailable, exclude or quote). Quotes need `fee_cents` for the agreed scope plus `fits`, `accepts`, `access` and `proof` as true, false or null for unknown. Check the work, delivery terms and rights separately. Replay restores the current queue and withdraws stale drafts. No state grants permission to book.
+
+### Compare actual work before revealing cost or reputation
+
+```sh
+python3 -m icarus.screening start private/screen private/cuts.json
+python3 -m icarus.screening reveal private/screen private/judge.json
+```
+
+Supply a neutral viewer-facing `goal` and a `cuts` array of 2–12 distinct objects with a private `name` and local MP4 `path` relative to cuts.json. Use a fresh output directory. Check the media itself for identifying information, including sound and metadata. Copies are unchanged. Give an independent reviewer only the reviewer/ directory. They can open Screen.html offline, explain each observation and export a verdict, including rejection of every option. Reveal verifies the submitted review against this screening and the files before returning the mapping. Compare cost, rights and feasibility after review. Audience response still needs a live test.
+
 ## Plan a month with the product assumed live
 
 Use Python 3.10+ on Linux or macOS. Create `private/growth.json`. Set `phase` to `prelaunch` to keep external actions disabled. Put the private mandate and product constraints in `decision_context`. Put a standalone anonymous description of the product, market, objective and approved scope of public research in `public_question`. All three fields are strings. Leave examples, preferred answers and previous experiments out of the brief.
