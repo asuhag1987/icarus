@@ -11,7 +11,7 @@ from .session import _load, _seal
 from .workforce import checked
 
 
-def callback(session):
+def callback(session, *, authorized=None):
     setup = session.current()["setup"]
     config = setup.get("adaptive")
     need(setup["mode"] == "API" and setup["profile"].get("phase") == "prelaunch"
@@ -29,7 +29,7 @@ def callback(session):
         web = stage == "research"
         if web:
             from .lead import permitted_search
-            need(not config.get("closed") and permitted_search(setup, task),
+            need(not config.get("closed") and permitted_search(setup, task, authorized),
                  "Only approved public research is allowed.")
         key = digest([session.run, task])
         receipt = folder / (key + ".json")

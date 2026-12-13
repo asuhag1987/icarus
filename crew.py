@@ -23,7 +23,9 @@ def arguments():
         if command!="demo":
             cmd.add_argument("--mission",type=Path)
             cmd.add_argument("--assume-live",action="store_true",
-                             help="Compare seven-day growth options. Request missing resources. Planning only.")
+                             help="Let the Head research and propose a month of growth. Planning only.")
+            cmd.add_argument("--fixed-study",action="store_true",help="Legacy seven-day comparison.")
+            cmd.add_argument("--questions",type=int,help="Public question ceiling for launch planning.")
             cmd.add_argument("--turns",type=int,help="Maximum prelaunch decisions, including revisions.")
             cmd.add_argument("--evidence",type=Path,help="Use supplied research only, without web calls.")
         if command=="live":
@@ -101,9 +103,15 @@ def adaptive(session,args):
         state,files=session.decide(files=getattr(args,"files",()),observation=observation)
     if strategy:
         print("PLAN",session.run,state["status"])
+        for step in state.get("agenda",[]):
+            print(step["decision"],len(step["questions"]),"questions",len(step["added"]),"new sources")
         for entry in state["history"]:
             if entry.get("review",{}).get("approved"):
-                print("Proposed first test",entry["plan"]["pick"])
+                if "agenda" in state:
+                    print(entry["plan"]["recommendation"])
+                    print("Proposed only",entry["totals"])
+                else:
+                    print("Proposed first test",entry["plan"]["pick"])
             elif "review" in entry:
                 print("Revision",entry["review"]["reason"])
         if files:
@@ -155,6 +163,9 @@ def main(argv=None,root=ROOT):
             need(path.is_file(),"Supply a mandate with --mission. See README.md.")
             profile=read(path)
             mode="ChatGPT" if cmd=="start" else "API"
+            need(args.assume_live or (not args.fixed_study and args.questions is None),
+                 "Use --assume-live for launch planning options.")
+            need(not args.fixed_study or args.questions is None, "Fixed studies set their own topics.")
             if args.assume_live:
                 need(profile.get("phase")=="prelaunch" and args.turns is None,
                      "Use a private prelaunch mandate without --turns for planning.")
@@ -168,7 +179,10 @@ def main(argv=None,root=ROOT):
                     args.cash=0
         if cmd!="demo" and profile.get("phase")=="prelaunch":
             need(args.count is None,"Prelaunch staffing is dynamic. Bound decisions with --turns.")
-            options=dict(strategy=strategy,turns=10 if args.turns is None else args.turns,
+            autonomous=args.assume_live and not args.fixed_study
+            turns=(12 if args.questions is None else args.questions) if autonomous else (
+                10 if args.turns is None else args.turns)
+            options=dict(strategy=strategy,turns=turns,autonomous=autonomous,
                          seed=read(args.evidence) if args.evidence else None,
                          model=getattr(args,"model",""),calls=getattr(args,"allow_calls",0))
             if args.evidence:

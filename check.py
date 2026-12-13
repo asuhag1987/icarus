@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 def snapshot(root, display=False, private=False):
     principles = (root / "AGENTS.md").read_text(encoding="utf-8")
     need(principles.strip(), "Missing build instructions.")
-    files = [root / "private" / name for name in ("mission.json", "ICARUS-CONTEXT.md", "launch.json")]
+    files = [root / "private" / name for name in ("mission.json", "ICARUS-CONTEXT.md", "launch.json", "growth.json")]
     notes = [p.read_text(encoding="utf-8") if p.exists() else None for p in files]
     if display:
         print(principles, flush=True)

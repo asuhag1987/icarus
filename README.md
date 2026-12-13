@@ -2,24 +2,29 @@
 
 Icarus gives one Head of Growth responsibility for getting new people to discover a product and come try it. In prelaunch mode it makes one decision at a time. A failed attempt returns to the lead with the evidence and unused resources. A worker can challenge the assignment before the team invests more. No channel, audience or worker is mandatory.
 
-## Plan for launch before assigning work
+## Plan a month with the product assumed live
 
-Use Python 3.10+ on Linux or macOS. Create a private JSON file such as `private/launch.json`. Set `phase` to `prelaunch` to keep delivery disabled. In `decision_context` describe the product as available, the goal, market and known constraints. Give `public_question` a standalone research question safe to share publicly. Leave past experiments, scoring keys and suggested tactics out of both fields.
+Use Python 3.10+ on Linux or macOS. Create `private/growth.json`. Set `phase` to `prelaunch` to keep external actions disabled. Put the private mandate and product constraints in `decision_context`. Put a standalone anonymous description of the product, market, objective and approved scope of public research in `public_question`. All three fields are strings. Leave examples, preferred answers and previous experiments out of the brief.
 
 ```sh
-python3 crew.py start --assume-live --mission private/launch.json
+python3 crew.py start --assume-live --cash "$MONTHLY_USD" --mission private/growth.json
+python3 crew.py pending
 python3 crew.py reply /path/to/answers/*.json
 python3 crew.py status
 python3 crew.py qualify
 ```
 
-Use the host protocol below. Submit the entire outstanding batch together. Give the decision and the independent review to separate agents. Repeat until the run closes. Alternatively use `crew.py live --assume-live --mission private/launch.json --model "$MODEL" --allow-calls 10` with the provider setup below. Four isolated public assignments investigate comparable launches, benchmarks, replication limits and lower-cost counterexamples. A closed `--evidence FILE` run skips those searches.
+The first request goes to the growth lead. It can write its own research questions, follow up after seeing the results, go straight to a test proposal, or hold with a reason. Independent researchers receive the public scope and the question selected by the lead. The research planner sees the anonymous scope, date, numeric monthly ceiling, prior public findings and remaining allowance. The private decision brief and reviewer feedback are reserved for the proposal and review. Keep the public scope free of confidential information. Inspect outgoing questions if using a host with sensitive constraints.
 
-The Head compares materially different approaches on the same first seven days from approval. A start is a new person taking their first action in the product. The report separates the earliest likely start, volume, cash per start and starts per team hour. These are scenarios. Public results rarely establish the rate at which new visitors will take that action. The Head must identify assumptions, request concrete resources and name evidence that would change the decision. No route gets automatic credit for novelty or popularity.
+Use the host protocol below. Return all current questions in a single batch and use a separate agent for each. Give the final proposal and critique to independent agents. A reviewer may return the proposal for revision. `--questions` is an upper bound on questions, default 12, maximum 24. No minimum investigation is required. Each question allows at most five public web operations. For a closed exercise, add `--evidence FILE` to disable all searches. The optional hosted provider uses `live` instead of `start` with `--model` and `--allow-calls`. Allow enough provider calls for the lead's decisions, investigations, proposal and review. Search and model fees are separate.
 
-For planning only, omitted `--cash` and `--minutes` mean no cap has been supplied. Explicit values are hard ceilings in USD and total team minutes over the week. A zero limit is binding. An absent limit never authorizes an expense. Every feasible comparison includes labor. The software checks source references, ranges, unit rates, timing, limits and dominated choices. An independent reviewer challenges the underlying assumptions, acquisition mechanisms and arithmetic. The Head gets up to three drafts. Only `Reviewed plan` passed review. `Needs revision` or `Insufficient evidence` means there is no approved proposal. Replay checks the record irrespective of the verdict.
+`--cash` is a monthly ceiling in USD. `--minutes` is an optional team effort ceiling. Omitted limits are unknown, and explicit zero limits are binding. The sum of all initial and conditional amounts must fit the ceiling, even if every experiment succeeds. Any remaining balance is held back. Projected earnings cannot fund current commitments. The lead chooses the number of tests, criteria and resources. A plan may contain an unproven idea with no citations. Actual observations are needed to establish results. The decision record authorizes no spending, contact or publishing.
 
-Open the printed `Team.html` for assumptions, evidence, the first test, resource asks, thresholds and reviewer feedback. Planning cannot dispatch work, receive execution observations or satisfy the separate acquisition rehearsal check. Use the run ID to return to an earlier record.
+Open the printed `Team.html` for the recommendation, initial and conditional amounts, requests, decision history and sources. Only a `Reviewed plan` passed review. `Held` and `Needs revision` are unresolved. Replay checks the record independent of verdict. A separate acquisition rehearsal remains necessary to verify an attempted handoff.
+
+### Reproduce a legacy seven-day comparison
+
+For a new run of the older four-topic comparison, use `--assume-live --fixed-study`. This mode retains the original seven-day unit of comparison. Previously saved runs select their original workflow automatically.
 
 ## Start a private rehearsal
 

@@ -47,7 +47,7 @@ class StrategyTests(TestCase):
         return log.getvalue()
 
     def start(self,*args):
-        self.cli("start","--assume-live","--mission",str(self.root/"private"/"launch.json"),*args)
+        self.cli("start","--assume-live","--fixed-study","--mission",str(self.root/"private"/"launch.json"),*args)
         key=read(self.root/"private"/"teams"/"current.json")["id"]
         return Session(self.root,key)
 
