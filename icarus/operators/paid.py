@@ -109,7 +109,7 @@ def _terms(data, brief, edition=2):
             check["mix"] = analysis["finding"]
         policy = data.get("expansion", {})
         need(isinstance(policy, dict) and set(policy) <= {
-            "min_weekly_starts", "comparable", "mature", "max_daily_usd"},
+            "min_weekly_starts", "comparable", "mature", "max_daily_usd", "max_cost_per_start_usd"},
             "Check the declared expansion policy.")
         for key in ("comparable", "mature"):
             need(type(policy.get(key, False)) is bool, "Use boolean window checks.")
@@ -119,6 +119,13 @@ def _terms(data, brief, edition=2):
         bound = _cents(policy.get("max_daily_usd", 0))
         consider = bool(consider and policy.get("comparable") and policy.get("mature")
                         and floor and min(now["starts"], prev["starts"]) >= floor and bound > cap)
+        if "max_cost_per_start_usd" in policy:
+            target = _cents(policy["max_cost_per_start_usd"])
+            need(target > 0, "Supply a positive maximum per first use.")
+            within = all(w.get("starts") and Decimal(w["spend_usd"])*100 <= target*w["starts"]
+                         for w in (prev,now))
+            consider = consider and within
+            check["both_weeks_within_target"] = within
         if consider:
             cap = bound
     new_limit = (edition < 2 and consider) or (not days and "daily_cap_usd" not in data)
@@ -220,6 +227,9 @@ def run(brief, data, ask, *, edition=2):
                   f"\n\nFirst-use attribution\n{reply['attribution']}")
     if data.get("daily"):
         settings += f"\n\nPrior daily cap (USD) — {data.get('daily_cap_usd', 'unknown')}"
+        if "both_weeks_within_target" in terms:
+            met = "met" if terms["both_weeks_within_target"] else "missed or unverified"
+            settings += f"\nCost-per-start requirement over both weeks — {met}."
         if "mix" in terms:
             settings += "\n" + terms["mix"]
         if edition >= 2:

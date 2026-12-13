@@ -112,6 +112,17 @@ class Paid(unittest.TestCase):
         self.assertEqual(paid._terms(dict(setup,expansion=policy), BRIEF)["max_daily_cents"],1000)
         self.assertEqual(paid._terms(setup,BRIEF,edition=1)["max_daily_cents"],4000)
 
+    def test_an_improvement_can_still_miss_the_business_limit(self):
+        policy = dict(min_weekly_starts=7, comparable=True, mature=True, max_daily_usd=10)
+        setup = dict(SETUP, daily=rows(), daily_cap_usd=8, expansion=policy)
+        for target,expected in ((8,1000),(7.99,800),(3.99,800)):
+            policy["max_cost_per_start_usd"] = target
+            terms = paid._terms(setup, BRIEF)
+            self.assertEqual(terms["max_daily_cents"],expected)
+        policy["max_cost_per_start_usd"] = 0
+        with self.assertRaises(Stop):
+            paid._terms(setup,BRIEF)
+
     def test_stop_fields_cannot_conflict_with_calculated_gate(self):
         row = paid.run(BRIEF,SETUP,lambda **_:DRAFT)
         settings = row["artifacts"][1]["body"]

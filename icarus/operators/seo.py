@@ -56,6 +56,8 @@ def _inspect(page, key):
     if blocked is not False:
         return ("Confirm noindex is intentional. Keep the restriction until reviewed." if blocked
                 else "Check robots meta and X-Robots-Tag for noindex.")
+    if page.get("selected_canonical") is not None and _key(page["selected_canonical"]) != key:
+        return "Search engine selected a different canonical. Reconcile the indexed page before editing."
     if page.get("canonical") is not None and _key(page["canonical"]) != key:
         return "Different canonical. Verify the preferred page and use its own observations."
 
@@ -103,7 +105,7 @@ def _analyze(pages):
         if page.get("public") is not True:
             holds.append(f"Page {number} withheld without public opt-in.")
             continue
-        need(set(page) <= {"public", "url", "title", "status", "noindex", "canonical", "queries"},
+        need(set(page) <= {"public", "url", "title", "status", "noindex", "canonical", "selected_canonical", "queries"},
              "Check page fields.")
         url = page.get("url")
         key = _key(url)

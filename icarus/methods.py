@@ -2,7 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 
-from . import audition, contest, drafting, expert, observations
+from . import audition, contest, drafting, expert, observations, pieces
 from .evidence import Stop, digest, need, nonempty, public_text, read
 from .model import record, validate
 
@@ -126,7 +126,7 @@ class Desk:
         if edition < 2:
             need(set(data) <= {"gaps"} and isinstance(data.get("gaps",""),str),
                  "Supply facts in the brief and sources. Only gaps is optional here.")
-        need(set(data) <= {"gaps","source_ids","measurements"} and isinstance(data.get("gaps",""),str),
+        need(set(data) <= {"gaps","source_ids","measurements","production"} and isinstance(data.get("gaps",""),str),
              "Supply gaps or a list of relevant source IDs.")
         if "source_ids" in data:
             chosen = data["source_ids"]
@@ -145,6 +145,8 @@ class Desk:
         def private(stage, **kw):
             if edition >= 2 and stage == "specialist":
                 kw["payload"] = dict(kw["payload"], job=self.DESCRIPTION, as_of=brief["as_of"])
+                if "production" in data:
+                    return pieces.produce(ask, self.ID+"_"+stage, kw, self.ID, data["production"])
             return ask(stage=self.ID+"_"+stage, **kw)
 
         def draft(method):

@@ -29,6 +29,14 @@ class Stores(TestCase):
             return operators.perform("store_check", dict(sources=sources, question="Check before release"),
                                      dict(listings=list(rows)), lambda **_: self.fail("Unexpected model call"))
 
+    def test_locale_unavailable_in_account_does_not_suppress_valid_package(self):
+        job = dict(listings=[IOS,PLAY],supported_locales={"ios":["en-US"],"play":["es-MX"]})
+        row = store_check.run(dict(sources=[evidence(IOS),evidence(PLAY)]),job,None)
+        self.assertTrue(row["challenge"])
+        self.assertIn("Locale absent",str(row["artifacts"]))
+        packages = [a["title"] for a in row["artifacts"] if "text draft" in a["title"]]
+        self.assertEqual(packages,["ios / en-US · private text draft"])
+
     def test_word_warnings_are_local_and_preserve_original_copy(self):
         a = dict(IOS,keywords="Ｐulse Desk,beat loop,beat timer")
         b = dict(IOS,locale="en-GB",source_ids=["S2"],keywords="pulsewave,beat timer")

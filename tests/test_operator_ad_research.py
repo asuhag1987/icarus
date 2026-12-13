@@ -44,6 +44,13 @@ class AdResearch(TestCase):
         self.data["ads"].reverse()
         self.assertEqual(out, self.check())
 
+    def test_advertiser_aliases_or_relabelled_media_cannot_supply_a_second_vote(self):
+        for field in ("advertiser_id","asset_id"):
+            changes = {field:"same"}
+            with patch.dict(self.data["ads"][1], changes), patch.dict(self.data["ads"][2], changes):
+                self.assertTrue(self.check()["challenge"])
+        self.assertFalse(self.check()["challenge"])
+
     def test_duplicate_owners_families_and_ambiguous_labels(self):
         for changes in (dict(advertiser=" NORTH "), dict(family="B")):
             with patch.dict(self.data["ads"][2], changes):

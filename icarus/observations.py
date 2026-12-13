@@ -1,5 +1,5 @@
 """Work out what the supplied observations establish before sending a writing job."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from .evidence import need, nonempty
 from .commitments import _cents
 
@@ -68,6 +68,19 @@ def calculate(role, rows, sources, brief):
         return _listening(rows)
     if role == "creator_scout":
         return _creators(rows,brief)
+    if role == "ai_search":
+        # Code reviewed answers separately from citation support. Omission is not an error.
+        answer, citation = Counter(), Counter()
+        for row in rows.values():
+            need(isinstance(row,dict) and set(row) == {"claim","citation"}
+                 and row["claim"] in ("accurate","wrong","omitted","unknown")
+                 and row["citation"] in ("supports","unrelated","absent","unknown"),
+                 "Classify each reviewed answer and its citation separately.")
+            answer[row["claim"]] += 1
+            citation[row["citation"]] += 1
+        return [f"Reviewed sample of {len(rows)}. No population estimate.",
+                "Answer · " + ", ".join(f"{k} {answer[k]}" for k in sorted(answer)),
+                "Citation · " + ", ".join(f"{k} {citation[k]}" for k in sorted(citation))]
     if role == "partnerships":
         result = []
         for sid, row in rows.items():

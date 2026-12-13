@@ -44,6 +44,15 @@ class Observations(TestCase):
         self.assertNotIn("USD",notes[1])
         self.assertIn("over budget",notes[2])
 
+    def test_citation_is_not_correctness(self):
+        sample = dict(S16=dict(claim="wrong",citation="unrelated"),S17=dict(claim="omitted",citation="absent"))
+        result = self.exercise(5,sample)
+        audit = result["artifacts"][-1]["body"]
+        self.assertIn("omitted 1, wrong 1",audit)
+        self.assertIn("absent 1, unrelated 1",audit)
+        sample["S16"]["claim"] = "unrelated"
+        self.assertTrue(self.exercise(5,sample)["challenge"])
+
     def test_incomplete_matching_keeps_an_interval(self):
         rows = {"S8":dict(members=2000,matched=2000,existing=1900),
                 "S9":dict(members=300,matched=200,existing=80)}

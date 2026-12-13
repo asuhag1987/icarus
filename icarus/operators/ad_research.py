@@ -3,7 +3,7 @@ from collections import defaultdict
 from datetime import date
 
 from ..evidence import Stop, need, nonempty, valid_url, validate_sources
-from ._fog import norm_text
+from ._fog import norm_text, UnionFind
 from .seo import source_key
 
 ID = "ad_research"
@@ -82,9 +82,10 @@ def run(brief, data, ask):
                if s["url"] != "https://excluded.invalid/" + s["id"]}
     refs, pages, labels, spans, notes = set(), set(), {}, {}, []
     groups = defaultdict(dict)
+    identities, records = UnionFind(), []
     for ad in ads:
         need(isinstance(ad, dict) and ad.keys() <= {"source_id", "advertiser", "family", "angle",
-                                                    "first_seen", "last_seen"}, "Check the ad fields.")
+                                                    "first_seen", "last_seen", "advertiser_id", "asset_id"}, "Check the ad fields.")
         sid = ad.get("source_id")
         need(nonempty(sid) and sid in sources and sid not in refs,
              "Use a distinct, eligible source ID for every ad.")
@@ -109,10 +110,19 @@ def run(brief, data, ask):
             continue
         need(labels.setdefault(family, angle) == angle, "Resolve conflicting angle labels for one family.")
         spans[sid] = ((last - first).days, angle)
-        pair = owner, family
-        groups[angle][pair] = min(sid, groups[angle].get(pair, sid))
+        # Merge aliases transitively. A renamed advertiser or reused file is not new evidence.
+        for key, label in (("advertiser_id", owner), ("asset_id", family)):
+            if key in ad:
+                identities.union(key+":"+label, key+"#"+_label(ad[key],160))
+        records.append((sid, angle, owner, family))
         notes.append(f"{sid} · {angle} · {owner} / {family} · {first} to {last}")
 
+    resolved = {}
+    for sid, angle, owner, family in records:
+        pair = identities.find("advertiser_id:"+owner), identities.find("asset_id:"+family)
+        need(resolved.setdefault(pair[1], angle) == angle,
+             "Resolve conflicting labels for the same media before comparing ads.")
+        groups[angle][pair] = min(sid, groups[angle].get(pair, sid))
     lines, leaders = [], {}
     if spans:
         longest = min(spans, key=lambda s: (-spans[s][0], s))

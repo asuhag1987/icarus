@@ -40,6 +40,8 @@ def protect(sources, assignments, goal=""):
     for key, data in assignments:
         if data.get("destination"):
             destinations.append(dict(destination=data["destination"]))
+        if key == "search_copy" and isinstance(data.get("production"),dict):
+            destinations.append(dict(destination=data["production"].get("destination")))
         if key == "seo":
             search.append(data)
         if key == "patterns":

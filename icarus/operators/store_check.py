@@ -85,7 +85,11 @@ def _inspect(row, claims):
 
 def run(brief, data, ask, *, edition=2):
     listings = data.get("listings", [])
-    need(data.keys() <= {"listings"} and isinstance(listings, list) and len(listings) <= 8,
+    supported = data.get("supported_locales", {})
+    need(isinstance(supported,dict) and all(store in ("ios","play") and isinstance(locales,list)
+         and all(nonempty(loc) for loc in locales) for store,locales in supported.items()),
+         "Check the supplied store locale lists.")
+    need(data.keys() <= {"listings","supported_locales"} and isinstance(listings, list) and len(listings) <= 8,
          "Give up to eight localized store listings.")
     if not listings:
         return dict(challenge=True, finding="No proposed store text.",
@@ -106,6 +110,8 @@ def run(brief, data, ask, *, edition=2):
              and len(ids) == len(set(ids)), "Use distinct, visible source IDs for each listing.")
         refs.update(ids)
         notes, issues, draft = _inspect(row, [evidence[i] for i in ids])
+        if row["store"] in supported and row["locale"] not in supported[row["store"]]:
+            issues.append("Locale absent from the supplied store configuration. Check before export.")
         if edition >= 2 and row["store"] == "ios" and not issues:
             def words(value):
                 return re.findall(r"[^\W_]+", normalize("NFKC", value).casefold())

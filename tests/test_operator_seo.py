@@ -28,6 +28,12 @@ class Search(unittest.TestCase):
         self.assertIn("first completed trial", result["artifacts"][0]["body"])
         self.assertIn("400 without a click", result["artifacts"][1]["body"])
 
+    def test_search_engine_canonical_can_override_the_declared_one(self):
+        duplicate = dict(PAGE,canonical=PAGE["url"],selected_canonical="https://example.org/original")
+        self.assertTrue(self.perform(dict(DATA,pages=[duplicate]))["challenge"])
+        duplicate["selected_canonical"] = PAGE["url"]
+        self.assertFalse(self.perform(dict(DATA,pages=[duplicate]))["challenge"])
+
     def test_position_and_overlap_inform_the_edit(self):
         for pos in (None,80):
             page = dict(PAGE,queries=[dict(ROW,position=pos)])
