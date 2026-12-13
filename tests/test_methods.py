@@ -67,7 +67,7 @@ class Methods(TestCase):
         answers = []
         for index,path in enumerate(app.advance()):
             request = read(path)
-            fields = dict(title=f"Try {index}",answer="Time drying.",anchor_text="timer")
+            fields = dict(title=f"Try {index}",answer="Time drying.",anchor_text="timer",measurement="Track test starts.")
             body = dict(reply("Notes"),source_ids=[],pieces=fields)
             answer = self.root/path.name
             answer.write_text(json.dumps(dict(binding=request["binding"],output=body)),encoding="utf-8")

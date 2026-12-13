@@ -3,12 +3,12 @@ from collections import Counter
 import re
 from unicodedata import normalize
 
-from .evidence import need, nonempty, valid_url
+from .evidence import need, nonempty
 from .model import TEXT, record, validate
 
 FIELDS = {
     "ad_analysis": ("opening_a","opening_b","shared_footage","shared_invitation","measurement"),
-    "search_copy": ("title","answer","anchor_text"),
+    "search_copy": ("title","answer","anchor_text","measurement"),
     "store_copy": ("app_name","subtitle","screenshot_a","screenshot_b","measurement"),
     "localization": ("invitation","button","native_review"),
 }
@@ -29,13 +29,21 @@ def setup(role, cfg):
             need(nonempty(cfg[key]) and cfg[key].isprintable() and len(cfg[key]) <= 500,
                  "Supply short, single-line output requirements.")
     if role == "search_copy":
-        need(valid_url(cfg["destination"]).startswith("https://") and len(cfg["destination"]) <= 350
+        from .operators.seo import _key
+        _key(cfg["destination"])
+        need(len(cfg["destination"]) <= 350
              and not re.search(r"[\[\]()\s<>]",cfg["destination"]+cfg["anchor_text"].replace(" ","")),
              "Verify the plain anchor text and destination.")
 
 
 def _tokens(text):
-    return Counter(re.findall(r"\{[a-zA-Z_]\w*\}|%\d*\$?[ds]",text))
+    # Named or indexed arguments can move. Positional arguments cannot.
+    pattern = r"\{(?:[a-zA-Z_]\w*|\d+)\}|%%|%(?:\d+\$)?[-+0#]*\d*(?:\.\d+)?(?:hh|ll|[lhzt])?[diuoxXfFeEgGcs@]"
+    tokens = re.findall(pattern,text)
+    residue = re.sub(pattern,"",text)
+    need(not re.search(r"[{}]|%(?:[^\s\d]|\d)",residue), "Review unsupported placeholder notation.")
+    ordered = [s for s in tokens if s.startswith("%") and "$" not in s and s != "%%"]
+    return Counter(tokens), ordered
 
 
 def _distinct(a,b):
@@ -44,11 +52,12 @@ def _distinct(a,b):
 
 
 def checked(role, cfg, fields):
-    from .operators.social import _urls
+    from .postiz import _no_links
     from .operators.store_check import _LIMITS
     need(all(nonempty(s) and s.isprintable() and s.strip()==s for s in fields.values()),
          "Complete each output field on one line.")
-    need(not any(_urls(s) for s in fields.values()), "Keep extra links out of the production fields.")
+    for s in fields.values():
+        _no_links(normalize("NFKC",s))
     if role == "ad_analysis":
         _distinct(fields["opening_a"],fields["opening_b"])
     elif role == "search_copy":
