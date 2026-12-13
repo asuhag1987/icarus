@@ -10,6 +10,14 @@ from .fieldcheck import inspect_move
 from .model import TEXT, record, validate
 from .session import Pending
 
+ASSIGN = """
+The operators are available for actual draft work. Choose one only when useful. For a
+registered job use consult with assignment.role equal to its exact ID and learn false.
+The operator receives its private inputs, evidence, question and deliverable. Include
+the relevant constraints and any previous work to build on. Its drafts are proposals.
+You can still do the work yourself or consult any other role. A missing input is a
+blocker for that worker only. Reconsider your options before asking the founder."""
+
 MOVE = deepcopy(lead.MOVE)
 MOVE["properties"]["action"]["enum"].append("replan")
 STEP = record(experiment=TEXT, alternative=TEXT, release=TEXT, move=MOVE)
@@ -109,6 +117,10 @@ def _context(state,setup,plan,turns):
     ctx=lead.brief(dict(state,remaining=dict(minutes=budget["minutes"],cash=float(available))),setup)
     ctx.update(plan=plan,budget=budget,turns_left=turns,
                setting="Private preparation only. Actual phase: "+state["mode"]+". No authority to act.")
+    config=setup["adaptive"]
+    if "operators" in config:
+        ctx["operators"]={key:dict(job=m["job"], supplied=list(config["inputs"].get(key,{})))
+                          for key,m in config["operators"].items()}
     for item,entry in zip(ctx["history"],state["history"]):
         item.update(experiment=entry["experiment"])
         if "decision" in entry:
@@ -138,7 +150,13 @@ def _check(step,ctx,prior):
     if action=="stop":
         need(not step["experiment"],"Stop at team level.")
         return
-    observed=any(x.get("observation",{}).get("status")=="observed" for x in prior)
+    observed=False
+    for past in reversed(prior):
+        if "replacement" in past:
+            break
+        if past.get("experiment")==step["experiment"] and past.get("observation",{}).get("status")=="observed":
+            observed=True
+            break
     run_budget.check(ctx["budget"],step["experiment"],move["cash"],move["minutes"],
                      step["release"],observed)
     if action=="attempt":
@@ -185,7 +203,8 @@ def run(setup,parent,ask,records):
         for n in range(turns):
             state["budget"]=_balances(plan,limits,charges,prior,ceiling)
             ctx=_context(state,setup,plan,turns-n)
-            entry=deepcopy(ask("operate",OWN,ctx,STEP))
+            prompt=OWN+ASSIGN if "operators" in ctx else OWN
+            entry=deepcopy(ask("operate",prompt,ctx,STEP))
             move=entry["move"]
             action=move["action"]
             try:
@@ -227,7 +246,26 @@ def run(setup,parent,ask,records):
                     except Stop as exc:
                         raise lead._Transport(str(exc)) from exc
                 try:
-                    entry["expert"]=consult(worker,deepcopy(ctx),move["assignment"],setup["created"])
+                    assignment=move["assignment"]
+                    key=assignment["role"].strip().casefold()
+                    if key in ctx.get("operators",{}):
+                        from . import operators
+                        config=setup["adaptive"]
+                        need(not assignment["learn"], "Use a separate consultation for method research.")
+                        need(operators.catalog().get(key)==config["operators"][key],
+                             "Operator revision changed. Use the original worker.")
+                        allocation=ctx["budget"]["by_experiment"][entry["experiment"]]
+                        rows=state["sources"]
+                        if config.get("inputs"):
+                            # Only the local exclusion logic needs the withheld row IDs.
+                            rows=lead.findings(config["seed"],limit=60)["sources"]
+                        brief=dict(goal=ctx["goal"], sources=rows, as_of=setup["created"],
+                                   question=assignment["question"],deliverable=assignment["deliverable"],
+                                   remaining=dict(cash=allocation["initial"],minutes=move["minutes"]))
+                        result=operators.perform(key,brief,config["inputs"].get(key,{}),worker)
+                        entry["expert"]=dict(result,role=key)
+                    else:
+                        entry["expert"]=consult(worker,deepcopy(ctx),assignment,setup["created"])
                 except lead._Transport as exc:
                     raise Stop(str(exc)) from exc
                 except Stop as exc:
@@ -253,6 +291,7 @@ def summary(state):
         worker=entry.get("expert",{})
         outcome=entry.get("observation",entry.get("review",{}))
         rows.append(dict(title=move["title"],role=worker.get("role","Head of Growth"),
+                         artifacts=worker.get("artifacts",[]),
                          action=move["action"],reason=move["reason"],work=worker.get("work",move["asset"]),
                          result=outcome.get("detail",outcome.get("reason",worker.get("finding","")))))
     return dict(goal=work["goal"],run=work["id"],stage=work["status"],mode=work["mode"],

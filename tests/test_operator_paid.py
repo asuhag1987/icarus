@@ -1,0 +1,106 @@
+import unittest
+from datetime import date, timedelta
+
+from icarus.evidence import Stop
+from icarus.operators import paid
+
+
+BRIEF = dict(goal="Find new listeners for a music practice app",
+             question="How to get first uses?", deliverable="One ad for review",
+             as_of="2026-03-18T12:16:00Z", remaining=dict(cash=40, minutes=60),
+             sources=[dict(id="S1", url="https://example.org/terms", claim="The feed permits ads.")])
+SETUP = dict(destination="https://example.org/try", platform="Test feed")
+DRAFT = dict(platform="Test feed", settings="Adults in one music feed. Optimise for first practice.",
+             headline="Can you hear the wrong note?", copy="Try the ear training exercise.",
+             call_to_action="Start the exercise", reason="The audience is a fit hypothesis.",
+             access="Check the placement and obtain permission.", stop="Check after day 4. Stop on no starts.",
+             production="Show the actual note exercise. Crop to square and place the headline above it.",
+             attribution="Use source note-A. Check one unique completed first exercise per new account.",
+             reversal="Pause the ad.", source_ids=["S1"], days=4, daily_cents=1000, setup_minutes=15,
+             checkpoint_day=2, minimum_starts=3)
+HOLD = dict(DRAFT, daily_cents=0, checkpoint_day=0, minimum_starts=0)
+
+
+def rows():
+    return [dict(date=(date(2026, 3, 18)-timedelta(days=i)).isoformat(),
+                 spend_usd=8, starts=2 if i<=7 else 1) for i in range(1,15)]
+
+
+class Paid(unittest.TestCase):
+    def test_cold_start_caps_and_exports(self):
+        def ask(stage, instructions, payload, schema):
+            self.assertEqual(stage,"paid_campaign")
+            self.assertTrue(payload["conditions"]["cold_start"])
+            self.assertEqual(payload["conditions"]["max_total_cents"],4000)
+            return DRAFT
+        out = paid.run(BRIEF, SETUP, ask)
+        self.assertIn("USD 40.00",out["work"])
+        self.assertIn(SETUP["destination"],out["artifacts"][0]["body"])
+        self.assertIn(DRAFT["reversal"],out["artifacts"][1]["body"])
+        self.assertFalse(out["challenge"])
+
+    def test_in_flight_stop_and_setup(self):
+        out = paid.run(BRIEF, SETUP, lambda **_:DRAFT)
+        self.assertTrue(out["work"].startswith("PROPOSED"))
+        self.assertIn("Initial USD 20.00. Conditional USD 20.00",out["work"])
+        self.assertIn("day 2",out["work"])
+        self.assertIn("at least 3 verified new first uses. Stop below",out["work"])
+        for key in ("production", "attribution"):
+            self.assertIn(DRAFT[key],out["artifacts"][2]["body"])
+            self.assertNotIn(DRAFT[key],out["artifacts"][0]["body"])
+        for change in (dict(setup_minutes=61),dict(setup_minutes=0),dict(checkpoint_day=4),
+                       dict(minimum_starts=0),dict(daily_cents=0),dict(production=" ")):
+            with self.subTest(change=change), self.assertRaises(Stop):
+                paid.run(BRIEF,SETUP,lambda **_:dict(DRAFT,**change))
+
+    def test_single_day_splits_at_half_and_preserves_cents(self):
+        out = paid.run(BRIEF,SETUP,lambda **_:dict(DRAFT,days=1,checkpoint_day=1,daily_cents=999))
+        self.assertIn("Initial USD 4.99. Conditional USD 5.00",out["work"])
+
+    def test_hold_when_no_setup_time(self):
+        brief = dict(BRIEF,remaining=dict(cash=40,minutes=0))
+        out = paid.run(brief,SETUP,lambda **_:dict(HOLD,setup_minutes=0))
+        self.assertTrue(out["work"].startswith("HOLD"))
+        self.assertIn("Do not launch",out["work"])
+
+    def test_zero_or_missing_allocation_still_produces_private_creative(self):
+        for cash in (0, None):
+            brief = dict(BRIEF,remaining=dict(cash=cash,minutes=40))
+            out = paid.run(brief,{},lambda **_:HOLD)
+            self.assertTrue(out["challenge"])
+            self.assertIn("destination",out["work"])
+            self.assertIn("allocation",out["work"])
+            with self.assertRaises(Stop):
+                paid.run(brief,{},lambda **_:DRAFT)
+
+    def test_unknown_citation_bad_link_platform_and_overspend_rejected(self):
+        for change in (dict(daily_cents=1001),dict(days=0),dict(days=5),dict(days=True),
+                       dict(source_ids=["S2"]),dict(copy="https://example.org/wrong"),
+                       dict(platform="Other feed")):
+            with self.subTest(change=change), self.assertRaises(Stop):
+                paid.run(BRIEF, SETUP, lambda **_:dict(DRAFT,**change))
+
+    def test_coverage_and_cost_direction(self):
+        data = dict(SETUP,daily=rows(),daily_cap_usd=8)
+        def ask(**task):
+            terms = task["payload"]["conditions"]
+            self.assertEqual(terms["current"]["cost_per_start_usd"],"4.000000")
+            self.assertEqual(terms["relative_cost_change"],"-0.5")
+            self.assertTrue(terms["expansion_candidate"])
+            return DRAFT
+        paid.run(BRIEF,data,ask)
+        under = [dict(r,spend_usd=5) for r in rows()]
+        worse = [dict(r,starts=3-r["starts"]) for r in rows()]
+        for records in (rows()[1:],under,worse,[dict(rows()[0],starts=None)]+rows()[1:],
+                        [dict(r,starts=0) for r in rows()]):
+            with self.subTest(records=records), self.assertRaises(Stop):
+                paid.run(BRIEF,dict(data,daily=records),lambda **_:DRAFT)
+        res = paid.run(BRIEF, dict(SETUP,daily=rows()), lambda **_:HOLD)
+        self.assertIn("existing daily cap",res["work"])
+
+    def test_bad_inputs_never_reach_model(self):
+        for invalid in (dict(currency="EUR"),dict(destination="http://example.org"),
+                        dict(daily=rows()[:1]*2),dict(daily=[dict(rows()[0],starts=-3)]),
+                        dict(daily=[dict(rows()[0],date="2026-03-18")]),dict(daily_cap_usd=.001)):
+            with self.subTest(invalid=invalid), self.assertRaises(Stop):
+                paid.run(BRIEF,invalid,lambda **_: self.fail("Unexpected request"))

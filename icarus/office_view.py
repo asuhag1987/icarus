@@ -106,7 +106,10 @@ def render(summary: dict) -> str:
         parts.append(f'<details><summary>{escape(entry["title"])}'
                      f'<small>{escape(entry["role"])} · {escape(entry["action"])}</small></summary>'
                      '<dl>' + _facts(entry, (("reason", "Why"), ("work", "Work"), ("result", "Result")))
-                     + '</dl></details>')
+                     + '</dl>')
+        for item in entry.get("artifacts",[]):
+            parts.append(f'<h3>{escape(item["title"])}</h3><p class="asset">{escape(item["body"])}</p>')
+        parts.append('</details>')
     if not summary["history"]:
         parts.append("<p>No activity recorded yet.</p>")
     parts.append(f'</section></main><footer>Private · Run {escape(summary["run"])}'

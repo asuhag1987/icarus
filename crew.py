@@ -15,6 +15,13 @@ ROOT = Path(__file__).resolve().parent
 def arguments():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest="command",required=True)
+    sub.add_parser("workers",help="List available operators and upstream sources.")
+    work=sub.add_parser("work",help="Assign draft-only work directly without a strategy meeting.")
+    work.add_argument("brief",type=Path,nargs="?")
+    work.add_argument("--demo",action="store_true",help="Replay a fictional assignment offline.")
+    work.add_argument("--answers",nargs="+",default=[])
+    work.add_argument("--model",default="")
+    work.add_argument("--allow-calls",type=int,default=0)
     for command in ("demo","start","live"):
         cmd=sub.add_parser(command)
         cmd.add_argument("--count",type=int,choices=range(1,6))
@@ -32,6 +39,7 @@ def arguments():
             cmd.add_argument("--questions",type=int,help="Public question ceiling for launch planning.")
             cmd.add_argument("--turns",type=int,help="Maximum prelaunch decisions, including revisions.")
             cmd.add_argument("--evidence",type=Path,help="Use supplied research only, without web calls.")
+            cmd.add_argument("--inputs",type=Path,help="Private operator inputs keyed by ID. Use with --operate and --evidence.")
         if command=="live":
             cmd.add_argument("--model",required=True)
             cmd.add_argument("--allow-calls",type=int,required=True)
@@ -166,6 +174,13 @@ def adaptive(session,args):
 def main(argv=None,root=ROOT):
     args=arguments().parse_args(argv)
     cmd=args.command
+    if cmd=="workers":
+        from icarus.operators import catalog
+        print(encode(catalog()))
+        return
+    if cmd=="work":
+        from icarus.work import command
+        return command(args,root)
     home=Path(root)/"private"/"teams"
     if cmd=="drill":
         from icarus.drill import offline, run
@@ -201,6 +216,8 @@ def main(argv=None,root=ROOT):
                 path=args.mission or Path(root)/"private"/"mission.json"
                 need(path.is_file(),"Supply a mandate with --mission. See README.md.")
                 profile=read(path)
+            need(not args.inputs or (args.operate and args.evidence),
+                 "Bind private inputs to fixed sources using --operate and --evidence.")
             if args.operate:
                 need(not args.fixed_study and profile.get("phase") in ("prelaunch","operating"),
                      "Use a product brief with an explicit phase.")
@@ -238,6 +255,8 @@ def main(argv=None,root=ROOT):
                     options["notes"]=load_notes(args.notes,timestamp()[:10])
             if args.evidence:
                 need(options["seed"] is not None,"Provide valid closed evidence.")
+            if args.inputs:
+                options["inputs"]=read(args.inputs)
             session=Session.new(root,profile,None,dict(cash=args.cash,minutes=args.minutes),
                                 mode,mission=path,adaptive=options)
             return adaptive(session,args)

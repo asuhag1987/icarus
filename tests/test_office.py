@@ -41,11 +41,15 @@ class OfficeTests(unittest.TestCase):
         self.facts=self.root/"facts.json"
         put(self.facts,FACTS)
 
-    def start(self,phase="prelaunch"):
+    def start(self,phase="prelaunch",inputs=None):
         put(self.product,dict(phase=phase,decision_context="Teach new people a language",public_question="Classes"))
+        extra=[]
+        if inputs is not None:
+            put(self.root/"inputs",inputs)
+            extra=["--inputs",str(self.root/"inputs")]
         with contextlib.redirect_stdout(io.StringIO()):
             crew.main(["start","--operate","--evidence",str(self.facts),
-                       "--mission",str(self.product),"--cash","10"],root=self.root)
+                       "--mission",str(self.product),"--cash","10",*extra],root=self.root)
         s=Session(self.root,read(self.root/"private"/"teams"/"current.json")["id"])
         self.folder=s.folder
         self.session=lambda:Session(self.root,s.run)
@@ -75,6 +79,36 @@ class OfficeTests(unittest.TestCase):
     def event(self,**output):
         request=read(self.folder/"observe.json")
         return self.session().decide(observation=dict(binding=request["binding"],output=output))[0]
+
+    def test_delegate_registered_job_with_private_inputs_and_initial_funds_only(self):
+        self.start(inputs={"paid":{"destination":"https://example.org/try","platform":"Test feed"},
+                           "social":{"voice":"private social voice"}})
+        self.assertIn("paid",self.request()["payload"]["operators"])
+        self.assertNotIn("private social voice",str(self.request()))
+        job=step("consult",cash=0)
+        job["move"]["assignment"].update(role="paid",deliverable="Prepare one capped test")
+        self.reply("operate",job)
+        q=self.request()
+        self.assertEqual(q["stage"],"paid_campaign")
+        self.assertNotIn("private social voice",str(q))
+        self.assertEqual(q["payload"]["conditions"]["max_total_cents"],400)
+        self.assertEqual(q["payload"]["setup"]["platform"],"Test feed")
+        self.reply("paid_campaign",dict(platform="Test feed",settings="Invite local adult learners.",
+            headline="Learn your first phrase",copy="Take a short beginner lesson.",call_to_action="Start",
+            reason="The space welcomes beginners.",access="Verify the listing and signup link.",
+            stop="Pause after one day without students.",reversal="Disable the listing.",
+            source_ids=["S1"],production="Use the approved class logo.",
+            attribution="Count new attendees once.",setup_minutes=8,checkpoint_day=1,
+            minimum_starts=1,days=2,daily_cents=200))
+        worker=self.request()["payload"]["history"][0]["expert"]
+        self.assertEqual(worker["role"],"paid")
+        self.assertIn("Learn your first phrase",worker["artifacts"][0]["body"])
+        self.reply("operate",step())
+        result=self.review()
+        self.assertEqual(result,lead.verify_run(self.session()))
+        self.assertEqual(result["work"]["budget"]["spent"],0)
+        self.assertEqual(result["pending"]["kind"],"decision")
+        self.assertIn("Learn your first phrase",(self.folder/"Team.html").read_text())
 
     def test_research_worker_founder_denial_reassignment_and_no_autosend(self):
         self.start()
@@ -168,6 +202,21 @@ class OfficeTests(unittest.TestCase):
         self.reply("portfolio_review",REVIEW)
         self.assertEqual(self.request()["payload"]["plan"],p)
         self.assertEqual(self.request()["payload"]["budget"]["spent"],3)
+        self.reply("operate",step(name="New choice",cash=5,room="Garden",release="Old plan finished"))
+        self.assertEqual(self.request()["stage"],"operate")
+        self.assertIn("Conditional funds",self.request()["payload"]["history"][-1]["review"]["reason"])
+
+    def test_withheld_rows_cannot_support_a_decision(self):
+        facts=dict(FACTS,sources=FACTS["sources"]+[
+            dict(FACTS["sources"][0],url="https://example.org/private",claim="Do not share this")])
+        put(self.facts,facts)
+        self.start(inputs={"creators":{"candidates":[dict(name="Private",source_id="S2",opted_out=True)]}})
+        self.assertEqual([s["id"] for s in self.request()["payload"]["sources"]],["S1"])
+        choose=step()
+        choose["move"]["evidence"]=["S2"]
+        self.reply("operate",choose)
+        self.assertEqual(self.request()["stage"],"operate")
+        self.assertFalse(self.request()["payload"]["history"][-1]["review"]["approved"])
 
     def test_altered_grant_or_changed_mission_cannot_advance(self):
         self.start()

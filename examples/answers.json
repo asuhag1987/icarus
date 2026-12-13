@@ -1,0 +1,81 @@
+{
+  "as_of": "2026-12-13T12:56:08+00:00",
+  "recorded": {
+    "community_drafts": [
+      {
+        "decisions": [
+          {
+            "allowed": true,
+            "evidence": "Can we pick one for our living room without one of us always giving in? Neither of us wants another account.",
+            "fit": true,
+            "reason": "They want an equal say on a living room print without signing up. Private matching fits. S2 allows a direct answer to this open question with disclosure and one link.",
+            "reply": "Try a silent first round with the screenshots you already have. Number them, then each write down every poster you’d be happy to see every day. Compare lists. No overlap? Each add one new option instead of trying to turn a maybe into a yes.\n\nI built WallTwins for this. If you’d like to try a fresh shortlist, one of you starts it and shares a room link. On separate phones, tap the prints you like privately. You both see the first one you agree on. Picking is free and neither of you needs an account. https://walltwins.example/try",
+            "source": "S1"
+          },
+          {
+            "allowed": false,
+            "evidence": "Never mind, we found something that works. No suggestions please.",
+            "fit": false,
+            "reason": "They solved it and explicitly declined suggestions. S2 permits tools only in direct answers to unsolved questions, so a founder reply would be out of place.",
+            "reply": "",
+            "source": "S3"
+          }
+        ]
+      }
+    ],
+    "creator_review": [
+      {
+        "creator_brief": "Open with a clear spoken and on-screen sponsorship disclosure. Point the camera at a blank wall and each name a print style you’d hang there. Film each other’s reactions in your usual style. Use only fictional demo data and mock phone views. Never show real sessions, personal details, account or customer screens, notifications or login. Have one flatmate start a shortlist and share a room link off camera. On separate phones, each tap favorites privately. If you match, show the first shared print and tell us what you think. If nothing overlaps, keep that ending. Close by pointing to the single caption link below.",
+        "evidence": "Rental Reset shows two flatmates decorating on camera. They film each other's reactions when their tastes clash.",
+        "inquiry": "Hi Rental Reset, I’m with WallTwins. Would you be open to filming each other’s reactions as you try to agree on a wall print? I have your quote as $95 for one organic video with no paid usage. Is that still right, and could the caption include a link to try it? Just exploring the fit, no booking yet.",
+        "invitation": "Sponsored. Which print would you both hang? Start a WallTwins shortlist and share the room link with the person you live with. Tap your picks privately on separate phones. You both see the first print you agree on. Free to pick, no account needed. Try it together at https://walltwins.example/try",
+        "pick": "S5",
+        "reason": "Rental Reset’s flatmates can show viewers decorating a shared home how private taps lead to a reveal, then point them to a caption link. The $95 quote fits $120 for one organic video, no paid usage. Tradeoff: just five posts. The 25,000 high lifts mean views from 3,875 without it to 8,100 versus a 4,000 median. $23.75 per 1,000 at that median is a historical scenario. Reach and first matches are unknown.",
+        "test": "One organic video. Tag the caption link at source for Rental Reset and verify attribution survives the room invite before posting. For 7 days, count one first shared match per room started via that link. Stop after day 7. No repeat if zero rooms match or attribution fails."
+      }
+    ],
+    "paid_campaign": [
+      {
+        "access": "Verify ad account, Instagram identity, billing, minimums, hard limits, approval, original artwork and font rights. Confirm lawful source and match reporting. The supplied .example page is fictional. Keep paused until an approved live mobile destination passes the full two-phone flow and all checks pass.",
+        "attribution": "Append utm_source=instagram&utm_medium=paid_social&utm_campaign=wt_feed_1214 to the approved try page. Check whether existing logs or analytics retain that origin on room creation. Test a tagged room on two phones with different likes, then a shared like. Verify zero then one first_shared_match for that room ID. Refresh, like again and confirm it stays one. Check an untagged room is excluded. Count distinct new tagged room IDs at first match only, excluding tests. Keep paused if unverifiable.",
+        "call_to_action": "Learn More",
+        "checkpoint_day": 1,
+        "copy": "Still trading screenshots of prints? Start a WallTwins shortlist and share the room link. Tap your favorites privately on separate phones. You’ll both see the first print you agree on. Picking is free and neither of you needs an account.",
+        "daily_cents": 1000,
+        "days": 2,
+        "headline": "One wall. Two votes.",
+        "minimum_starts": 1,
+        "platform": "Instagram feed",
+        "production": "Allow 9 minutes for art, 6 for configuration and 10 for checks. No asset supplied. In an available editor, draw a 1080 × 1350 px portrait with a cream background. Put “One wall. Two votes.” at top in large dark type. Center two outlined phones side by side, each showing the same original orange circle print and a heart. Below, set “Find the print you both like.” Leave the bottom clear for the native Learn More button beneath the image. Export sRGB PNG and preview on mobile. No creator material. Hold if no editor or rights.",
+        "reason": "S1 describes a shared decorating decision and account friction. S7 confirms private picks and a first shared match. The hypothesis is that a screenshot hook gets two people to try it. One matched room is the smallest positive signal to justify a second day. There is no baseline for a benchmark or expansion.",
+        "reversal": "Pause the campaign, ad set and ad, cancel the second day and verify delivery has stopped. Save the settings and event counts. With thin delivery, check eligibility, bid constraints and fatigue first. If delivery was healthy but rooms failed to match, test only a different opening line in a separately approved rerun. Keep the original paused for rollback.",
+        "settings": "Propose one paused Meta campaign, one ad set and one static ad for Dec 14 and 15, 2026 UTC. Choose Traffic to website, maximize link clicks, highest volume with no bid cap. Use manual Instagram feed only, US adults 18+ with home decor interest, all genders. Exclude known visitors, prior room starters and testers where lawful audiences exist. Disable expansion and retargeting. Use the supplied try page with the source tag. Enforce hard all-in daily and total ceilings including taxes and fees. Leave paused if unavailable.",
+        "setup_minutes": 25,
+        "source_ids": [
+          "S1",
+          "S7"
+        ],
+        "stop": "At the end of Dec 14, 2026 UTC, keep paused unless at least one new tagged room has a verified first shared match. If it passes, repeat unchanged on Dec 15 only. Stop immediately on broken tagging, failed room links or a threatened cap breach. End by Dec 16 at 00:00 UTC even if successful. Record distinct matched rooms for each complete day. No automatic expansion."
+      }
+    ],
+    "social_draft": [
+      {
+        "asset": "Text only.",
+        "path": "For the person sending print screenshots who worries their partner will settle just to end the search. The reader clicks https://walltwins.example/try in the founder’s standalone post, starts a shortlist and sends their partner the room link.",
+        "platform": "LinkedIn",
+        "post": "When your partner says yes to a print for the living room, do they like it too, or are they just tired of looking?\n\nThat’s why I built WallTwins.\n\nYou start a shortlist and share the room link. On separate phones, you each privately tap the prints you like. WallTwins shows you both the first print you agree on.\n\nPicking is free. No account needed. We don’t sell or ship prints.\n\nTry it together → https://walltwins.example/try",
+        "source_ids": [
+          "S1",
+          "S7"
+        ],
+        "timing": "Test Sunday at 7 pm in the target audience’s local time. Both partners may be home and able to make their picks while the post is fresh. Publication would require the founder’s authorized LinkedIn profile access. With access to WallTwins room data, count rooms started from the post that reach a first shared match within 24 hours, once per room. Confirm referral attribution and match tracking before the test."
+      }
+    ],
+    "social_review": [
+      {
+        "approved": true,
+        "reason": "The founder opens with a relatable worry about settling, then explains how to start a shortlist, share the room link, pick privately on separate phones and see the first mutual match. The post makes clear that picking is free, requires no account and involves no print sales or shipping. It ends with one direct link and quotes no one."
+      }
+    ]
+  }
+}

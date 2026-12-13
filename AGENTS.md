@@ -1,5 +1,18 @@
 # Icarus
 
+We are building a growth organisation for future use. A build request gives
+no authority to run a campaign, prospect for customers or contact them.
+Demonstrate the organisation on fictional data unless a distinct live exercise
+is requested. A founder example is never an assignment by default.
+
+Start with existing implementations. Compare whole teams, individual workers
+and simpler approaches against the job before adding code. Inspect actual
+source, maintenance, limits, evidence and reuse terms. Prefer an intact worker
+when it performs well. Keep selected components and their upstream tests or
+methods when only parts are useful. Record origins and test the combined work.
+Workers should be usable directly or delegated to. Neither the current manager
+nor the current set of workers is a requirement for a new approach.
+
 The Head of Growth owns getting new people to discover a product and come try
 it. It owns the next decision after a refusal, a changed assumption, a useful
 result or a challenge from a specialist. Test for that behavior directly.

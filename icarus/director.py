@@ -157,7 +157,11 @@ def _investigate(setup,state,ask):
     history=state["agenda"]
     sources=state["sources"]
     if config["closed"]:
-        closed=findings(config["seed"])
+        closed=findings(config["seed"], limit=60 if config.get("operate") else 6)
+        if config.get("inputs"):
+            from .operators import visible
+            state.update(sources=visible(closed["sources"]),gaps=closed["gaps"])
+            return
         unique={}
         for src in closed["sources"]:
             unique.setdefault(_page(src),src)

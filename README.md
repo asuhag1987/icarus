@@ -1,6 +1,45 @@
 # Icarus
 
-Icarus gives one Head of Growth responsibility for getting new people to discover a product and come try it. In prelaunch mode it makes one decision at a time. A failed attempt returns to the lead with the evidence and unused resources. A worker can challenge the assignment before the team invests more. No channel, audience or worker is mandatory.
+Icarus is a growth team in preparation for launch. Assign a specific job directly, or give the team a product and let the lead decide what to do. The goal is to help new people discover and try the product. No channel, audience or specialist is mandatory.
+
+## Try the team offline
+
+From a checkout on Linux or macOS with Python 3.10+, run the following commands.
+
+```sh
+python3 crew.py work --demo
+python3 crew.py workers
+```
+
+Open the printed Work.html. Four workers process a fictional brief using recorded replies. This exercises the same exclusions, calculations, budget checks, draft handoff and rendering used for new work. It needs no installation, model, network or account. The example and recorded replies stay outside the normal workflow.
+
+| Worker | What it can prepare | Components adapted |
+| --- | --- | --- |
+| [community](docs/community.md) | Screen public requests against dates, rules and identity exclusions. Draft disclosed replies. | FOG first-users-hunter and Agency Agents |
+| [creators](docs/creators.md) | Compare candidate work, recent views, prices and usage rights. Prepare terms, an inquiry, a brief and a test. | InfluenceX and Marketing Skills |
+| [paid](docs/paid.md) | Check delivery and first-use costs if available. Prepare an ad, settings, spend checkpoints and rollback. | LangChain Paid Media Agent |
+| [social](docs/social.md) | Write and review a post, check its links and provide production and distribution instructions. | LangChain Social Media Agent and Agency Agents |
+
+## Give one or more workers a job
+
+Copy [the fictional brief](examples/brief.json) into the ignored private directory and replace its contents with your assignment. Keep credentials out. Each job has an operator ID, a question and optional private data as described above. Use a current date for time-sensitive records. Evidence receives IDs S1, S2 and so on in list order. Job numbers also start at one. An optional `after` passes an earlier job's artifacts to the next worker. A blocked job stops its dependants. Independent jobs can continue.
+
+With one job, its time and cash default to the brief's limits. For multiple jobs, give each a share in whole minutes and USD. Missing shares default to zero. The sum cannot exceed either ceiling. These are planning limits. The worker does not track wall time, commit funds, log in or publish.
+
+```sh
+python3 crew.py work private/brief.json
+python3 crew.py --run "$WORK_ID" work --answers /path/to/replies/*.json
+```
+
+The first command prints a work ID and private request files. A host can assign independent requests in parallel. Each reply must contain the original `binding` and an `output` matching that request's schema. Submit the whole pending batch from a separate directory. Repeat when an editor or dependent job requests input. The saved report lives in `private/work/ID/Work.html`. Reopen it with `python3 crew.py --run "$WORK_ID" work`. Direct jobs leave the current managed team untouched.
+
+Alternatively, with the model SDK installed and OPENAI_API_KEY in the environment, use `python3 crew.py work private/brief.json --model "$MODEL" --allow-calls 8`. This sends private requests to the selected model provider. Model charges are separate. The allowance counts calls, not dollars. Direct jobs use supplied evidence only. Content quality, factual interpretation and platform eligibility still need review.
+
+## Let the lead delegate
+
+The same workers are available to new teams using `--operate`. The lead can also do the job or ask another specialist. To bind private inputs to existing evidence, supply both `--evidence private/evidence.json` and `--inputs private/inputs.json`. The evidence file contains `sources` (up to 60 distinct pages with url, published, market and claim) and a `gaps` string. The inputs file maps worker IDs to the corresponding job data objects. Use separate public research when necessary. Excluded rows are removed from planning and worker requests without renumbering later evidence. Keep sensitive details out of shared evidence. The lead sees the work, the available fields and the remaining limits. Only the selected worker receives its input object.
+
+These are local adaptations of selected code and procedures. The worker pages link to pinned source revisions. See [NOTICE](NOTICE), [Apache 2.0](licenses/Apache-2.0.txt) and [MIT notices](licenses/MIT-components.txt). The community worker is built on the Founders Growth Agent Stack by swanbase (https://swanbase.co · https://fog-agents.com).
 
 ## Give the team a product
 
