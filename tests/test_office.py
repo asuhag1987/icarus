@@ -80,6 +80,21 @@ class OfficeTests(unittest.TestCase):
         request=read(self.folder/"observe.json")
         return self.session().decide(observation=dict(binding=request["binding"],output=output))[0]
 
+    def test_free_paid_observations_match_direct_and_delegated_work(self):
+        from icarus.free import ads
+        data = ads.demo()
+        data.pop("archive")
+        result = ads.run(data)
+        direct = result["report"]["paid"]
+        job, = result["brief"]["jobs"]
+        self.start(inputs={"paid":job["data"]})
+        decision = step("consult",cash=0)
+        decision["move"]["assignment"].update(role="paid",question=job["question"])
+        self.reply("operate",decision)
+        delegated = self.request()["payload"]["history"][0]["expert"]
+        for key in ("finding","challenge","artifacts"):
+            self.assertEqual(delegated[key],direct[key])
+
     def test_delegated_search_copy_uses_selected_reference_only(self):
         from icarus.methods import documents
         self.start()

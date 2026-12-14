@@ -4,7 +4,17 @@ The founder sets strategy. Assign work directly to [16 specialists](docs/special
 
 [Reddit and Discord](docs/rooms.md) share the community specialist. Use `reddit` for original posts or promotion threads, `discord` for a specific showcase channel, and `community` for screening replies. The [offline example](examples/rooms.json) includes a successful draft and a hold on each platform.
 
-[Results for all 16 roles](docs/field-trials.md) · [Using Magister evidence](docs/magister-input.md) · [Structured assignment example](examples/desk-production.json)
+[Free research for all 16 roles](docs/free-alternatives.md) · [Writing trials](docs/field-trials.md) · [Structured assignment example](examples/desk-production.json)
+
+## Start with free research
+
+From a checkout with Python 3.10+ and SQLite FTS5, run the fictional evidence through every specialist group.
+
+```sh
+python3 -m icarus.free --demo
+```
+
+Each group writes its sample input, findings and any proposed jobs under `private/free/`. No account, API key, model call or network connection is needed. Try `python3 -m icarus.free community --demo` for Reddit and Discord only. See [all six input formats and the comparisons](docs/free-alternatives.md) before using approved data. Drafting is a separate step.
 
 ## Try the team offline
 

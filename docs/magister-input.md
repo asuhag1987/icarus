@@ -1,4 +1,6 @@
-# Use a saved Magister response
+# Legacy Magister adapter
+
+Use the [free research workflow](free-alternatives.md) for new work. This page documents a separate compatibility tool and the original evaluation. The two network options below require vendor access. They are never invoked by the free workflow or automatic fallbacks.
 
 From the project root, put one complete, authorized API response in `private/saved.json` and the assignment in `private/task.json`. Keep both files out of version control. This fictional task illustrates the two required fields.
 
@@ -49,11 +51,11 @@ This is a separate authenticated network operation. The argument is the approved
 
 The command checks the outer response and rejects a nonzero credit charge. Only the provider controls billing. It saves an unreviewed JSON file under `private/` for inspection. The API reference shows no sample successful inner response for this endpoint. Treat the data as untrusted. No fields are automatically passed to a model. A sample ad is an idea, with no evidence of business results, permission to reuse the asset or proof an advertiser is still running it.
 
-## What is worth using directly
+## Original evaluation before the free alternatives trial
 
 The [API](https://magistermarketing.com/docs/api) exposes specific research operations with separate API credits. The [hosted workspace and MCP](https://magistermarketing.com/mcp) have broader capabilities. A subscribed agent can use [connected services](https://magistermarketing.com/docs/integrations/available). Baseline MCP access includes some credit-consuming work. Use a narrowly scoped REST key for free reads. A connection would require credentials in a private environment. No credentials are included in this project.
 
-| Where | What Magister offers | Decision for this build |
+| Where | What Magister offers | Earlier decision, superseded by the free workflow |
 | --- | --- | --- |
 | Listening and community | [Customer language](https://magistermarketing.com/docs/api/endpoints/customers-language) uses Reddit and Google reviews. [Posting](https://magistermarketing.com/docs/publishing/social-and-ads) excludes organic Reddit. No Discord placement is listed. | Benchmark the metered research later on unique, verifiable sources. Keep venue selection, permission checks and moderation recovery in Icarus. |
 | Content and creators | [Top posts](https://magistermarketing.com/docs/api/endpoints/social-top-posts) and [creator discovery](https://magistermarketing.com/docs/publishing/influencer-discovery) supply candidates. | Request originals and misses, matched dates, paid status and commercial terms. A list of winners cannot establish repeatability. No lookup or contact was made. |

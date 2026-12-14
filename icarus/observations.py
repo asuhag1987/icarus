@@ -33,7 +33,9 @@ def _creators(rows, brief):
     from .operators.creators import _estimate
     result = []
     for sid, row in rows.items():
-        need(isinstance(row,dict) and set(row) <= {"views","followers","distribution","quote_usd"}
+        need(isinstance(row,dict) and set(row) <= {"views","followers","distribution","quote_usd","fee_separate"}
+             and type(row.get("fee_separate", False)) is bool
+             and not (row.get("fee_separate") and row.get("quote_usd") is not None)
              and isinstance(row.get("views"),list) and 1 <= len(row["views"]) <= 100
              and type(row.get("distribution")) in (bool,type(None)), "Check the creator sample and deal.")
         for n in row["views"]:
@@ -51,7 +53,7 @@ def _creators(rows, brief):
         if len(row["views"]) == 1:
             facts.append("single observation")
         if quote is None:
-            facts.append("fee unknown")
+            facts.append("fee reviewed separately" if row.get("fee_separate") else "fee unknown")
         elif cap is not None and _cents(quote) > _cents(cap):
             facts.append("over budget")
         elif stats["scenario_usd_per_1k"] is not None:
