@@ -1,0 +1,70 @@
+{
+  "reddit": {
+    "url": "https://github.com/social-media-skills/skills/blob/f28cef2b7067ec64e79c9d85421c022c06659e03/skills/reddit-marketing/references/playbook-and-examples.md",
+    "sha256": "480bcbd2d680301171253127e26624ce9110107b3e43f3b18a22f8dd0c8a3e89"
+  },
+  "discord": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/community-marketing/references/community-models.md",
+    "sha256": "6da82069b761bc557803d497b091c60c0798f921fe9c81c45c45bc4d7d7240cd"
+  },
+  "listening": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/social/references/listening.md",
+    "sha256": "59db8bc4b2d8520b39698c07cf9561795fe1850fea217e3aa33d7821b56b2211"
+  },
+  "patterns": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/social/references/reverse-engineering.md",
+    "sha256": "c27bef59d463b3b11331c1770f4a23e9e6bbce7d7c8db1e7f7f4f14ba206243f"
+  },
+  "social": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/social/references/short-form-video.md",
+    "sha256": "065366f6280fa9f0102e8a4949cbfd331dce670eb461c48d11f5df4596651142"
+  },
+  "creator_scout": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/influencer-marketing/references/ugc-creator-program.md",
+    "sha256": "8bb429d14c0e6a7f631a79652152de67a19e071c82d9a7b55543fd0cc7ad038b"
+  },
+  "creators": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/influencer-marketing/references/paid-ads-creator-program.md",
+    "sha256": "85b6fde260cd1e0950dc6c54982577ed90a0262a62a7753626c0f888d0cc0a2e"
+  },
+  "partnerships": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/co-marketing/references/partnership-types.md",
+    "sha256": "1f9d48e29097149530bdfe7b1c553f4b35f64486be86a2c72ca9165c6c2298c4"
+  },
+  "ad_research": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/reverse-engineer-marketing/references/hidden-signals.md",
+    "sha256": "1b0c355019fcdf4ae319211a983b2c926f1094a47cd286604fc3879539a8ec57"
+  },
+  "ad_analysis": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/ad-creative/references/hook-system.md",
+    "sha256": "2967ecbf32423bbb70ca9587b0af8d257466c852106fe909f6447bbab9a18002"
+  },
+  "paid": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/ads/references/operating-check.md",
+    "sha256": "dbbbf9e554e61cf24f86850ce68ba52d2cc56531f8b70bf9345a473ffa3a7bdd"
+  },
+  "seo": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/seo-audit/references/rankings-push.md",
+    "sha256": "1b131c2f93a32d2c990aa7d4e7df8f445d292bfedba3822d6abcfcfdfe203ec8"
+  },
+  "search_copy": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/seo-audit/references/title-tags.md",
+    "sha256": "c40b3c6af3600ca15670db8eb81000c7ca6fa25265a6550ccc630f53db3fcf51"
+  },
+  "ai_search": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/ai-seo/references/answer-accuracy.md",
+    "sha256": "4d72463ec0adbde5054350c367e8f3d22a3c941bcf5b5cd822d492813481fd0c"
+  },
+  "store_copy": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/aso/references/apple-specs.md",
+    "sha256": "92a14c9ddc613466d8a028ffea31dbcd7974e616017b781287b63b0ccba4812d"
+  },
+  "store_check": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/aso/references/apple-specs.md",
+    "sha256": "92a14c9ddc613466d8a028ffea31dbcd7974e616017b781287b63b0ccba4812d"
+  },
+  "localization": {
+    "url": "https://github.com/coreyhaines31/marketingskills/blob/64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1/skills/seo-audit/references/international-seo.md",
+    "sha256": "0f5a081ecbf134030ccc0157a66f3dd0474b651c4f0a4422e5739605ddc1d432"
+  }
+}

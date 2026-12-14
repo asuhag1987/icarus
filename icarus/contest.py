@@ -170,13 +170,30 @@ def rank(ballots):
     return dict(report, recommendation=recommendation, reason=reason)
 
 
+def reviewed(folder, first, second):
+    """Recover the reviewed briefs and both ballots without sharing the keys."""
+    from .evidence import digest, read
+    from .session import _load
+
+    keys = _load(folder/"keys.json")
+    need(len(keys) == 2, "Expected two ballots.")
+    tasks, ballots = None, []
+    for i, path in enumerate((first, second), 1):
+        packet = read(folder/f"review-{i}.json")
+        need(digest(packet) == keys[i-1]["digest"], "Review packet has changed.")
+        need(tasks is None or tasks == packet["tasks"], "Mismatched reviewer briefs.")
+        tasks = packet["tasks"]
+        ballots.append((keys[i-1]["key"], read(path)))
+    return tasks, ballots
+
+
 def main(argv=None):
     """Split scorer packets from answer keys. Only the scorer packets are shared."""
     import argparse
     from pathlib import Path
     from .evidence import read, encode, digest
     from .runner import put
-    from .session import _load, _seal
+    from .session import _seal
 
     cli = argparse.ArgumentParser(description=__doc__)
     sub = cli.add_subparsers(dest="mode", required=True)
@@ -211,13 +228,7 @@ def main(argv=None):
             put(folder/f"review-{i}.json", packet)
         print("Give each judge only their review file. Keep keys.json private.")
     else:
-        keys = _load(folder/"keys.json")
-        need(len(keys) == 2, "Expected two ballots.")
-        ballots = []
-        for i, path in enumerate((args.first, args.second), 1):
-            packet = read(folder/f"review-{i}.json")
-            need(digest(packet) == keys[i-1]["digest"], "Review packet has changed.")
-            ballots.append((keys[i-1]["key"], read(path)))
+        _, ballots = reviewed(folder, args.first, args.second)
         print(encode(rank(ballots) if args.legacy else select(ballots)))
 
 

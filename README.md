@@ -4,7 +4,7 @@ The founder sets strategy. Assign work directly to [16 specialists](docs/special
 
 [Reddit and Discord](docs/rooms.md) share the community specialist. Use `reddit` for original posts or promotion threads, `discord` for a specific showcase channel, and `community` for screening replies. The [offline example](examples/rooms.json) includes a successful draft and a hold on each platform.
 
-[Free research for all 16 roles](docs/free-alternatives.md) · [Writing trials](docs/field-trials.md) · [Structured assignment example](examples/desk-production.json)
+[When to use a guide](docs/learning.md) · [Free research for all 16 roles](docs/free-alternatives.md) · [Writing trials](docs/field-trials.md) · [Structured assignment example](examples/desk-production.json)
 
 ## Start with free research
 
