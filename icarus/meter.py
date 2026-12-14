@@ -14,8 +14,7 @@ from .workforce import checked
 def callback(session, *, authorized=None):
     setup = session.current()["setup"]
     config = setup.get("adaptive")
-    need(setup["mode"] == "API" and (setup["profile"].get("phase") == "prelaunch" or
-         setup["profile"].get("phase") == "operating" and isinstance(config,dict) and config.get("operate"))
+    need(setup["mode"] == "API" and setup["profile"].get("phase") == "prelaunch"
          and isinstance(config, dict), "An API prelaunch assignment is required.")
     model, limit = config.get("model"), config.get("calls")
     need(nonempty(model), "Specify a model.")
@@ -29,8 +28,13 @@ def callback(session, *, authorized=None):
         task = public_text(dict(stage=stage, instructions=instructions, payload=payload, schema=schema))
         web = stage == "research"
         if web:
-            from .lead import permitted_search
-            need(not config.get("closed") and permitted_search(setup, task, authorized),
+            if "owner" in setup:
+                from .ownership import searches
+                permitted = task in searches(setup).values()
+            else:
+                from .research import permitted_search
+                permitted = permitted_search(setup, task, authorized)
+            need(not config.get("closed") and permitted,
                  "Only approved public research is allowed.")
         key = digest([session.run, task])
         receipt = folder / (key + ".json")

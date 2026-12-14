@@ -104,26 +104,35 @@ def _uses(uses):
     return uses
 
 
-def _quote(quote, required, cap):
+def _quote(quote, required, cap, route):
     if quote is None:
         return {}, "no quote"
     need(isinstance(quote, dict) and quote.keys() <= {"asset_usd", "placement_usd", "rights_usd",
-         "distribution", "quoted_uses"} and type(quote.get("distribution")) in (bool, type(None)),
+         "distribution", "dedicated_account", "quoted_uses"},
          "Check quote components and placement.")
     uses = _uses(quote.get("quoted_uses", []))
-    prices = [quote.get(k) for k in ("asset_usd", "placement_usd", "rights_usd")]
-    cents = sum(_cents(p) for p in prices if p is not None)
-    if quote.get("distribution") is not True:
-        return {}, "asset only" if quote.get("distribution") is False else "distribution unknown"
-    if None in prices:
+    scope = creators._scope(quote)
+    asset, posting, rights = (quote.get(k) for k in ("asset_usd", "placement_usd", "rights_usd"))
+    cents = sum(_cents(p) for p in (asset, posting, rights) if p is not None)
+    if scope != route:
+        return {}, {None:"distribution unknown", "production":"asset only",
+                    "dedicated":"dedicated account", "placement":"creator placement"}[scope]
+    if route == "production" and posting:
+        return {}, "unexpected posting fee"
+    if asset is None or rights is None or (route != "production" and posting is None):
         return {}, "incomplete price"
     if not set(required) <= set(uses):
         return {}, "missing usage terms"
     if cents > _cents(cap):
         return {}, "over cap"
-    terms = f"USD {prices[0]} production + {prices[1]} placement + {prices[2]} rights. Quoted uses " + (
-        ", ".join(uses) or "none")
-    return dict(quote_usd=_usd(cents), distribution=True, quoted_uses=uses, rights=terms), "in scope"
+    terms = f"USD {asset} production"
+    if route != "production":
+        terms += f" + {posting} " + ("placement" if route == "placement" else "dedicated posting")
+    terms += f" + {rights} rights. Quoted uses " + (", ".join(uses) or "none")
+    result = dict(quote_usd=_usd(cents), distribution=route == "placement", quoted_uses=uses, rights=terms)
+    if route == "dedicated":
+        result["dedicated_account"] = True
+    return result, "in scope"
 
 
 def _channel(sample, counts):
@@ -167,14 +176,16 @@ def _best(rows, score, select=max):
 def run(data):
     need(isinstance(data, dict) and nonempty(data.get("goal")) and data.keys() <= {
          "goal", "topics", "entries", "since", "through", "status", "originals", "profiles",
-         "exclude", "cap_usd", "required_uses"}, "Check the talent brief and goal.")
+         "exclude", "cap_usd", "required_uses", "route"}, "Check the talent brief and goal.")
+    route = creators._route(data)
     profiles, owners, blocked = _profiles(data)
     cap, required = data.get("cap_usd", 0), _uses(data.get("required_uses", []))
     _cents(cap)
     counts = Counter()
-    samples = _sample(data, owners, blocked, counts)
+    # A reviewed portfolio is independent of the creator's audience export.
+    samples = _sample(data, owners, blocked, counts) if route == "placement" else {}
     sources, jobs, candidates = [], [], []
-    channels, measurements, offers, partners = {}, {}, {}, {}
+    channels, portfolios, measurements, offers, partners = {}, {}, {}, {}, {}
 
     def source(claim):
         sid = f"S{len(sources)+1}"
@@ -187,11 +198,16 @@ def run(data):
         note = profile.get("observation", "")
         need(isinstance(note, str) and note.isprintable() and len(note) <= 350 and "@" not in note
              and "://" not in note, "Use a short reviewed observation without contacts or links.")
-        channel = _channel(samples.get(owner, []), counts)
-        if channel:
+        channel = _channel(samples.get(owner, []), counts) if route == "placement" else None
+        portfolio = route != "placement" and nonempty(note)
+        terms = profile.get("quote")
+        quote, reason = _quote(terms if channel or portfolio else None, required, cap, route)
+        if portfolio:
+            sid = source(note)
+            metrics = {}
+            portfolios[sid] = dict(profile=profile_ids[owner], review=reason, quote_usd=quote.get("quote_usd"))
+        elif channel:
             record, metrics = channel
-            terms = profile.get("quote")
-            quote, reason = _quote(terms, required, cap)
             record.update(creators._estimate(dict(metrics, **quote)))
             hits = len(record["matched_rows"])
             claim = (f"{note} Matched {', '.join(record['topics'])} on {hits} of {record['organic']} "
@@ -210,10 +226,11 @@ def run(data):
                                          distribution=(terms or {}).get("distribution"))
                 if record["followers"] is not None:
                     measurements[sid]["followers"] = record["followers"]
-            if quote:
-                candidate = dict(name="Channel "+sid, source_id=sid, **metrics, **quote)
-                creators._check(candidate, {sid})
-                candidates.append(candidate)
+        if quote:
+            label = "Creator " if portfolio else "Channel "
+            candidate = dict(name=label+sid, source_id=sid, **metrics, **quote)
+            creators._check(candidate, {sid})
+            candidates.append(candidate)
         if "partner" in profile:
             audience, summary = _partner(profile["partner"])
             offers[profile_ids[owner]] = summary
@@ -223,15 +240,18 @@ def run(data):
                 summary["source_id"] = sid
                 partners[sid] = audience
 
-    need(len(channels) <= 20 and len(offers) <= 60, "Narrow the topic or split the reviewed batch.")
+    need(len(channels) + len(portfolios) <= 20 and len(offers) <= 60, "Split the reviewed batch.")
     if channels:
         scout = dict(source_ids=list(channels))
         if measurements:
             scout["measurements"] = measurements
         jobs.append(dict(operator="creator_scout", question="Which audiences merit closer review?", data=scout))
+    if portfolios:
+        jobs.append(dict(operator="creator_scout", question=f"Whose work suits {creators._ROUTES[route]}?",
+                         data=dict(source_ids=list(portfolios))))
     if candidates:
-        jobs.append(dict(operator="creators", question="Which quoted placement merits a rehearsal?", cash=cap,
-                         data=dict(candidates=candidates, required_uses=required)))
+        jobs.append(dict(operator="creators", question=f"Which offer merits a trial for {creators._ROUTES[route]}?", cash=cap,
+                         data=dict(candidates=candidates, required_uses=required, route=route)))
     if partners:
         jobs.append(dict(operator="partnerships", question="Which nonexclusive slot merits a test?",
                          data=dict(source_ids=list(partners), measurements=partners)))
@@ -249,6 +269,9 @@ def run(data):
                       members=_best(offers, lambda o:o["members"]),
                       known_nonusers=_best(offers, lambda o:None if o["hold"] else o["possible_nonusers"][0]))
     report = dict(posts=dict(counts), channels=channels, partners=offers, comparison=comparison)
+    if route != "placement":
+        report.update(route=route, portfolios=portfolios)
+        comparison["cheapest_"+route] = _best(portfolios, lambda p:p["quote_usd"], min)
     if channels and comparison["repeated_topic"]:
         scout["gaps"] = ("Highest repeat share among channels with at least two matched posts — "
                          + ", ".join(comparison["repeated_topic"]) + ". Audience fit is unverified.")

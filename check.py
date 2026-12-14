@@ -28,7 +28,7 @@ def snapshot(root, display=False, private=False):
 def acquisition_check(root, *, required=False):
     """A private prelaunch checkout must show what could bring in a new user."""
     from icarus.evidence import read
-    from icarus.session import Session
+    from icarus.session import RetiredSession, Session
     from icarus.acquisition import verified
     brief = root / "private" / "mission.json"
     if not brief.exists():
@@ -47,41 +47,13 @@ def acquisition_check(root, *, required=False):
     pointer=brief.parent / "teams" / "current.json"
     if pointer.is_file():
         s=Session(root,read(pointer)["id"])
-        setup=s.current()["setup"]
-        if "strategy" in setup.get("adaptive",{}):
-            from icarus.lead import verify_run
-            from icarus.session import _load
-            if setup["adaptive"].get("operate"):
-                current=s.folder/"lead.json"
-                if current.is_file() and _load(current)["status"] in (
-                        "Founder decision","Awaiting receipt","Stopped","Decision limit"):
-                    checked=verify_run(s)
-                    if any(e.get("review",{}).get("approved") and e["move"]["action"]=="attempt"
-                           for e in checked["work"]["history"]):
-                        print("Current team replayed through independently reviewed work. No demand inferred.")
-                        return
-                need(not required,"Current team has no verified operation. An earlier exercise cannot qualify it.")
-                print("Current team is still preparing a reviewed operation.")
-                return
-            if (s.folder/"lead.json").is_file() and _load(s.folder/"lead.json")["status"]=="Reviewed plan":
-                verify_run(s)
-                print("Launch plan replayed. This does not establish acquisition.")
-            previous=pointer.with_name("rehearsal.json")
-            if not previous.is_file():
-                need(not required,failure)
-                print(failure)
-                return
-            s=Session(root,read(previous)["id"])
+        try:
             setup=s.current()["setup"]
-        if "adaptive" in setup and setup["profile"]==profile and (s.folder/"lead.json").is_file():
-            from icarus.lead import latest_attempt, verify_run
-            from icarus.session import _load
-            if _load(s.folder/"lead.json")["status"] in ("Stopped","Decision limit"):
-                state=verify_run(s)
-                if latest_attempt(state):
-                    print("Acquisition rehearsal verified. Private decisions replayed. No market results inferred.")
-                    return
-        if s.record.is_file() and setup["profile"]==read(brief):
+        except RetiredSession:
+            need(not required,failure)
+            print("Archived team found. "+failure)
+            return
+        if s.record.is_file() and setup["profile"]==profile:
             s.check_skills(setup)
             state=s.read()
             if verified(state) and state["goal"]==setup["profile"]["decision_context"]:

@@ -2,7 +2,7 @@
 https://github.com/tns-research/fog-agents/tree/d3d0c734295cd5c2e399f0916b60a28d12021f08/agents/first-users-hunter/scripts
 
 Modified for Icarus. Only the pure checks from fuh_lib.py, candidates.py
-and verify_people.py remain. Imports combined. No filesystem or CLI code.
+and verify_people.py remain. Omit style checks. No filesystem or CLI code.
 """
 from datetime import date, datetime
 import html
@@ -75,7 +75,6 @@ def window_check(s: Dict[str, Any], rule: Dict[str, Any], today) -> Optional[str
 
 URL_RE = re.compile(r"(https?://|www\.)\S+|\b[a-z0-9-]+\.(com|io|co|fr|ai|app|dev|net|org)/\S*", re.I)
 TOKEN_RE = re.compile(r"\{\{\s*([a-z_]+)\s*\}\}|<[a-z_ ]{3,30}>|\[(?:name|first name|company|link)\]", re.I)
-DASHES = ("\u2014", "\u2013")
 
 
 def links_in(text: str) -> int:
@@ -101,6 +100,4 @@ def touch_problems(t: Dict[str, Any], limits: Dict[str, Any], first: bool) -> Li
     for m in TOKEN_RE.finditer(text):
         if (m.group(1) or "").lower() != "sender_first_name":
             out.append(f"placeholder left: {m.group(0)}")
-    if any(d in text for d in DASHES):
-        out.append("em or en dash")
     return out

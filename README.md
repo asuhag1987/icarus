@@ -1,8 +1,19 @@
 # Icarus
 
-The founder sets strategy. Assign work directly to [16 specialists](docs/specialists.md). Each can return usable work or flag a blocker. The optional lead remains available for separate experiments. Drafts are private and carry no authority to post or spend.
+The founder sets strategy. Give any of the [16 specialists](docs/specialists.md) an outcome. They can work directly, look for evidence, consult a colleague, use a specialist tool or stop. The same person gets the result and decides what to do next.
 
-[Reddit and Discord](docs/rooms.md) share the community specialist. Use `reddit` for original posts or promotion threads, `discord` for a specific showcase channel, and `community` for screening replies. The [offline example](examples/rooms.json) includes a successful draft and a hold on each platform.
+## Start with an outcome
+
+```sh
+python3 crew.py own examples/outcome.json
+python3 crew.py --run "$ID" own --answers private/reply.json
+python3 crew.py --run "$ID" own --show
+python3 crew.py --run "$ID" own --event private/observation.json
+```
+
+The first command starts a private simulation and prints the assignment ID and a request. Use the [handoff guide and examples](docs/ownership.md) for the next steps. A host supplies replies by default. A metered model is optional. There is no campaign execution, account access or spending authority in this workflow.
+
+[Reddit and Discord](docs/rooms.md) share a community specialist. Community work can start with a discussion. [Creators](docs/creators.md) can be hired to make content, post on a disclosed dedicated account or reach their own audience. A draft remains private.
 
 [When to use a guide](docs/learning.md) · [Free research for all 16 roles](docs/free-alternatives.md) · [Writing trials](docs/field-trials.md) · [Structured assignment example](examples/desk-production.json)
 
@@ -54,7 +65,7 @@ The second command runs two more workers entirely from fictional observations, w
 | [seo](docs/seo.md) | Check page eligibility, rank supplied search observations and propose a page edit and trial link. | Claude SEO and Search Console report fields |
 | [social](docs/social.md) | Write and review a post, check its links and provide production and distribution instructions. | LangChain Social Media Agent and Agency Agents |
 
-Eight additional [writing jobs](docs/method-selection.md) cover competitor analysis, listening, store copy, creator scouting, localization, partnerships, AI search and web search copy. The lead and direct jobs use the same reviewed choices.
+Eight additional [writing jobs](docs/method-selection.md) cover competitor analysis, listening, store copy, creator scouting, localization, partnerships, AI search and web search copy.
 
 See [platform-specific briefs and local draft export](docs/placements.md) for six optional placements. No social account, scheduler or publication is connected. The [methods review](docs/specialists.md#how-we-chose-methods) lists evidence and remaining limits.
 
@@ -69,7 +80,7 @@ python3 crew.py work private/brief.json
 python3 crew.py --run "$WORK_ID" work --answers /path/to/replies/*.json
 ```
 
-The first command prints a work ID and private request files. A host can assign independent requests in parallel. Each reply must contain the original `binding` and an `output` matching that request's schema. Submit the whole pending batch from a separate directory. Repeat when an editor or dependent job requests input. The saved report lives in `private/work/ID/Work.html`. Reopen it with `python3 crew.py --run "$WORK_ID" work`. Direct jobs leave the current managed team untouched.
+The first command prints a work ID and private request files. A host can assign independent requests in parallel. Each reply must contain the original `binding` and an `output` matching that request's schema. Submit the whole pending batch from a separate directory. Repeat when an editor or dependent job requests input. The saved report lives in `private/work/ID/Work.html`. Reopen it with `python3 crew.py --run "$WORK_ID" work`. Direct jobs run independently of ongoing assignments.
 
 Alternatively, with the model SDK installed and OPENAI_API_KEY in the environment, use `python3 crew.py work private/brief.json --model "$MODEL" --allow-calls 8`. This sends private requests to the selected model provider. Model charges are separate. The allowance counts calls, not dollars. Direct jobs use supplied evidence only. Content quality, factual interpretation and platform eligibility still need review.
 
@@ -77,7 +88,7 @@ Alternatively, with the model SDK installed and OPENAI_API_KEY in the environmen
 
 Omit `writer` for the tested default. The generalist is the same model with the brief and output requirements and no specialist guide. The existing filters, campaign ceilings and social editor still apply. See [which method runs for each job](docs/method-selection.md) and try `python3 crew.py work examples/selection.json` for an anonymous comparison and handoff.
 
-For other jobs, direct assignments can use the same open-ended specialist as the lead. Give it a role and evidence. Before search reports exist, a specialist can draft a first page from product facts and identify what remains unverified. This path has no account access or platform tools.
+For other jobs, use an open-ended specialist. Give it a role and evidence. Before search reports exist, a specialist can draft a first page from product facts and identify what remains unverified. This path has no account access or platform tools.
 
 ```json
 {
@@ -95,133 +106,15 @@ For other jobs, direct assignments can use the same open-ended specialist as the
 
 The [professional work samples](docs/standard.md) describe how to evaluate each specialist. The [blind comparison guide](docs/comparisons.md) covers comparing finished work against the current worker and a generalist before adopting a new method.
 
-## Let the lead delegate
-
-The same workers are available to new teams using `--operate`. The lead can also do the job or ask another specialist. To bind private inputs to existing evidence, supply both `--evidence private/evidence.json` and `--inputs private/inputs.json`. The evidence file contains `sources` (up to 60 distinct pages with url, published, market and claim) and a `gaps` string. The inputs file maps worker IDs to the corresponding job data objects. Use separate public research when necessary. Excluded rows are removed from planning and worker requests without renumbering later evidence. Keep sensitive details out of shared evidence. The lead sees the work, the available fields and the remaining limits. Only the selected worker receives its input object.
-
-These are local adaptations of selected code and procedures. The worker pages link to pinned source revisions. See [NOTICE](NOTICE), [Apache 2.0](licenses/Apache-2.0.txt) and [MIT notices](licenses/MIT-components.txt). The community worker is built on the Founders Growth Agent Stack by swanbase (https://swanbase.co · https://fog-agents.com).
-
-## Give the team a product
-
-Use Python 3.10+ on Linux or macOS. A short public description starts a private rehearsal. The product text goes to public researchers, so keep private facts out of it.
-
-```sh
-python3 crew.py start --public-product "$PUBLIC_DESCRIPTION" --cash "$MONTHLY_USD"
-```
-
-To keep business context private, use a JSON file with `phase` set to `prelaunch`, a private `decision_context` containing the product and business objective, and a standalone `public_question` containing only the approved research scope. Put no credentials in either field.
-
-```sh
-python3 crew.py start --operate --mission private/product.json --cash "$MONTHLY_USD"
-python3 crew.py pending
-python3 crew.py reply /path/to/answers/*.json
-python3 crew.py status
-python3 crew.py qualify
-```
-
-Use the host protocol below to assign generated requests to independent agents. The host routes work and supplies evidence. The Head chooses the research, staffing, work and next move. No manual assignment bridges a reviewed strategy and execution. Prior examples can be offered as optional dated notes. They confer no authority.
-
-For provider-managed research and private work, use the same command with `live` instead of `start`, plus `--model` and `--allow-calls`. It needs the model SDK and OPENAI_API_KEY in the environment. Model and search fees are separate from campaign spend. The whole run shares the provider call limit. The live command selects a model provider. Only the explicit brief phase controls external eligibility.
-
-### Where the team pauses
-
-Open the current Team.html. Internal assignments, learning, revisions and independent review run before a founder decision. A proposed action must match a reviewed experiment. Changing the plan returns to independent review with remaining resources. The first allocation and conditional funds are separate. A conditional draw also needs an observed outcome and a release rationale. A cycle is bounded to 24 work decisions after planning.
-
-A founder response applies to the exact request shown in observe.json. Use the full binding from status. The host may record a response only after the founder gives it. A refusal goes back to the same Head with resources intact. An approval creates a distinct receipt request and holds the maximum cost.
-
-```sh
-python3 crew.py decision "$DECISION_BINDING" decline --detail "$FOUNDER_REASON"
-python3 crew.py decision "$DECISION_BINDING" approve --detail "$EXACT_SCOPE"
-```
-
-Use **one** of those commands per decision. In prelaunch the environment simulates any subsequent observation. For a real launch start a fresh run with an explicitly approved `operating` brief. A trusted external executor must claim the approved operation exactly once before using its connected tools. Check account access, authorization and platform requirements before acting. Reconcile a lost response against the actual account. The claim cannot be retried.
-
-```sh
-python3 crew.py claim "$RECEIPT_BINDING"
-python3 crew.py observe private/receipt.json
-```
-
-The claim is a handoff, with no built-in platform posting or payment. Never use claim during a rehearsal. The independent receipt contains `binding` and `output` with `status` (observed, blocked or unknown), factual `detail`, unique `reference`, actual USD `cash` and integer `minutes`. Preserve evidence of external actions. An unknown result keeps the full reservation. Never treat an approval as delivery or delivery as a visit. The Head receives the result and decides again. Use `--run` before the command to resume a specific team. The file protocol requires a trusted host. Hashes detect changes and stale responses but do not authenticate a person.
-
-## Plan a month with the product assumed live
-
-Use Python 3.10+ on Linux or macOS. Create `private/growth.json`. Set `phase` to `prelaunch` to keep external actions disabled. Put the private mandate and product constraints in `decision_context`. Put a standalone anonymous description of the product, market, objective and approved scope of public research in `public_question`. All three fields are strings. Leave examples, preferred answers and previous experiments out of the brief.
-
-```sh
-python3 crew.py start --assume-live --cash "$MONTHLY_USD" --mission private/growth.json
-python3 crew.py pending
-python3 crew.py reply /path/to/answers/*.json
-python3 crew.py status
-python3 crew.py qualify
-```
-
-By default the first public requests explore how comparable operators acquired customers and what teams with similar economics did in other categories. Each receives only the approved public question, its own research question and the date. Use separate researchers. They work independently of the lead’s shortlist and each other. The host can run them in parallel. The API client sends them sequentially. The lead can spend its remaining allowance following any promising lead, propose an experiment or hold. There is no preferred acquisition method.
-
-The searches share a single limit set by `--questions` (default 12, maximum 24). With three or more slots two go to independent discovery. With one or two, only the in-market search runs before the lead decides how to use any remaining slot. Each question permits up to five public web operations. Use `--solo` to give all slots to the lead and allow it to skip research, or `--evidence FILE` for a closed exercise without web access. Existing runs replay with their original settings.
-
-For optional private memory, use `--notes private/notes.json`. Supply a JSON array of up to 12 dated observations. Each has `date` (YYYY-MM-DD), `source` (up to 160 characters), `claim` (up to 800) and optionally `expires` (last day included, UTC). The decision and reviewer receive a snapshot of active observations as hypotheses, alongside the private mandate. No private note enters public research or the lead's question selection. The decision model may use or reject these observations. No prior decision gets copied into future runs automatically. Omit notes to evaluate unprompted discovery.
-
-Use the host protocol below. Return all pending questions in one batch. Give the proposal and critique to independent agents. The reviewer may request a revision if stronger evidence would change the choice or allocation. The optional hosted provider uses `live` instead of `start` with `--model` and `--allow-calls`. Allow enough provider calls for the lead's decisions, investigations, proposal and review. Search and model fees are separate.
-
-`--cash` is a monthly ceiling in USD. `--minutes` is an optional team effort ceiling. Omitted limits are unknown, and explicit zero limits are binding. The sum of all initial and conditional amounts must fit the ceiling, even if every experiment succeeds. Any remaining balance is held back. Projected earnings cannot fund current commitments. The lead chooses the number of tests, criteria and resources. A plan may contain an unproven idea with no citations. Actual observations are needed to establish results. The decision record authorizes no spending, contact or publishing.
-
-Open the printed `Team.html` for the recommendation, initial and conditional amounts, requests, decision history and sources. Only a `Reviewed plan` passed review. `Held` and `Needs revision` are unresolved. Replay checks the record independent of verdict. A separate acquisition rehearsal remains necessary to verify an attempted handoff.
-
-### Reproduce a legacy seven-day comparison
-
-For a new run of the older four-topic comparison, use `--assume-live --fixed-study`. This mode retains the original seven-day unit of comparison. Previously saved runs select their original workflow automatically.
-
-## Start a private rehearsal
-
-Use Python 3.10+ on Linux or macOS. Create `private/mission.json` with three strings. Set `phase` to `prelaunch`. Put the objective, product facts, authority and current constraints in `decision_context`. Put a standalone, safe-to-publish research question in `public_question`. The private folder stays out of Git. There are no external marketing actions in this mode.
-
-```sh
-python3 crew.py start --cash 0 --minutes 60 --turns 10
-python3 crew.py pending
-python3 crew.py reply /path/to/answer.json
-python3 crew.py status
-python3 crew.py report
-```
-
-Cash is the simulated USD allowance. Minutes measure the founder time available. An optional limit of 1–24 decisions bounds the run, including rejections. The team size is chosen during the run. To use an isolated exercise with web research disabled, add `--evidence FILE` to start. Supply JSON containing `sources` (up to six distinct records with `url`, `market`, `published` and `claim` strings) and a `gaps` string. These sources are supplied assertions. A closed exercise does not check them against the web.
-
-### Host protocol
-
-Give each independent agent only its generated request file. It returns a JSON object with the original `binding` plus an `output` satisfying the enclosed schema. For public research also include `operations` (one to five) and `urls` (exact consulted pages). The host attests retrieval. Use no tools on private requests. Never give a decision maker future observations, scoring keys or another candidate’s work. Save answers outside the requests folder and run `reply`. A pending decision can resume after the original process exits.
-
-- The lead can do the work itself, commission a specialist, request new evidence or justify stopping. Earlier observations, specialist objections, spending and denied attempts remain in the private record.
-- Research can revisit different aspects of the public question. Only approved research scopes enter web queries. Private free text stays out of searches. Practitioner research may compare experiments, articles, original guides, timestamped transcripts and source files. The specialist can recommend dropping a job. A new method is an unproven candidate.
-- A fresh reviewer checks proposed work against the goal, permissions, evidence, dependencies and history. A rejection returns the finding to the lead. A reviewed stop is distinct from an accepted operation.
-- Only a reviewed attempt creates `observe.json`. An independent environment checks the actual work against available conditions and returns facts. The model cannot generate its own receipt. This is the boundary where the system waits for outside evidence.
-
-```sh
-python3 crew.py observe /path/to/observation.json
-python3 crew.py qualify
-```
-
-The observation file contains `binding` from the ticket and `output` with exactly four fields. Use `status` (blocked, accepted, observed or unknown), `detail` (facts without advice), `minutes` (whole number) and `cash` (dollars, at most two decimal places). Use accepted for a confirmed simulated handoff, observed for new facts without acceptance, blocked for a definite failure and unknown for unresolved delivery. Pending or uncertain attempts retain the full cap. A definite outcome consumes only actual resources. Each token is bound to one reviewed attempt and the history leading to it. No live permission is implied.
-
-Repeat until stopped or the decision limit is reached. Open `Team.html` under the printed run directory. The report includes intermediate work, outcomes and access requirements. `qualify` replays the complete sealed log offline and checks the exported material. Replay establishes consistency, not demand. For any earlier run place `--run ID` before the command. Changing the mandate requires starting afresh.
-
-### Optional hosted model
-
-Install `requirements.txt` and set `OPENAI_API_KEY` locally. Use a model supporting structured responses and web search. Private assignments go to the provider. Provider usage and search fees are separate from the simulated budget.
-
-```sh
-python3 crew.py live --model "$MODEL" --allow-calls 25 --minutes 60 --turns 10
-```
-
-The same loop runs automatically up to the next independent observation or terminal decision. Resume with `observe` or `pending`. The meter counts attempts across restarts and refuses to retry unconfirmed calls. Limits of 1–119 provider requests and 3,000 output tokens per reply apply. An insufficient allowance can leave work unfinished. Protect the meter, replies and mission with the rest of the private workspace.
-
 ## Development
 
 Read the active brief with `python3 check.py start --show` and review using `python3 check.py review --show` at each checkpoint. Run `python3 check.py finish --show` before handoff. Use --show only in a private terminal. Private prelaunch builds require a replayable independently reviewed handoff. Public tests include isolated model doubles. `python3 crew.py drill` is the original deterministic budgeting exercise. It tests allocation, not decision quality. `drill --current` works only on saved fixed teams.
 
-Operating mandates retain the earlier fixed workflow. Start or run live with `--count` only for those mandates. Never remove the prelaunch phase to work around a missing permission.
+Older fixed comparisons require an explicit `--fixed-study`. Earlier manager sessions remain archived and cannot run again.
 
 ## Legacy fixed assignments and optional analytics tests
 
-The following commands concern previously saved fixed teams or operating runs, not the adaptive prelaunch controller. Select a saved fixed team using `python3 crew.py --run ID`.
+To reproduce a fixed comparison use `python3 crew.py start --fixed-study --mission private/mission.json --count 2`. For a prelaunch study use a JSON object containing `phase` set to `prelaunch`, private `decision_context` and a safe-to-publish `public_question`. Use `pending`, `reply FILE...`, `status` and `report` for host mode. To select a saved study place `--run ID` before the subcommand. The `live --fixed-study` version additionally requires `--model` and `--allow-calls` and can incur provider charges.
 
 This separate lab applies only to an explicitly requested analytics task. It is outside the default acquisition workflow. Use a completed prelaunch team with a relevant specialist gap.
 

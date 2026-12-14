@@ -12,10 +12,9 @@ cost. Diagnose evidence, tools and feedback first. Never pile on instructions
 to patch failures. Keep skills that improve results. Prefer simplicity on ties.
 Record origins. Test direct and delegated work. See docs/standard.md.
 
-Use direct specialist assignments by default. The founder owns strategy and
-decides whether to change it. Keep the lead optional. In separate evaluations
-of the lead, test the next decision after a refusal, a changed assumption,
-a useful result or a challenge from a specialist.
+The founder owns strategy. Assign an outcome directly to a specialist.
+Test its next decision after a refusal, a changed assumption, a useful
+result or a challenge from another specialist.
 An invitation, an audience and permission to reach it are different things.
 Preserve the distinction between evidence of interest, access and arrival.
 
@@ -27,7 +26,7 @@ A proposal never authorizes an action.
 
 Keep the founder's objective separate from hypotheses, prior campaigns and test
 fixtures. No mandatory tactic, role, format, job count or distribution channel.
-Allow the lead to do the work, research, bring in a specialist, change course or
+Allow the owner to do the work, research, consult a peer, change course or
 stop with justification. Examine how people actually encounter the work and
 get to the product. Use external results where available. Internal reporting
 cannot substitute for acquisition.

@@ -113,7 +113,8 @@ def _read(rooms, groups):
             row = review.get(key)
             need(key not in seen and isinstance(row, dict)
                  and set(row) <= {"url", "voice", "origin", "status", "theme"}
-                 and row.get("status") in ("open", "context", "withdrawn", "unreviewed"),
+                 and (row.get("status") in ("open", "context", "withdrawn", "unreviewed")
+                      or platform != "google" and row.get("status") == "discussion"),
                  "Match each message to one review with an explicit status.")
             seen.add(key)
             voice, origin = _key(row.get("voice"), "v"), _key(row.get("origin"), "o")
@@ -151,21 +152,27 @@ def _conversations(data, today, rows, denied, groups, spec, report):
     need(type(age) is int and 0 <= age <= 365, "Check the discussion age limit.")
     rows = [r for r in rows if groups.find(r["voice"]) not in denied
             and 0 <= (today-r["day"]).days <= age]
-    query = _text(data.get("query"))
-    texts = [r["text"] for r in rows]
-    literal = [i for i, text in enumerate(texts) if query.casefold() in text.casefold()]
-    exact, porter = search(texts, query), search(texts, query, stem=True)
-    mode = data.get("search", "exact")
-    need(mode in ("exact", "porter"), "Use exact or English porter search.")
-    hits = exact if mode == "exact" else porter
-    report["search"] = dict(eligible=len(rows), selected=mode,
-                            literal=[rows[i]["ref"] for i in literal],
-                            exact=[rows[i]["ref"] for i in exact],
-                            porter=[rows[i]["ref"] for i in porter],
+    if "query" in data or "search" in data:
+        query = _text(data.get("query"))
+        texts = [r["text"] for r in rows]
+        literal = [i for i, text in enumerate(texts) if query.casefold() in text.casefold()]
+        exact, porter = search(texts, query), search(texts, query, stem=True)
+        mode = data.get("search", "exact")
+        need(mode in ("exact", "porter"), "Use exact or English porter search.")
+        hits = exact if mode == "exact" else porter
+        report["search"] = dict(literal=[rows[i]["ref"] for i in literal],
+                                exact=[rows[i]["ref"] for i in exact],
+                                porter=[rows[i]["ref"] for i in porter])
+    else:
+        mode, hits = "all", range(len(rows))
+        report["search"] = {}
+    report["search"].update(eligible=len(rows), selected=mode,
                             review=dict(Counter(rows[i]["status"] for i in hits)))
-    signals, measurements, representatives = {}, {}, {}
+    signals, conversations, measurements, representatives = {}, {}, {}, {}
     for i in hits:
         r = rows[i]
+        if r["status"] == "discussion":
+            conversations.setdefault(r["room"], r)
         if r["status"] != "open":
             continue
         source = dict(url=r["url"], published=r["day"].isoformat(), claim=r["text"])
@@ -187,12 +194,17 @@ def _conversations(data, today, rows, denied, groups, spec, report):
         if platform == "google":
             report["rooms"].append(dict(room=index, platform=platform, status="Listening only."))
             continue
-        outcome = dict(room=index, platform=platform, status="No reviewed open match or placement request.")
+        outcome = dict(room=index, platform=platform, status="No reviewed match or placement request.")
         report["rooms"].append(outcome)
-        if index not in signals or placement is None:
+        if placement is None:
             continue
         need(isinstance(placement, dict) and set(placement) <= {"eligible", "promotion", "links",
-             "checked_on", "rules", "disclosure", "flair", "prior_status"}, "Check placement fields.")
+             "checked_on", "rules", "disclosure", "flair", "prior_status", "intent", "participation"},
+             "Check placement fields.")
+        discussion = placement.get("intent") == "discussion"
+        example = conversations.get(index) if discussion else None
+        if not example and index not in signals:
+            continue
         rule = placement.get("rules")
         if not rule:
             outcome["status"] = "No rule evidence."
@@ -209,19 +221,28 @@ def _conversations(data, today, rows, denied, groups, spec, report):
         for field in ("disclosure", "flair"):
             if field in placement:
                 _text(placement[field], 110)
+        if example:
+            spec["sources"].append(dict(url=example["url"], published=example["day"].isoformat(),
+                                        claim=example["text"]))
+            signals[index] = "S"+str(len(spec["sources"]))
         spec["sources"].append(rule)
-        request = dict(placement, rules="S"+str(len(spec["sources"])), signal=signals[index],
-                       venue=room["venue"])
+        request = dict(placement, rules="S"+str(len(spec["sources"])), signal=signals[index], venue=room["venue"])
         if "channel" in room:
             request["channel"] = room["channel"]
         if placement.get("links") is True:
             request["destination"] = data.get("destination")
-        job = dict(operator=platform, data=request, question="Draft an original maker demonstration for review.")
+        question = ("How can we contribute to this conversation?" if discussion else
+                    "Draft an original maker demonstration for review.")
+        job = dict(operator=platform, data=request, question=question)
         result = _screen(spec, job, data["as_of"])
         if result:
             spec["sources"].pop()
+            if example:
+                spec["sources"].pop()
             outcome["status"] = result["work"]
         else:
+            if example:
+                report["origins"][request["signal"]] = example["ref"]
             report["origins"][request["rules"]] = f"R{index}.rules"
             spec["jobs"].append(job)
             outcome.update(status="Awaiting draft and review.", signal=request["signal"])
@@ -263,7 +284,7 @@ def _social(data, today, posts, denied, groups, spec, report):
     if result["challenge"]:
         return
     spec["jobs"].append(job)
-    if "owned_platform" in data:
+    if "owned_platform" in data and data.get("owned_intent") != "native":
         platform = _text(data["owned_platform"], 90)
         need(all(p["platform"] == platform for p in observations), "Match the owned placement to the snapshots.")
         spec["jobs"].append(dict(operator="social", after=len(spec["jobs"]),
@@ -274,7 +295,8 @@ def _social(data, today, posts, denied, groups, spec, report):
 def run(data):
     need(isinstance(data, dict) and data.get("approved") is True and isinstance(data.get("exclude"), list)
          and data.keys() <= {"goal", "approved", "exclude", "as_of", "query", "search", "rooms", "snapshots",
-                             "max_age_days", "destination", "first_use", "owned_platform"},
+                             "max_age_days", "destination", "first_use", "owned_platform", "owned_intent"}
+         and data.get("owned_intent", "trial") in ("trial", "native"),
          "Supply approved redacted public material and an explicit exclusion list.")
     today = _day(data.get("as_of"))
     rooms, posts = data.get("rooms", []), data.get("snapshots", [])
@@ -305,6 +327,9 @@ def run(data):
         _conversations(data, today, rows, denied, groups, spec, report)
     if posts:
         _social(data, today, posts, denied, groups, spec, report)
+    if data.get("owned_intent") == "native":
+        spec["jobs"].append(dict(operator="social", question="What original post would serve this audience?",
+                                 data=dict(platform=_text(data.get("owned_platform"), 90), intent="native")))
     if spec["jobs"]:
         prepared = work.prepare(spec)
         if spec["jobs"][0]["operator"] == "listening":

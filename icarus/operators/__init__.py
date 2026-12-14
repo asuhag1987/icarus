@@ -1,5 +1,6 @@
 """Approved local specialists. Jobs carry data, never code or tool permissions."""
 from copy import deepcopy
+from urllib.parse import unquote, urlsplit
 
 from .. import methods
 from ..evidence import need, nonempty, public_text, validate_sources
@@ -26,9 +27,13 @@ def inputs(data):
     return public_text(data)
 
 
+def _page(row):
+    u=urlsplit(row["url"])
+    return u.hostname,unquote(u.path).rstrip("/"),u.query
+
+
 def protect(sources, assignments, goal=""):
     """Remove opted-out evidence before any model sees it. Keep stable row numbers."""
-    from ..director import _page
     blocked, posts, excluded, candidates = set(), [], [], []
     ids = validate_sources(sources)
     need(len({_page(s) for s in sources})==len(ids)
@@ -96,7 +101,7 @@ def visible(sources):
 
 
 def perform(operator, brief, data, ask, *, writer=None, edition=2):
-    """Use the same implementation whether selected by the founder or the lead."""
+    """Run a registered specialist on the supplied brief."""
     need(operator in TEAM and isinstance(data,dict), "Unknown operator or invalid job data.")
     module = TEAM[operator]
     if writer is None:

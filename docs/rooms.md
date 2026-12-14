@@ -17,16 +17,33 @@ The API route saves evidence under `private/scouts/`. With two or more sources i
 
 ## Prepare the post
 
-Use `python3 crew.py work private/brief.json` with the [standard host or model workflow](../README.md#give-one-or-more-workers-a-job). In direct jobs use the following names. A delegated job uses `community` with `data.platform` set to `reddit` or `discord`.
+Use `python3 crew.py work private/brief.json` with the [standard host or model workflow](../README.md#give-one-or-more-workers-a-job). In direct jobs use the following names. The underlying operator is `community` with `data.platform` set to `reddit` or `discord`.
 
 | Job | Input | Result |
 | --- | --- | --- |
-| `reddit` | `venue` such as `r/GuitarSandbox` and optional `flair` | Title, original lesson or example and disclosed invitation |
-| `reddit` with `thread` | Source ID for the active promotion thread in the same subreddit, no flair | One comment without a post title |
-| `discord` | Server name in `venue` and exact `channel` such as `#showcase` | One demonstration in that channel, without mentions or private messages |
-| `community` with `posts` | [Public requests and exclusions](community.md) | Individually screened replies |
+| `reddit` | `venue` such as `r/GuitarSandbox` and optional `flair` | Titled discussion post or disclosed maker post |
+| `reddit` with `thread` | Source ID for the active permitted thread in the same subreddit, no flair | One comment without a post title |
+| `discord` | Server name in `venue` and exact `channel` such as `#showcase` | One message in that channel, without mentions or private messages |
+| `community` with `posts` | [Public posts and exclusions](community.md) | Individually screened replies |
 
-For an original placement supply these fields in `data`.
+### Discussion
+
+A conversation can be useful without a product demonstration. For example, the following Discord assignment could invite members to compare the sound of rain on different surfaces. Use this only when a disclosed contribution is permitted. The worker checks the rule quote, reviews fit and withholds pitches and redirects. It does not treat a response as a trial.
+
+```json
+{
+  "intent": "discussion", "venue": "Field Notes", "channel": "#rain",
+  "eligible": true, "participation": true, "promotion": false,
+  "checked_on": "2026-12-14", "rules": "S1", "signal": "S2",
+  "disclosure": "I built a field recorder."
+}
+```
+
+For Reddit, use the subreddit in `venue` and omit `channel`. Give the exact rule allowing participation in S1 and public audience context in S2. Check account eligibility and permission on the work date. Only set `participation` true for this purpose. Keep links and destinations out of discussion drafts.
+
+### Maker promotion
+
+For the default promotional placement supply these fields in `data`.
 
 - `rules` and `signal` identify separate sources, such as `S1` and `S2`. Give the exact applicable rule in the first claim and a de-identified account of the audience need in the second.
 - `checked_on` records the UTC review date. Verify `eligible`, `promotion` and `links` for this account, location, time and format. Unknown permission holds the draft.

@@ -3,7 +3,17 @@ from fractions import Fraction
 from sys import float_info
 
 from .evidence import Stop, need, nonempty
+from .model import TEXT, array, record
 from .workforce import checked
+
+
+AMOUNT={"type":"number"}
+TEST=record(name=TEXT, audience=TEXT, execution=TEXT, why=TEXT, sources=array(TEXT),
+            timing=TEXT, first_usd=AMOUNT, later_usd=AMOUNT, hours=AMOUNT,
+            economics=TEXT, release=TEXT, stop=TEXT)
+ASK=record(need=TEXT, owner=TEXT, when=TEXT, alternative=TEXT)
+PLAN=record(recommendation=TEXT, reasoning=TEXT, experiments=array(TEST),
+            resources=array(ASK), alternatives=TEXT, risks=TEXT, learning=TEXT, reinvestment=TEXT)
 
 
 def _amount(value):
@@ -31,8 +41,6 @@ def totals(plan, limits, source_ids):
     Held cash is the unallocated remainder after all releases. An unspecified
     cash limit leaves this remainder unknown even for a zero-cost proposal.
     """
-    from .director import PLAN
-
     try:
         checked(plan, PLAN)
     except (TypeError, ValueError, OverflowError):

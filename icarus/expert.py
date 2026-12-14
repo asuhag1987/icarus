@@ -8,14 +8,12 @@ from .model import TEXT, array, record, validate
 ASSIGNMENT = record(role=TEXT, question=TEXT, topic=TEXT, learn={"type": "boolean"}, deliverable=TEXT)
 REPLY = record(finding=TEXT, challenge={"type": "boolean"}, work=TEXT, source_ids=array(TEXT))
 _CONTEXT = ("goal", "sources", "history", "remaining", "gaps")
-_CONSULT = """Work independently in the assigned role. Help the lead get new people
-to discover and try the product from a standing start. Check the question against
-the goal, evidence, constraints and prior attempts. In finding (800 characters)
-give your judgment and its basis. Set challenge true if the premise, priority or
+_CONSULT = """Work independently toward the goal in the brief. Check the question against
+the evidence, constraints and prior attempts. In finding (800 characters)
+give your judgment and its basis. Set challenge true if the assumption, priority or
 requested work should change. Explain the better opportunity or the blocker.
 
-In work (1200 characters) do the useful work now. Give the lead material they can
-use directly, or, for advice, a specific decision and how to test it. Build on
+In work (1200 characters) give usable material or a decision and how to test it. Build on
 history without repeating completed work. Cite only relevant IDs from sources
 in source_ids. Never cite IDs from practice. Separate observations from hypotheses.
 If support is missing, say what would settle it. Assess any practice lessons for

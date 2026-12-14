@@ -90,7 +90,7 @@ class Journal(unittest.TestCase):
     def test_empty_and_partial_records_do_not_invent_resources_or_outcomes(self):
         for state in ({}, dict(history=[None, {}, dict(move=None)], sources=[None], remaining=None)):
             page = render(state)
-            self.assertIn("<title>Head of Growth</title>", page)
+            self.assertIn("<title>Icarus · Growth team</title>", page)
             self.assertNotIn("$0", page)
             self.assertNotIn("Simulated outcome", page)
             self.assertNotIn("None", page)

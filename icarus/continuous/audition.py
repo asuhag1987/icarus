@@ -28,7 +28,7 @@ def _reading(track, record, roots, approved):
 
 
 def _reader(ask, track, text):
-    """Decorate only the chosen writer. Editors and the lead get their usual requests."""
+    """Decorate only the chosen writer. Other specialists and reviewers keep their own requests."""
     def request(stage, instructions, payload, schema):
         if stage == _STAGES[track]:
             need("method_documents" not in payload, "Use a writer with no other reading.")

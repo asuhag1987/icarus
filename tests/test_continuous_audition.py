@@ -4,11 +4,10 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from icarus import learning, methods, office, operators, work
+from icarus import learning, methods, work
 from icarus.continuous import audition
 from icarus.evidence import Stop, read
 from icarus.free import ads, store
-from icarus.session import Pending
 
 
 EXAMPLES = Path(__file__).resolve().parents[1]/"examples"
@@ -110,31 +109,25 @@ class Paired(unittest.TestCase):
         self.assertTrue(all(r["challenge"] for r in held["checked"]))
         self.assertNotIn(TEXT, str(held))
 
-    def test_delegated_writer_only_without_extra_material_in_the_lead(self):
-        step = dict(action="consult", title="Handoff", reason="Review an opportunity", evidence=[],
-                    audience="", asset="", route="", path="", access="", signal="", minutes=5, cash=0,
-                    assignment=dict(role="listening", question="What did we hear?",
-                                    deliverable="Finding", learn=False, topic=""))
-        setup = dict(id="offline", profile={"phase":"prelaunch"}, created="2026-12-13",
-                     adaptive=dict(operators=operators.catalog(), writers={"listening":"generalist"},
-                                   inputs={}, closed=True, turns=2, specialist_edition=2))
-        experiment = dict(name="Studio", first_usd=0, later_usd=0, hours=1)
-        parent = dict(goal="Music trial", sources=[], gaps="", limits=dict(cash=0, hours=1),
-                      history=[dict(plan=dict(experiments=[experiment]))])
+    def test_handoff_exposes_the_reading_only_to_the_selected_writer(self):
+        prepared = work.prepare(dict(goal="Music trial", jobs=[
+            dict(operator="listening", question="What did we hear?", writer="generalist"),
+            dict(operator="partnerships", question="Who can help?", writer="generalist", after=1),
+        ]))
 
         def host(stage, payload, **_):
-            if stage == "operate":
+            if stage == "listening_specialist":
+                self.assertEqual(payload["method_documents"], [TEXT])
+                body = "Study independent requests."
+            else:
+                self.assertEqual(stage, "partnerships_specialist")
+                self.assertIn("Study independent requests.", str(payload))
                 self.assertNotIn(TEXT, str(payload))
-                if payload["history"]:
-                    raise Pending()
-                return dict(move=step, experiment="Studio", release="", alternative="")
-            self.assertEqual(stage, "listening_specialist")
-            self.assertEqual(payload["method_documents"], [TEXT])
-            return dict(work="Study independent requests.", finding="Limited data.",
-                        source_ids=[], challenge=False)
+                body = "Talk to music schools."
+            return dict(work=body, finding="Limited data.", source_ids=[], challenge=False)
 
         wrapped = audition.guided(host, "listening", self.record, {}, PIN)
-        result = office.run(setup, parent, wrapped, {})
-        self.assertEqual(result["history"][0]["expert"]["work"], "Study independent requests.")
-        self.assertEqual(result["budget"]["spent"], 0)
+        result = work.run_jobs(prepared, "2026-12-13", wrapped)
+        self.assertTrue(all(not row["challenge"] for row in result))
+        self.assertIn("Talk to music schools.", str(result[1]))
         self.assertNotIn(TEXT, str(result))

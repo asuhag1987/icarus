@@ -4,7 +4,21 @@ For an original Reddit post, a weekly promotion thread or a Discord showcase, us
 
 The `community` operator turns a batch of public discussion records into individually checked drafts. It can also advise against outreach. A host or model provides the language judgment. The worker has no account, network, posting or spending capability.
 
-## Example input
+## Join a discussion
+
+Use `"intent": "discussion"` in the job data for conversations where someone has shared a story, observation or opinion. The writer can contribute without finding an unresolved problem, suggesting a product or inviting a trial. For example, someone describing the rhythm of rainfall might be interested in which surfaces make the clearest beat. Supply a dated public post and separate rules permitting a disclosed contribution.
+
+```json
+{
+  "intent": "discussion",
+  "posts": [{"source":"S1","rules":"S2","author":"forum:a"}],
+  "exclude": []
+}
+```
+
+Keep the destination and links out of this job. The writer still checks relevance and permission and discloses the affiliation. For a new post use the [room discussion option](rooms.md).
+
+## Answer a request
 
 Use the following fictional records as the assignment's sources. The host assigns S1 and S2 in list order. Preserve the original words of each post in its claim. Store real records privately.
 
@@ -34,8 +48,8 @@ Up to 20 posts may be supplied per job. Each model request handles at most five 
 
 ## Checks and limits
 
-The worker asks for a verdict on every eligible request. Positive cases must address a current, unresolved need within the product's capabilities. Each decision needs an excerpt matched against the original post. Replies must differ, include disclosure language, satisfy length and link limits and avoid placeholders. Each draft body contains only reply copy with first-person disclosure. Its title names the source IDs for the post and applicable rules. The private finding explains exclusions by ID. No automatic sends or private messages.
+The worker asks for a verdict on every eligible post. In the default `request` mode, positive cases must address a current, unresolved need within the product's capabilities. Each decision needs an excerpt matched against the original post. Replies must differ, include disclosure language, satisfy length and link limits and avoid placeholders. Each draft body contains only reply copy with first-person disclosure. Its title names the source IDs for the post and applicable rules. The private finding explains exclusions by ID. No automatic sends or private messages.
 
-The word checks cannot establish truthful disclosure or actual permission. Verify that the question is still open and the reply still fits. Check current rules, account authority, destination and the right to post before authorising any action. The caller must refresh the exclusion list for later batches. The worker writes no persistent contact ledger.
+The word checks cannot establish truthful disclosure or actual permission. Verify that the conversation is still open and the reply still fits. Check current rules, account authority, destination and the right to post before authorising any action. The caller must refresh the exclusion list for later batches. The worker writes no persistent contact ledger.
 
 [FOG](https://github.com/tns-research/fog-agents/tree/d3d0c734295cd5c2e399f0916b60a28d12021f08/agents/first-users-hunter/scripts) supplies the identity, age, excerpt and first-touch checks. This adaptation handles all known aliases before drafting and uses explicit local link limits. The writing approach draws on [Agency Agents](https://github.com/msitarzewski/agency-agents/blob/6254154899f510eb4a4de10561fecfc1f32ff17f/marketing/marketing-reddit-community-builder.md). Both live eligibility and new trials remain unverified.

@@ -10,16 +10,8 @@ from .runner import locked, save, timestamp
 from .session import Exchange, Pending, _load, _seal
 
 
-def prepare(spec):
-    spec = deepcopy(spec)
-    need(isinstance(spec,dict) and set(spec) <= {"goal","cash","minutes","jobs","sources"}
-         and nonempty(spec.get("goal")), "Give the team a goal and jobs.")
-    jobs = spec.get("jobs")
-    need(isinstance(jobs,list) and 1 <= len(jobs) <= 12, "Supply one to twelve jobs.")
-    cash, minutes = spec.get("cash",0), spec.get("minutes",0)
-    cents = _cents(cash)
-    need(type(minutes) is int and minutes >= 0, "Use whole nonnegative minutes.")
-    sources = spec.get("sources",[])
+def prepare_sources(rows):
+    sources = deepcopy(rows)
     need(isinstance(sources,list), "Supply a list of sources.")
     for i, row in enumerate(sources,1):
         need(isinstance(row,dict) and set(row) <= {"url","claim","published","market"},
@@ -28,6 +20,20 @@ def prepare(spec):
         for k in ("published","market"):
             need(nonempty(row.setdefault(k,"unknown")), "Check source metadata.")
     validate_sources(sources)
+    return sources
+
+
+def prepare(spec, *, menu=False):
+    spec = deepcopy(spec)
+    need(isinstance(spec,dict) and set(spec) <= {"goal","cash","minutes","jobs","sources"}
+         and nonempty(spec.get("goal")), "Give the team a goal and jobs.")
+    jobs = spec.get("jobs")
+    # The parallel batch limit does not apply to an owner's menu of alternatives.
+    need(isinstance(jobs,list) and jobs and (menu or len(jobs) <= 12), "Supply one to twelve jobs.")
+    cash, minutes = spec.get("cash",0), spec.get("minutes",0)
+    cents = _cents(cash)
+    need(type(minutes) is int and minutes >= 0, "Use whole nonnegative minutes.")
+    sources = prepare_sources(spec.get("sources",[]))
     for n, job in enumerate(jobs,1):
         if isinstance(job,dict) and job.get("operator") in ("reddit","discord"):
             data = job.setdefault("data", {})
@@ -53,9 +59,12 @@ def prepare(spec):
     return public_text(dict(spec,sources=sources,cash=cash,minutes=spec.get("minutes",0)))
 
 
+class _Transport(Exception):
+    """A request failure stops the batch before an invalid draft can be recorded."""
+
+
 def run_jobs(spec, as_of, ask, calls=0, *, edition=2):
     """Collect independent pending calls together. Downstream jobs wait for their inputs."""
-    from .lead import _Transport
     used, results = set(), []
 
     def worker(**task):

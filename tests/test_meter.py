@@ -4,16 +4,17 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from icarus import lead, practice
+from icarus import practice, research
 from icarus.evidence import Stop, digest
 from icarus.meter import callback
 from icarus.model import TEXT, record
 from icarus.runner import locked
-from icarus.session import Exchange, Session, _load, _seal
+from icarus.session import Exchange, _load, _seal
+from icarus.work import Work
 
 
 def task(index):
-    return dict(stage="decide", instructions="Private assignment", payload=dict(turn=index),
+    return dict(stage="social_draft", instructions="Private assignment", payload=dict(turn=index),
                 schema=record(reason=TEXT))
 
 
@@ -21,7 +22,7 @@ class Meter(TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.session = Session(tmp.name, "0123456789ab")
+        self.session = Work(tmp.name, "0123456789ab")
         self.session.folder.mkdir(parents=True)
         self.meter = self.session.folder / "meter"
         self.setup = dict(id=self.session.run, mode="API", created="2026-01-01T00:00:00Z",
@@ -119,8 +120,8 @@ class Meter(TestCase):
         self.send.assert_called_once()
 
     def test_only_approved_public_searches_receive_tools(self):
-        first = lead.search(self.setup)
-        followup = lead.search(self.setup, "access")
+        first = research.search(self.setup)
+        followup = research.search(self.setup, "access")
         study = practice.research(practice.TOPICS[0], self.setup["created"])
         for query in (first, followup, study):
             with self.assertRaises(Stop):

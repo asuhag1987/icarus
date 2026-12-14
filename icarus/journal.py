@@ -10,7 +10,7 @@ _HEAD = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Head of Growth</title>
+<title>Icarus · Growth team</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:auto;padding:0 clamp(1rem,5vw,4rem) 3rem;max-width:72rem;overflow-wrap:anywhere;
@@ -207,7 +207,7 @@ def render(state: dict) -> str:
     brief = _fields(state, [("goal", "Goal"), ("gaps", "Evidence gaps")])
     if brief:
         brief = f'<details><summary>Goal and evidence gaps</summary>{brief}</details>'
-    return _HEAD + f"""<body id="top"><header><h1>Head of Growth</h1>
+    return _HEAD + f"""<body id="top"><header><h1>Icarus · Growth team</h1>
 <span class="tag">Private simulation · {_text(state.get("status") or "Status unknown")}</span></header>
 <main><div class="hero"><div><small>Latest decision · {_label(last) if last else "Pending"}</small>
 <h2>{latest}</h2><p>{_text(move.get("reason"))}</p>{context}

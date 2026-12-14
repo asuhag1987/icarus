@@ -3,7 +3,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from icarus import lead, work
+from icarus import operators, work
 from icarus.evidence import Stop, read
 from icarus.session import _load
 
@@ -28,14 +28,12 @@ class Discovery(TestCase):
         self.assertNotIn(max(self.posts, key=lambda p:p["views"])["format"], patterns["finding"])
         self.assertIn("play the result first", patterns["finding"])
 
-    def test_lead_has_same_workers_and_supplied_evidence(self):
-        inputs = {j["operator"]:j["data"] for j in self.spec["jobs"]}
-        seed = dict(gaps="No campaign results.", sources=[
-            dict(s, published="unknown", market="unknown") for s in self.spec["sources"]])
-        config = lead.options(dict(phase="prelaunch"), dict(cash=0, minutes=10), "ChatGPT",
-                              strategy=dict(cash=0, hours=1), autonomous=True,
-                              seed=seed, operate=True, inputs=inputs)
-        self.assertTrue(inputs.keys() <= config["operators"].keys())
+    def test_registered_specialists_receive_bound_evidence(self):
+        prepared = work.prepare(self.spec)
+        registered = operators.catalog()
+        for job in prepared["jobs"]:
+            self.assertIn(job["operator"], registered)
+        self.assertEqual([s["url"] for s in prepared["sources"]], [s["url"] for s in self.spec["sources"]])
 
     def test_independent_search_and_actual_handoff_with_exclusions(self):
         self.spec["jobs"].append(dict(operator="social", question="Write the trial post.", after=2,

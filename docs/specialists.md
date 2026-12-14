@@ -1,18 +1,18 @@
 # The 16 specialists
 
-The founder chooses the strategy. A specialist can prepare a test, ask for the minimum missing information or challenge an assumption. Use `python3 crew.py work` with a [private brief](../examples/brief.json) to go directly to the team. The optional lead does not have to approve or assign this work.
+The founder chooses strategy. Use [an outcome assignment](ownership.md) for any of the 16 domains. Each owner decides how to approach the job and may call the tools below. For a specific calculation or asset, use `python3 crew.py work` with a [structured brief](../examples/brief.json).
 
 The [latest tests](field-trials.md) cover all 16 jobs. See the [professional work samples](standard.md) for what remains to be proven in each job.
 
-## Who handles each job
+## Optional tools by domain
 
 | Specialist | Assignment | What comes back |
 | --- | --- | --- |
-| 1. Community | [reddit, discord or community](rooms.md) | A specific subreddit post, thread comment, showcase demonstration or screened reply. Flags unsupported access. |
-| 2. Social listening | `listening` | Evaluate supplied conversations for an unmet need and a permitted contribution. Check how many independent voices there are. |
+| 1. Community | [reddit, discord or community](rooms.md) | A discussion contribution, subreddit post, thread comment, showcase demonstration or screened reply. Flags unsupported access. |
+| 2. Social listening | `listening` | Study conversations and identify useful contributions. Check how many independent voices there are. |
 | 3. Content analysis | [patterns](patterns.md) | Check for a format that repeats across comparable observations. Exclude duplicate media where identified. |
 | 4. Organic social | [social](social.md) | Copy, production notes, reader path and editing for a selected placement. |
-| 5. Creator scouting | `creator_scout` | Make a shortlist from narrative evidence and draft the approach. |
+| 5. Creator scouting | `creator_scout` | Assess creative work or an audience placement and draft the approach. |
 | 6. Creator deals | [creators](creators.md) | Compare structured offers. Separate production fees, creator distribution and reuse rights. |
 | 7. Partnerships | `partnerships` | Compare three approaches anonymously, including whether the opportunity is worth pursuing. |
 | 8. Competitor ad research | [ad_research](ad_research.md) | Check for independent advertiser and creative examples. Preserve unknown results. |
@@ -25,7 +25,7 @@ The [latest tests](field-trials.md) cover all 16 jobs. See the [professional wor
 | 15. Store validation | [store_check](store_check.md) | Check reviewed text against evidence and field limits by locale. Flag repeated iOS keyword words. |
 | 16. Localization | `localization` | Adapt an invitation for a market and identify language and product checks for native review. |
 
-These are 16 assignable capabilities. Four use calculations or validation without a writer. Several use the same underlying model for different jobs. Direct jobs can share a time and cash ceiling and pass selected artifacts forward through `after`. A blocked job stops its dependants. A proposed draft never grants permission or establishes a fact for a downstream worker.
+Four of these tools calculate or validate without a writer. All 16 domains can own decisions. Several use the same underlying model for different jobs. Direct jobs can share a time and cash ceiling and pass selected artifacts forward through `after`. A blocked job stops its dependants. A proposed draft never grants permission or establishes a fact for a downstream worker.
 
 ## Try the community worker
 

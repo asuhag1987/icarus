@@ -8,7 +8,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 import crew
-from icarus import lead, work
+from icarus import research, work
 from icarus.evidence import Stop, encode, read
 from icarus.runner import put
 from icarus.session import _load
@@ -119,20 +119,15 @@ class Assignments(TestCase):
         self.assertEqual([r["challenge"] for r in jobs],[False,False,True,True])
         self.assertIn("call limit",jobs[2]["work"])
 
-    def test_protected_rows_removed_before_planning_with_bound_evidence(self):
+    def test_protected_rows_removed_before_any_work_with_bound_evidence(self):
         data={j["operator"]:j["data"] for j in self.spec["jobs"]}
         data["creators"]["candidates"][0]["opted_out"]=True
-        seed=dict(sources=self.spec["sources"],gaps="Fictional sources only")
-        config=lead.options(dict(phase="prelaunch"),dict(cash=180,minutes=90),"ChatGPT",
-                            strategy=dict(cash=180,hours=2),autonomous=True,
-                            operate=True,seed=seed,inputs=data)
-        for row in seed["sources"][3:5]:
-            self.assertNotIn(row["claim"],str(config["seed"]))
-        self.assertEqual(config["seed"]["sources"][6],seed["sources"][6])
+        prepared=work.prepare(self.spec)
+        for row in self.spec["sources"][3:5]:
+            self.assertNotIn(row["claim"],str(prepared["sources"]))
+        self.assertEqual(prepared["sources"][6]["claim"],self.spec["sources"][6]["claim"])
         with self.assertRaises(Stop):
-            lead.findings(seed)
-        with self.assertRaises(Stop):
-            lead.options(dict(phase="prelaunch"),dict(cash=180,minutes=90),"ChatGPT",inputs=data)
+            research.findings(dict(sources=self.spec["sources"],gaps="Fictional sources only"))
 
     def test_an_alternate_fragment_cannot_restore_a_blocked_page(self):
         self.spec["sources"][0]["url"]=self.spec["sources"][3]["url"]+"#reply"

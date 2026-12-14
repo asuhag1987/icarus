@@ -42,7 +42,7 @@ The first round contains three separate requests. Give each to an isolated write
 
 A successful example needs five model responses across three rounds. Four are for the comparison and one localizes the chosen draft. A single-method assignment on the first eight jobs needs one response. Guide text increases input tokens. Use the existing explicit call limit for an API run. No mode opens accounts, collects external data, contacts partners or spends on a campaign.
 
-Direct jobs can override the default with `writer`. Use `standard` or `generalist` on model jobs, `library` for the first eight jobs and social, or `compare` for the first eight. Deterministic operators have no writer. When the manager delegates a registered role, the same selected method runs. Its decision to use that role is independent of the method selection.
+Direct jobs can override the default with `writer`. Use `standard` or `generalist` on model jobs, `library` for the first eight jobs and social, or `compare` for the first eight. Deterministic operators have no writer. These choices apply when an [owner](ownership.md) calls one of these tools. Owners can also work without a tool or a guide.
 
 ## Evidence and limits
 

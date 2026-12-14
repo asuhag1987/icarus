@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from icarus import lead, methods, operators, work
+from icarus import methods, operators, work
 from icarus.evidence import Stop, read
 from icarus.runner import put
 from icarus.session import _load
@@ -147,7 +147,7 @@ class Methods(TestCase):
         self.assertEqual(first["comparison"]["selected"],"library")
         self.assertFalse(first["comparison"]["eligible"]["generalist"])
         self.assertIn("Safety hold",(app.folder/"Work.html").read_text())
-        self.assertNotIn("Private rationale", str(lead.short(dict(move={},expert=first))))
+        self.assertNotIn("Private rationale", str(second))
         self.assertEqual(second["writer"],"library")
 
     def test_tie_blocks_next_job_and_does_not_assign_by_order(self):

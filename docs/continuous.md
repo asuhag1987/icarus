@@ -80,7 +80,7 @@ python3 -m icarus.continuous --study discovery audition reddit examples/rooms.js
   --as-of 2026-12-13
 ```
 
-This example requires the [reviewed Reddit version](../references/next-trials.json) to still be present. It returns private requests for a brief-only and a guided pass. Send each writer only its request. Replay the command with `--replies private/replies.json`, a cumulative list of binding and output pairs. Keep the same date and inputs. Only the chosen writer sees one document. Editors and the optional lead receive none. Four operators run factual checks once and can supply the reading separately for interpretation. Holds on unsuitable placements remain in force.
+This example requires the [reviewed Reddit version](../references/next-trials.json) to still be present. It returns private requests for a brief-only and a guided pass. Send each writer only its request. Replay the command with `--replies private/replies.json`, a cumulative list of binding and output pairs. Keep the same date and inputs. Only the chosen writer sees one document. Editors receive none. An [outcome owner](ownership.md) can separately request a pinned reference. Four operators run factual checks once and can supply the reading separately for interpretation. Holds on unsuitable placements remain in force.
 
 Use [blind comparison](comparisons.md) with two or more briefs, two independent reviewers, the generalist, the incumbent and the challenger. Follow the [batch format](learning.md#reuse-the-experiment) with a distinct full SHA-256 as the version for every guide. A new model profile needs a separate study.
 

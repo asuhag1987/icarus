@@ -1,5 +1,5 @@
 """End-to-end behavior with no account access and direct checks on every agent's input."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from io import StringIO
 from pathlib import Path
@@ -11,7 +11,7 @@ import crew
 from icarus import simulation as sim
 from icarus.evidence import Stop, read, encode
 from icarus.runner import put
-from icarus.session import Session, _load
+from icarus.session import Session, _load, _seal
 from icarus.workforce import assemble, assess
 
 LIMITS = dict(cash=100, minutes=120)
@@ -39,6 +39,49 @@ class Flow(TestCase):
         path=self.root/request.name
         put(path,data)
         return path
+
+    def test_manager_commands_cannot_fall_back_to_a_different_run(self):
+        for args in (["start"], ["live", "--model", "mock", "--allow-calls", "10"],
+                     ["start", "--fixed-study", "--operate"],
+                     ["start", "--fixed-study", "--assume-live"],
+                     ["start", "--fixed-study", "--public-product", "Fictional"],
+                     ["decision", "key", "approve", "--detail", "yes"], ["claim", "key"],
+                     ["observe", "record.json"]):
+            with self.subTest(args=args), redirect_stderr(StringIO()), self.assertRaises(SystemExit) as result:
+                crew.main(args,self.root)
+            self.assertEqual(result.exception.code,2)
+        self.assertFalse((self.root/"private").exists())
+
+    def test_retired_sessions_cannot_start_or_resume(self):
+        profile=dict(sim.profile(),phase="prelaunch")
+        with self.assertRaisesRegex(Stop,"retired"):
+            Session.new(self.root,profile,None,LIMITS,"ChatGPT")
+        with self.assertRaisesRegex(Stop,"retired"):
+            Session.new(self.root,profile,1,LIMITS,"ChatGPT",adaptive={})
+        self.assertFalse((self.root/"private").exists())
+        legacy=Session(self.root,"a"*12)
+        legacy.folder.mkdir(parents=True)
+        put(legacy.home/"current.json",dict(id=legacy.run))
+        for config in ({},dict(strategy={},operate=True)):
+            _seal(legacy.config,dict(setup=dict(id=legacy.run,mode="ChatGPT",profile=profile,adaptive=config)))
+            with self.assertRaisesRegex(Stop,"retired"):
+                legacy.advance(callback=sim.ask)
+            for args in (["pending"],["reply","missing.json"],["report"],["drill","--current"],
+                         ["--run",legacy.run,"send","J1","--sender","unused"]):
+                with self.subTest(args=args), self.assertRaisesRegex(Stop,"retired"):
+                    crew.main(args,self.root)
+            self.assertEqual(list(legacy.folder.iterdir()),[legacy.config])
+
+    def test_explicit_fixed_prelaunch_study_still_exports_a_public_request(self):
+        brief=self.root/"mission.json"
+        put(brief,dict(sim.profile(),phase="prelaunch"))
+        with redirect_stdout(StringIO()):
+            crew.main(["start","--fixed-study","--count","1","--mission",str(brief)],self.root)
+        run=read(self.root/"private"/"teams"/"current.json")["id"]
+        team=Session(self.root,run)
+        self.assertNotIn("adaptive",team.current()["setup"])
+        request,=(team.folder/"requests").glob("*.json")
+        self.assertEqual(read(request)["stage"],"research")
 
     def test_restart_and_role_isolation(self):
         private=self.root/"private"

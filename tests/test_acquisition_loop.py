@@ -36,6 +36,17 @@ class AcquisitionLoop(unittest.TestCase):
     def new(self):
         return Session.new(self.root,self.profile,1,dict(cash=100,minutes=60),"API",mission=self.path)
 
+    def test_archived_team_cannot_qualify_or_prevent_a_fresh_build(self):
+        config=self.team.current()
+        config["setup"]["adaptive"]=dict(strategy={},operate=True)
+        _seal(self.team.config,config)
+        with redirect_stdout(StringIO()) as msg:
+            check.acquisition_check(self.root)
+        self.assertIn("Archived team",msg.getvalue())
+        with self.assertRaisesRegex(Stop,"Acquisition unproven"):
+            check.acquisition_check(self.root,required=True)
+        self.assertFalse(self.team.record.exists())
+
     def test_block_all_reports_before_any_audition_and_repair_once(self):
         calls=[]
         def reports(**task):

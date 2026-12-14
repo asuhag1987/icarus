@@ -6,12 +6,12 @@ from .evidence import need, nonempty
 WRITING = {
     "community_drafts": """Decide fit and permission for every post. Use a verbatim excerpt (1-120
 characters) and reason (up to 200). If either flag is false, leave reply blank.
-Reply only to permitted open requests. Include 'I built' disclosure. Give the supplied
-destination once if links are allowed, otherwise no links. Max 600 characters.
-No em or en dash. No messages outside the thread.""",
+For discussion, contribute without pitching or linking. Otherwise answer open requests,
+using the destination once only if links are allowed. Disclose your affiliation. Max 600 characters.
+No messages outside the thread.""",
     "creator_review": """Pick one source ID or leave it empty to decline. Use an exact excerpt
-from the chosen claim, reason up to 450 characters, inquiry, creator brief, sponsored
-invitation up to 350 and first-use test up to 300. If declining, leave evidence
+from the chosen claim, reason up to 450 characters, inquiry, creator brief, invitation
+for posting jobs up to 350 and test up to 300. If declining, leave evidence
 and creative fields empty. Do not assume payment authority or reuse rights.""",
     "paid_campaign": """Use supplied platform and limits in cents. Use 1-30 days. Daily
 cents times days must fit total and each day must fit daily cap. Positive proposals
@@ -21,7 +21,7 @@ cents, checkpoint and minimum starts. Complete all fields including on a hold.
 Text limit 600 characters per field, reason and access 350. No URLs in creative.
 Include source IDs.""",
     "social_draft": """Use the exact platform when supplied and stay within the post limit.
-Use only the approved destination verbatim, in the post or path. Complete post,
+Keep native work link-free. For trials use only the approved URL in post or path. Complete post,
 platform, reader path, asset and timing. Cite relevant supplied source IDs.
 Honor any correction from the reviewer.""",
     "specialist": """Give a finding in 800 characters and work in 1200. Indicate whether

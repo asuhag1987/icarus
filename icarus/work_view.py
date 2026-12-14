@@ -1,10 +1,37 @@
 """Offline output for one or more private specialist assignments."""
 from html import escape
 
-from .office_view import _HEAD, _money
 
-
-_STYLE = """
+_HEAD = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Icarus · Specialist work</title>
+<style>
+:root{--ink:#132f30;--paper:#fbfaf5;--line:#c9d1c8;--muted:#4b635f;--accent:#923e1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:auto;max-width:70rem;padding:0 clamp(1rem,4vw,3rem) 3rem;background:var(--paper);
+ color:var(--ink);font:1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header,footer,.top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+header,footer{padding:1rem 0}header{border-bottom:2px solid}
+header b{font-size:1.15rem}
+h1,h2{font:normal 1.75rem/1.1 Georgia,serif;letter-spacing:-.02em;margin:.5rem 0}
+h1{font-size:clamp(1.9rem,4.5vw,3.3rem);max-width:27ch}
+p,dl,dd{margin:0;white-space:pre-wrap}
+dt,.label{font-size:.77rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+dd{margin:.2rem 0 1rem}
+header span,footer,small{color:var(--muted);font-size:.91rem}
+.cash{padding:1rem 1.25rem;background:var(--ink);color:white;border-radius:.45rem}
+.cash dt{color:#dceacb}
+.cash div{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+.cash dd{font-size:1.12rem;margin:.2rem 0;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;padding:.8rem 0;font-weight:600}
+summary::marker,a{color:var(--accent)}
+a{display:inline-block;padding:.65rem 0;text-underline-offset:.2em}
+:focus-visible{outline:3px solid #b54815;outline-offset:3px}
+details{border-top:1px solid var(--line)}
+details p{padding-bottom:1rem}
+@media print{details::details-content{content-visibility:visible}}
 main{max-width:60rem;margin:auto}
 h1{margin:1.4rem 0 1rem}
 h2{text-transform:capitalize}
@@ -30,7 +57,11 @@ article{border-top:2px solid;padding:1rem 0;margin:1.25rem 0;scroll-margin-top:1
 ol{padding-left:1.4rem}
 @media(max-width:43rem){.brief{grid-template-columns:1fr;gap:.85rem}}
 @media print{nav,.top a{display:none}.note,.draft{break-inside:avoid}}
-"""
+</style></head><body>"""
+
+
+def _money(amount):
+    return "Unspecified" if amount is None else f"${amount:,.2f}"
 
 
 def _evidence(row, sources):
@@ -90,9 +121,8 @@ def render(report: dict) -> str:
     """No scripts, remote resources or outgoing links. Only cited evidence appears."""
     rows = report["results"]
     sources = {item["id"]: item for item in report["sources"]}
-    head = _HEAD.replace("Growth team", "Specialist work").replace("</style>", _STYLE + "</style>")
     heading = "Offline rehearsal" if report.get("demo") else "Specialist work"
-    parts = [head, '<header><b>Icarus · Growth team</b><span>Private · '
+    parts = [_HEAD, '<header><b>Icarus · Growth team</b><span>Private · '
              f'{escape(report["as_of"][:10])}</span></header><main>',
              f'<h1>{heading}</h1><div class="brief"><div class="goal">'
              f'<div class="label">Objective</div><p>{escape(report["goal"])}</p></div>',
@@ -113,3 +143,44 @@ def render(report: dict) -> str:
     parts.append(f'</main><footer>Private · Run {escape(report["run"])}'
                  '<span>This file works offline.</span></footer></body></html>')
     return "".join(parts)
+
+
+def decisions(setup, state):
+    """A private, newest-first record. No remote resources, script or outbound links."""
+    left = state["remaining"]
+    status = {"awaiting": "Waiting for an observation", "pending": "Waiting for a reply",
+              "limit": "Decision limit reached", "stopped": "Finished"}[state["status"]]
+    parts = [_HEAD, '<header id="index"><b>Icarus · Private simulation</b>',
+             f'<span>{escape(setup["id"])} · {escape(setup["created"][:10])}</span></header><main>',
+             f'<h1>{escape(state["owner"].replace("_", " ").title())}</h1>',
+             f'<div class="brief"><div class="goal"><div class="label">{status}</div>'
+             f'<p>{escape(state["goal"])}</p></div><dl class="cash">'
+             f'<div><dt>USD remaining</dt><dd>{_money(left["cash"])}</dd></div>'
+             f'<div><dt>Time left</dt><dd>{left["minutes"]} min</dd></div></dl></div>',
+             '<small>Private proposals only. No posting, sending or campaign spending.</small>']
+    if "binding" in state:
+        parts.append(f'<details><summary>Observation binding</summary><p>{escape(state["binding"])}</p></details>')
+    for n, row in reversed(list(enumerate(state["history"], 1))):
+        move = row["decision"]
+        parts.append(f'<article><div class="label">{n:02d} · {escape(move["action"])}</div>'
+                     f'<h2>{escape(move["target"])}</h2><p>{escape(move["work"])}</p>')
+        if move["action"] == "propose":
+            parts.append(f'<small>Proposed · {_money(move["cash"])} · {move["minutes"]} min</small>')
+        if "observation" in row:
+            event = row["observation"]
+            parts.append(f'<section class="note"><div class="label">Simulation · {escape(event["status"])}</div>'
+                         f'<p>{escape(event["detail"])}</p><small>Counted · {_money(event["cash"])} · '
+                         f'{event["minutes"]} min</small></section>')
+        if "advice" in row:
+            parts.append(f'<section class="draft"><h3>Peer response</h3><p>{escape(row["advice"])}</p></section>')
+        if "reference" in row:
+            parts.append(f'<small>{escape(row["reference"]["url"])}</small>')
+        if "findings" in row:
+            for source in row["findings"]["sources"]:
+                parts.append(f'<p>{escape(source["id"])} · {escape(source["claim"])}</p>'
+                             f'<small>{escape(source["url"])}</small>')
+            parts.append(f'<p>Gaps · {escape(row["findings"]["gaps"])}</p>')
+        if "result" in row:
+            parts.append(_assignment(n, row["result"], {s["id"]: s for s in setup["sources"]}))
+        parts.append("</article>")
+    return "".join(parts) + "</main></body></html>"

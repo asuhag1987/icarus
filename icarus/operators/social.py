@@ -6,13 +6,14 @@ URL and length checks, independent review in place of external scheduling.
 """
 from copy import deepcopy
 import re
+from unicodedata import category, normalize
 
 from ..evidence import Stop, need, nonempty, public_text, valid_url, validate_sources
 from ..model import TEXT, array, record, validate
 
 ID = "social"
-DESCRIPTION = ("Create and edit a native post for an owned account from supplied product facts. "
-               "Optional platform, destination, voice, feedback and character limit.")
+DESCRIPTION = ("Write and review an owned post. Use intent: native for a link-free idea or post, "
+               "or supply a trial destination. Optional platform, voice, feedback and limit.")
 _LC = ("https://github.com/langchain-ai/social-media-agent/blob/"
        "c04b0f0d309d07dd40afafd52fd1323771bafe70/src/agents/")
 SOURCES = (
@@ -50,6 +51,16 @@ Reject copy quoting raw examples or identifying the people in them. Check the op
 link placement, access, required media and supplied voice. Reject private information,
 unsupported endorsements and unearned guarantees. Approval covers draft quality only.
 Give a specific reason or an actionable correction under 400 characters."""
+_NATIVE = _PRIVATE + """
+Create a standalone post or concept for this audience and goal. Choose the format.
+Use the requested platform and voice if given. Keep all fields link-free. Describe
+the intended reader response in path, production in asset and the test in timing.
+Cite supplied source IDs. Protect people's identities and words. Invent no facts.
+Apply feedback or corrections to this draft only."""
+_NATIVE_EDIT = _PRIVATE + """
+Judge whether this works on its own for the audience, platform and goal. Reject
+unsupported claims, redirects, private details and quotes from raw examples.
+Give a brief reason or actionable correction."""
 
 
 def _urls(text):
@@ -66,14 +77,23 @@ def _urls(text):
     return links | {u.rstrip(".,:;\"')!?") for u in plain}
 
 
+def _has_link(text):
+    text = "".join(c for c in normalize("NFKC", text) if category(c) != "Cf")
+    return bool(_urls(text) or re.search(r"(?i)(?<!\w)(?:[\w-]+\.)+[a-z]{2,}\b|\w+://|\]\s*\(", text))
+
+
 def _blocked(message):
     return dict(finding="Owned social draft withheld.", work=message, challenge=True,
                 source_ids=[], artifacts=[])
 
 
 def run(brief, data, ask, *, edition=2):
-    need(isinstance(data, dict) and set(data) <= {"platform", "destination", "voice", "feedback", "limit", "export"},
+    need(isinstance(data, dict) and set(data) <= {"platform", "destination", "voice", "feedback",
+         "limit", "export", "intent"} and data.get("intent", "trial") in ("trial", "native"),
          "Check the social job fields.")
+    native = data.get("intent") == "native"
+    need(not native or not {"destination", "export"}.intersection(data),
+         "Native ideas and posts are link-free private drafts. Use a trial job for export.")
     limit = data.get("limit", 6000)
     need(type(limit) is int and 1 <= limit <= 6000, "Set a positive post limit up to 6000.")
     need(all(nonempty(v) and len(v) <= 2000 for k, v in data.items() if k != "limit"),
@@ -92,18 +112,20 @@ def run(brief, data, ask, *, edition=2):
     ids = validate_sources(brief["sources"])
     task = public_text(dict(brief=brief, inputs=data))
     destination = data.get("destination")
-    if not destination:
+    if not native and not destination:
         links = _urls(brief["goal"])
         if len(links) != 1:
-            return _blocked("Identify the exact trial URL for readers before preparing a post.")
+            return _blocked("Choose a trial URL or use intent 'native' for a link-free idea or post.")
         destination = links.pop()
-    try:
-        need(valid_url(destination).startswith("https://"), "Supply an HTTPS trial destination.")
-    except ValueError:
-        raise Stop("Malformed social destination.") from None
-    task["destination"] = destination
+    if destination:
+        try:
+            need(valid_url(destination).startswith("https://"), "Supply an HTTPS trial destination.")
+        except ValueError:
+            raise Stop("Malformed social destination.") from None
+        task["destination"] = destination
     for attempt in range(2):
-        draft = ask(stage="social_draft", instructions=_WRITE, payload=deepcopy(task), schema=deepcopy(_DRAFT))
+        draft = ask(stage="social_draft", instructions=_NATIVE if native else _WRITE,
+                    payload=deepcopy(task), schema=deepcopy(_DRAFT))
         validate(public_text(draft), _DRAFT)
         refs = draft["source_ids"]
         need(set(refs) <= ids and len(refs) == len(set(refs)), "Cite distinct supplied sources.")
@@ -112,16 +134,17 @@ def run(brief, data, ask, *, edition=2):
              "Supply a complete social draft and production notes.")
         if data.get("platform", draft["platform"]).casefold() != draft["platform"].casefold():
             reason = "Use the requested platform."
-        elif not draft["post"].replace(destination, "").strip():
+        elif destination and not draft["post"].replace(destination, "").strip():
             reason = "Include a reader-facing invitation with the trial link."
         elif len(draft["post"]) > limit:
             reason = f"Condense {len(draft['post'])} characters to {limit} including links."
-        elif (_urls("\n".join(draft[k] for k in fields)) != {destination} or
-              destination not in _urls(draft["post"] + "\n" + draft["path"])):
+        elif native and any(_has_link(draft[k]) for k in fields):
+            reason = "Remove links and domains from the native draft and production notes."
+        elif destination and (_urls("\n".join(draft[k] for k in fields)) != {destination} or
+                              destination not in _urls(draft["post"] + "\n" + draft["path"])):
             reason = "Use only the approved destination. Include it in the post or exact reader path."
-        elif (edition >= 2 and draft["platform"].strip().casefold() in
-              ("youtube shorts", "tiktok", "instagram reels") and
-              (_urls(draft["post"]) or re.search(r"(?i)(?<!\w)(?:[\w-]+\.)+[a-z]{2,}\b|\w+://", draft["post"]))):
+        elif (destination and edition >= 2 and draft["platform"].strip().casefold() in
+              ("youtube shorts", "tiktok", "instagram reels") and _has_link(draft["post"])):
             reason = "Keep the caption link-free. Show how to reach the profile link and put the exact URL in path."
         elif feed and (draft["post"].count(destination) != 1 or _urls(draft["post"]) != {destination}):
             reason = "Put the approved destination once in the public feed copy."
@@ -130,9 +153,11 @@ def run(brief, data, ask, *, edition=2):
         elif ids and not refs:
             reason = "Cite supporting evidence from the supplied sources."
         else:
-            review = ask(stage="social_review", instructions=_EDIT,
-                         payload=deepcopy(dict(brief=brief, inputs=data, draft=draft, destination=destination)),
-                         schema=deepcopy(_REVIEW))
+            packet = dict(brief=brief, inputs=data, draft=draft)
+            if destination:
+                packet["destination"] = destination
+            review = ask(stage="social_review", instructions=_NATIVE_EDIT if native else _EDIT,
+                         payload=deepcopy(packet), schema=deepcopy(_REVIEW))
             validate(public_text(review), _REVIEW)
             reason = review["reason"]
             need(nonempty(reason) and len(reason) <= 600, "Give a concise social review.")

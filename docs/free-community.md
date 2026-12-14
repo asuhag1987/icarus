@@ -1,4 +1,4 @@
-# Find requests and check which posts repeat
+# Find conversations and check which posts repeat
 
 Run a fictional search and inspect the resulting `input.json`, `report.json` and `brief.json` together.
 
@@ -17,7 +17,7 @@ Use `goal`, `as_of` (UTC day), `approved: true` and an explicit `exclude` list o
 
 ### Listening
 
-Supply a `query` and up to nine exports. Each entry in `rooms` has a `platform`, an `export` object and a `review` map keyed by the item’s string ID. Use the reduced fields below. These are projections of saved data. Raw account dumps are unsuitable.
+Supply up to nine exports. Omit both `query` and `search` to review all current, eligible records in export order. Supply `query` to filter and rank by keyword. Each entry in `rooms` has a `platform`, an `export` object and a `review` map keyed by the item’s string ID. Use the reduced fields below. These are projections of saved data. Raw account dumps are unsuitable.
 
 | Platform | Fields inside export | Extra room fields |
 | --- | --- | --- |
@@ -47,11 +47,15 @@ A complete fictional reviews file follows.
 
 Use consistent `v` and `o` numbers for people and original material across exports. Include known aliases under the same voice. Use `unreviewed` to search before classifying, `context` for solved or unrelated items, `withdrawn` for excluded records, and `open` with a reviewed theme for a verified unresolved need. The default age window is 30 days. Set `max_age_days` from 0 to 365. Only reviewed open matches reach listening, up to 60. Exclusions propagate through voices, origins, identical normalized text, page references and shared media before date or query filtering. This conservative grouping can join unrelated people who used identical wording. Unmarked paraphrases can still be counted twice.
 
-For a private original draft, add a [placement](rooms.md) to a Reddit or Discord entry as in the demo. The first ranked open request in that room supplies the audience signal. Current rules, account eligibility, promotion, disclosure and link permission need independent review. Supply `prior_status` after moderation or removal. The worker checks again on the actual work date. Native Discord links are checked for server consistency. A matching server cannot establish the channel rules or posting rights.
+### Room contributions
+
+A reviewed story or conversation can inform an original contribution. Mark its Reddit or Discord review `"status": "discussion"` and add a [discussion placement](rooms.md#discussion) to the room. Use the full rule record in `placement.rules` as in the demo, replacing the demo's maker permission with verified participation permission. The first matching discussion supplies the audience context. An open request can supply context if there is no matching discussion. Discussion records never count as verified unmet needs. A `context` or `unreviewed` label alone cannot qualify a post.
+
+For a promotional draft, use the demo's placement format. The first ranked open request in that room supplies the audience signal. Current rules, account eligibility, promotion, disclosure and link permission need independent review. Supply `prior_status` after moderation or removal. The worker checks again on the actual work date. Native Discord links are checked for server consistency. A matching server cannot establish the channel rules or posting rights.
 
 ### Content and social
 
-Use up to 60 [post snapshots](patterns.md) with `url` and `published` in place of `source_id`. Use opaque voice keys for accounts. Supply the observed age in hours and views, verified `paid: false`, and a media identifier. Include misses. The command compares the most viewed example with the existing matched repeat check. Add `first_use` and `destination` for a trial proposal. Specify `owned_platform` matching the observations to request a dependent private social draft. Without an eligible repeat, that job is withheld. Views establish neither trial starts nor new users.
+Use up to 60 [post snapshots](patterns.md) with `url` and `published` in place of `source_id`. Use opaque voice keys for accounts. Supply the observed age in hours and views, verified `paid: false`, and a media identifier. Include misses. The command compares the most viewed example with the existing matched repeat check. Add `first_use` and `destination` for a trial proposal. Specify `owned_platform` matching the observations to request a dependent private social draft. Without an eligible repeat, that job is withheld. To explore an independent link-free idea, set `owned_intent` to `native` with `owned_platform`. This draft requires no winning format or trial URL. For a standalone assignment without an export use [owned social](social.md). Views establish neither trial starts nor new users.
 
 ## What the comparison found
 
