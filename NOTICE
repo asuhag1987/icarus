@@ -63,3 +63,15 @@ The period totals in examples/paid-mix.json are derived from the public
 GoMarble simulation, performance-marketing-eval case 011, 128 campaign-days.
 https://github.com/gomarble-ai/performance-marketing-eval/tree/9e4ea8e5de4df10842e8b1e173dc4e69d2f10869
 See licenses/performance-marketing-eval-MIT.txt for the original notice and license.
+
+Continuous discovery and acquisition rehearsal
+----------------------------------------------
+icarus/continuous/_skillcorpus.py adapts the SkillCorpus parser and screening
+check from EverMind AI. See licenses/SkillCorpus-Apache-2.0.txt for the terms.
+icarus/continuous/_skillopt_gate.py copies the Microsoft SkillOpt-Sleep gate
+under the MIT license in licenses/continual-SkillOpt.txt.
+icarus/continuous/policy.py adapts River and SMPyBandits methods. See
+licenses/continual-River.txt and licenses/continual-SMPyBandits.txt for
+the BSD 3-Clause and MIT notices. Source revisions are in the module headers
+and docs/continuous.md. The two discovery reference lists contain public
+document metadata. The upstream guides are not bundled in those lists.

@@ -1,0 +1,14 @@
+{
+  "reddit": {
+    "sha256": "a1ca4e6280c83a539be380e55319e3a42a99d2de7d9b6040d8f093fe53a4d508",
+    "url": "https://github.com/milad-ahmd/reddit-marketing-agent/blob/f51cb42ecf7e428031c9e432ec830053c4c23c63/skills/reddit-marketing-agent/SKILL.md"
+  },
+  "ad_analysis": {
+    "sha256": "401cd3f1c3f3d36940897d1ee1b0bdc33b85beb6371be23b6a61089fe3d01c12",
+    "url": "https://github.com/social-media-skills/skills/blob/f28cef2b7067ec64e79c9d85421c022c06659e03/skills/hook-writer/SKILL.md"
+  },
+  "paid": {
+    "sha256": "e00e35bf50df0b6aa0b44c62f4cb6c8c8a990916f236084760396583be1c17cf",
+    "url": "https://github.com/babakhalid/openmarketing/blob/57ba6d395530823acbcd5d535be432d48b598a4e/skills/ad-tracking/SKILL.md"
+  }
+}

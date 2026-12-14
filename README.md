@@ -6,6 +6,18 @@ The founder sets strategy. Assign work directly to [16 specialists](docs/special
 
 [When to use a guide](docs/learning.md) · [Free research for all 16 roles](docs/free-alternatives.md) · [Writing trials](docs/field-trials.md) · [Structured assignment example](examples/desk-production.json)
 
+## Continuous discovery and learning
+
+[Run a rehearsal and see the comparisons](docs/continuous.md). All 16 specialists can try alternatives. Reddit and Discord keep separate results. Public discovery can run daily while a worker is running. Acquisition is simulated. Real drafts and blind reviews are separate.
+
+```sh
+python3 -m icarus.continuous run --rounds 4
+python3 -m icarus.continuous show reddit
+python3 -m icarus.continuous --study discovery watch --online
+```
+
+The first two commands work offline. The last starts a foreground process that reads public GitHub data and saves progress locally. Stop with Ctrl+C and resume with the same command.
+
 ## Start with free research
 
 From a checkout with Python 3.10+ and SQLite FTS5, run the fictional evidence through every specialist group.
